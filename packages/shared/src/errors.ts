@@ -1,0 +1,43 @@
+import { z } from "zod";
+
+/**
+ * Stable, machine-readable error codes. The API never sends text meant for the user:
+ * the web app translates each code into a Polish message.
+ */
+export const errorCodeSchema = z.enum([
+  "VALIDATION_FAILED",
+  "BAD_REQUEST",
+  "NOT_FOUND",
+  "PAYLOAD_TOO_LARGE",
+  "DATABASE_UNAVAILABLE",
+  "INTERNAL_ERROR",
+]);
+
+export type ErrorCode = z.infer<typeof errorCodeSchema>;
+
+export const errorIssueSchema = z.object({
+  path: z.string(),
+  message: z.string(),
+});
+
+export type ErrorIssue = z.infer<typeof errorIssueSchema>;
+
+/** The body of every unsuccessful API response. */
+export const errorResponseSchema = z.object({
+  error: z.object({
+    code: errorCodeSchema,
+    /** English text for developers and logs. Never show it to the user. */
+    message: z.string(),
+    requestId: z.string(),
+    issues: z.array(errorIssueSchema).optional(),
+  }),
+});
+
+export type ErrorResponse = z.infer<typeof errorResponseSchema>;
+
+export function toErrorIssues(error: z.ZodError): ErrorIssue[] {
+  return error.issues.map((issue) => ({
+    path: issue.path.join("."),
+    message: issue.message,
+  }));
+}

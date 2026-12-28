@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Generated code
+packages/database/src/generated/
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+
+# Environment files: never commit secrets
+.env
+.env.*
+!.env.example
+
+# Hosting tools
+.vercel/
+.railway/
+
+# Database dumps and backups
+*.dump
+*.sql.gz
+/backups/
+
+# Logs, editors, operating systems
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db

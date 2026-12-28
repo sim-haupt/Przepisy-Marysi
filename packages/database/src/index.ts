@@ -1,0 +1,43 @@
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "./generated/client";
+
+export interface Database {
+  client: PrismaClient;
+  /** Resolves when the database answers a query, and rejects when it does not. */
+  ping(): Promise<void>;
+  disconnect(): Promise<void>;
+}
+
+export interface DatabaseOptions {
+  url: string;
+  /** Called when an idle connection breaks, for example when the database restarts. */
+  onConnectionError?: (error: Error) => void;
+}
+
+const CONNECTION_TIMEOUT_MS = 5_000;
+const QUERY_TIMEOUT_MS = 15_000;
+
+/** Creates the database client. It connects on the first query, not here. */
+export function createDatabase({ url, onConnectionError }: DatabaseOptions): Database {
+  const adapter = new PrismaPg(
+    {
+      connectionString: url,
+      // One person uses the app, so a small pool is enough.
+      max: 5,
+      connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
+      query_timeout: QUERY_TIMEOUT_MS,
+    },
+    { onPoolError: (error) => onConnectionError?.(error) },
+  );
+  const client = new PrismaClient({ adapter });
+
+  return {
+    client,
+    async ping() {
+      await client.$queryRaw`SELECT 1`;
+    },
+    async disconnect() {
+      await client.$disconnect();
+    },
+  };
+}

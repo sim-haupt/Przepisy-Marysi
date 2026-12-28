@@ -1,0 +1,10 @@
+// The first models arrive with the recipe phase. See docs/PROGRESS.md.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}

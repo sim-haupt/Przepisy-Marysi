@@ -1,0 +1,59 @@
+import { healthEndpoint } from "@przepisy/shared";
+import { describe, expect, it, vi } from "vitest";
+import { createApiClient } from "./client";
+
+const healthy = { status: "ok", database: "up", timestamp: "2026-12-28T10:00:00.000Z" };
+const client = createApiClient({ baseUrl: "http://api.test" });
+
+function stubFetch(result: () => Promise<Response>) {
+  const fetchMock = vi.fn(result);
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
+}
+
+describe("api client", () => {
+  it("returns a validated response", async () => {
+    const fetchMock = stubFetch(() => Promise.resolve(Response.json(healthy)));
+    await expect(client.request(healthEndpoint)).resolves.toEqual(healthy);
+    expect(fetchMock).toHaveBeenCalledWith(
+      new URL("http://api.test/health"),
+      expect.objectContaining({ method: "GET" }),
+    );
+  });
+
+  it("keeps the code, status and request id of an API error", async () => {
+    const error = { code: "DATABASE_UNAVAILABLE", message: "down", requestId: "abc" };
+    stubFetch(() => Promise.resolve(Response.json({ error }, { status: 503 })));
+    await expect(client.request(healthEndpoint)).rejects.toMatchObject({
+      name: "ApiError",
+      code: "DATABASE_UNAVAILABLE",
+      details: { status: 503, requestId: "abc" },
+    });
+  });
+
+  it.each([
+    ["a body that does not match the contract", () => Response.json({ status: "?" })],
+    ["an HTML error page", () => new Response("<h1>Bad gateway</h1>", { status: 502 })],
+  ])("reports %s as an invalid response", async (_name, response) => {
+    stubFetch(() => Promise.resolve(response()));
+    await expect(client.request(healthEndpoint)).rejects.toMatchObject({
+      code: "INVALID_RESPONSE",
+    });
+  });
+
+  it("reports a failed connection as a network error", async () => {
+    stubFetch(() => Promise.reject(new TypeError("Failed to fetch")));
+    await expect(client.request(healthEndpoint)).rejects.toMatchObject({
+      code: "NETWORK_ERROR",
+    });
+  });
+
+  it("does not turn a cancelled request into an API error", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    stubFetch(() => Promise.reject(new DOMException("Aborted", "AbortError")));
+    await expect(
+      client.request(healthEndpoint, { signal: controller.signal }),
+    ).rejects.toMatchObject({ name: "AbortError" });
+  });
+});
