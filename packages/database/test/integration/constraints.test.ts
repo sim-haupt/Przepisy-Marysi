@@ -172,7 +172,14 @@ describe("relationships", () => {
   it("keeps an image generation result when its recipe is deleted", async () => {
     const recipeId = await draft();
     const { asset } = await saveImage(db.client, { origin: "GENERATED", role: "DISH" });
-    const job = { recipeId, assetId: asset.id, model: "test", prompt: "test" };
+    const job = {
+      recipeId,
+      assetId: asset.id,
+      model: "test",
+      quality: "test",
+      prompt: "test",
+      promptVersion: "1",
+    };
     await expect(db.client.imageGenerationJob.create({ data: job })).rejects.toThrow(
       "image_generation_job_asset_when_succeeded",
     );
@@ -180,7 +187,8 @@ describe("relationships", () => {
       data: { ...job, status: "SUCCEEDED", finishedAt: now },
     });
     await db.client.recipe.delete({ where: { id: recipeId } });
-    expect(await db.client.imageGenerationJob.count({ where: { id } })).toBe(0);
+    // The job says how the image was made, so it stays as long as the image.
+    expect(await db.client.imageGenerationJob.count({ where: { id } })).toBe(1);
     expect(await db.client.mediaAsset.count({ where: { id: asset.id } })).toBe(1);
   });
 });

@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { setTimeout as sleep } from "node:timers/promises";
 import {
   type ClaimedImport,
   claimImport,
@@ -15,6 +14,7 @@ import {
   retryImport,
 } from "@przepisy/database";
 import type { FastifyBaseLogger } from "fastify";
+import { createJobLoop, pause } from "../lib/job-loop";
 import type { PhotoService } from "../photos/photo-service";
 import { MAX_ATTEMPTS, RecognitionError } from "./errors";
 import { readExtraction, type Source } from "./extraction";
@@ -63,36 +63,19 @@ export function createRecognitionService({
   reader: RecipeReader;
   times?: RecognitionTimes;
 }) {
-  const stopping = new AbortController();
-  const { signal } = stopping;
-  let wakeUp = new AbortController();
-  let running: Promise<unknown> | null = null;
   /** Set by `run`. Nothing is logged before. */
   let log: Log;
 
   const inFuture = (ms: number) => new Date(Date.now() + ms);
   const claimEnd = () => inFuture(times.claimMs);
-
-  /** Announces a job that is due now. */
-  function lookForJobs() {
-    wakeUp.abort();
-    wakeUp = new AbortController();
-  }
-
-  async function workOnJobs() {
-    while (!signal.aborted) {
-      let job: ClaimedImport | null = null;
-      // Before looking, so that a job added in the meantime is not missed.
-      const wake = wakeUp.signal;
-      try {
-        job = await claimImport(client, new Date(), claimEnd());
-      } catch (err) {
-        log.error({ err }, "recognition jobs could not be read");
-      }
-      if (job) await work(job);
-      else await pause(times.idleMs, AbortSignal.any([signal, wake]));
-    }
-  }
+  const loop = createJobLoop({
+    claim: () => claimImport(client, new Date(), claimEnd()),
+    work,
+    onClaimError: (err) => log.error({ err }, "recognition jobs could not be read"),
+    parallel: PARALLEL_JOBS,
+    idleMs: times.idleMs,
+  });
+  const { signal } = loop;
 
   async function work(job: ClaimedImport) {
     try {
@@ -258,28 +241,25 @@ export function createRecognitionService({
           )
           .digest("hex"),
       });
-      lookForJobs();
+      loop.wake();
       return job;
     },
 
     /** Reads the same again after a failure, or at once instead of later. */
     async retry(id: string): Promise<Import> {
       const job = await retryImport(client, id);
-      lookForJobs();
+      loop.wake();
       return job;
     },
 
     /** Begins to work on jobs, including those that an earlier process has left. */
     run(logger: Log) {
       log = logger;
-      running ??= Promise.all(Array.from({ length: PARALLEL_JOBS }, workOnJobs));
+      loop.run();
     },
 
     /** Gives running jobs back. The next process continues without paying again. */
-    async stop() {
-      stopping.abort();
-      await running;
-    },
+    stop: () => loop.stop(),
   };
 
   /** A turned photograph has a new copy, so it is read again. */
@@ -299,8 +279,4 @@ export function createRecognitionService({
 /** The API is stopping. Not a failure of the job. */
 class StoppedError extends Error {
   override name = "StoppedError";
-}
-
-async function pause(ms: number, signal: AbortSignal) {
-  await sleep(ms, undefined, { signal }).catch(() => undefined);
 }

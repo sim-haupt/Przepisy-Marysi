@@ -48,7 +48,6 @@ model Recipe {
   tags                RecipeTag[]
   media               RecipeMedia[]
   importDrafts        ImportDraft[]
-  imageGenerationJobs ImageGenerationJob[]
 
   @@index([status, updatedAt])
   @@index([deletedAt])
@@ -402,23 +401,48 @@ model ImportDraftMedia {
   @@map("import_draft_media")
 }
 
-/// A dish image the user asked for. Model and prompt are internal provenance.
-model ImageGenerationJob {
-  id         String    @id @default(uuid(7)) @db.Uuid
-  recipeId   String    @map("recipe_id") @db.Uuid
-  status     JobStatus @default(QUEUED)
-  attempts   Int       @default(0)
-  errorCode  String?   @map("error_code")
-  model      String
-  prompt     String
-  /// The result. Null until the job succeeds, and again if the image is deleted later.
-  assetId    String?   @map("asset_id") @db.Uuid
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  startedAt  DateTime? @map("started_at") @db.Timestamptz(3)
-  finishedAt DateTime? @map("finished_at") @db.Timestamptz(3)
+enum ImageDecision {
+  /// The user has put it into the recipe, or into its unfinished form.
+  ACCEPTED
+  /// The user has cancelled it, chosen another one, or never came back.
+  DISCARDED
 
-  recipe Recipe      @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  asset  MediaAsset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  @@map("image_decision")
+}
+
+/// A dish image that the user has asked for. docs/DISH_IMAGES.md describes how a job runs.
+/// Model, quality and prompt are internal provenance, and stay as long as the image does.
+model ImageGenerationJob {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  /// The recipe, or the one that an unfinished form will become. So there is no foreign key.
+  recipeId      String    @map("recipe_id") @db.Uuid
+  status        JobStatus @default(QUEUED)
+  /// How often work on the job has begun. A planned restart does not count.
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  /// Machine-readable reason of the last failure.
+  errorCode     String?   @map("error_code")
+
+  /// Who works on the job. After `claimedUntil`, another process may take it over.
+  claimId      String?   @map("claim_id") @db.Uuid
+  claimedUntil DateTime? @map("claimed_until") @db.Timestamptz(3)
+
+  model         String
+  quality       String
+  promptVersion String @map("prompt_version")
+  /// Exactly what was sent, with the text of the recipe as it was then.
+  prompt        String
+
+  /// The result. Null until the job succeeds, and again if the image is deleted later.
+  assetId    String?        @map("asset_id") @db.Uuid
+  /// What the user made of it. Null while the user can still choose.
+  decision   ImageDecision?
+  decidedAt  DateTime?      @map("decided_at") @db.Timestamptz(3)
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  startedAt  DateTime?      @map("started_at") @db.Timestamptz(3)
+  finishedAt DateTime?      @map("finished_at") @db.Timestamptz(3)
+
+  asset MediaAsset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
 
   @@index([recipeId])
   @@index([assetId])

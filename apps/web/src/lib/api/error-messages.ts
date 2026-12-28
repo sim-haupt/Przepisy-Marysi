@@ -20,6 +20,8 @@ const MESSAGES: Record<ApiErrorCode, string> = {
   DATABASE_UNAVAILABLE: "Książka kucharska jest chwilowo niedostępna. Spróbuj za chwilę.",
   RECOGNITION_UNAVAILABLE:
     "Odczytywanie przepisów jest teraz niedostępne. Możesz wpisać przepis ręcznie.",
+  DISH_IMAGES_UNAVAILABLE:
+    "Przygotowywanie zdjęć jest teraz niedostępne. Możesz zrobić zdjęcie albo wybrać gotowe.",
   STORAGE_UNAVAILABLE: "Zdjęcia są chwilowo niedostępne. Spróbuj za chwilę.",
   INTERNAL_ERROR: "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
   NETWORK_ERROR: "Brak połączenia. Sprawdź internet i spróbuj ponownie.",

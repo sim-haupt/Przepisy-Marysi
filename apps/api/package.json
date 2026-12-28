@@ -12,6 +12,7 @@
     "test:integration": "vitest run --project integration",
     "devices": "tsx --env-file-if-exists=../../.env src/cli/devices.ts",
     "evaluate:recognition": "tsx --env-file-if-exists=../../.env evaluation/evaluate.ts",
+    "evaluate:dish-images": "tsx --env-file-if-exists=../../.env evaluation/dish-images.ts",
     "fixtures": "tsx --env-file-if-exists=../../.env src/cli/fixtures.ts"
   },
   "dependencies": {

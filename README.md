@@ -56,6 +56,7 @@ interface. A production build does not contain this page.
 | `pnpm devices`              | Authorizes, lists and revokes devices                                            |
 | `pnpm fixtures`             | Adds or removes example recipes, only in a local development database            |
 | `pnpm evaluate:recognition` | Reads test recipes with the real OpenAI API and compares. Costs money            |
+| `pnpm evaluate:dish-images` | Makes photographs of invented dishes with the real OpenAI API. Costs money       |
 | `pnpm db:migrate`           | Creates and applies a migration during development                               |
 | `pnpm db:deploy`            | Applies existing migrations, for production                                      |
 | `pnpm db:generate`          | Regenerates the Prisma client (runs on install)                                  |
@@ -72,6 +73,7 @@ they start their own servers, on ports 3000, 3001 and 4000.
 - [docs/DATABASE.md](docs/DATABASE.md): tables, data rules, migrations
 - [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md): device access and how to manage it
 - [docs/RECOGNITION.md](docs/RECOGNITION.md): reading recipes with AI, jobs, evaluation
+- [docs/DISH_IMAGES.md](docs/DISH_IMAGES.md): photographs of dishes made by AI
 - [docs/DESIGN.md](docs/DESIGN.md): visual identity, tokens, components, accessibility
 - [docs/PROGRESS.md](docs/PROGRESS.md): status and phases
 - [docs/DECISIONS.md](docs/DECISIONS.md): decisions and their reasons

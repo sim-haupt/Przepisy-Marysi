@@ -1,0 +1,265 @@
+import { randomInt, randomUUID } from "node:crypto";
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+import { FAKE_OPENAI } from "../playwright.config";
+import { authorize, expect, revoke, test } from "./fixtures";
+
+/*
+ * Generated photographs go through the real form, API, database and storage. Only OpenAI is
+ * replaced, by apps/api/test/e2e-openai.ts, which paints plates in random colours. How the real
+ * images look is judged with `pnpm evaluate:dish-images`, and not here.
+ */
+const MARK = "[e2e]";
+
+const word = () =>
+  [...randomUUID().replace(/\W/g, "")]
+    .map((c) => String.fromCharCode(97 + (c.charCodeAt(0) % 26)))
+    .join("");
+
+/** One recipe, whose code tells the stand-in what to do with it. */
+class TestRecipe {
+  readonly name = `Placek ${word()}`;
+  readonly code = randomInt(100_000, 1_000_000_000);
+  private tell = (status: string) =>
+    fetch(`${FAKE_OPENAI}/answers/${this.code}`, {
+      method: "PUT",
+      body: JSON.stringify({ status }),
+    });
+  /** The image is not finished until something else is told. */
+  waits = () => this.tell("running");
+  isRefused = () => this.tell("refused");
+  isPainted = () => this.tell("painted");
+
+  async fill(page: Page) {
+    await page.getByRole("textbox", { name: "Nazwa przepisu" }).fill(this.name);
+    await page
+      .getByRole("textbox", { name: "Składnik 1", exact: true })
+      .fill(`${word()} KOD-${this.code}`);
+    await page.getByRole("textbox", { name: "Krok 1", exact: true }).fill("Upiec.");
+    await page.getByRole("button", { name: /^Moje notatki/ }).click();
+    await page.getByRole("textbox", { name: "Moje notatki" }).fill(MARK);
+  }
+
+  async save(page: Page) {
+    await page.getByRole("button", { name: "Zapisz przepis" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: this.name, exact: true }),
+    ).toBeVisible();
+  }
+}
+
+const generate = (page: Page) =>
+  page.getByRole("button", { name: "Wygeneruj zdjęcie", exact: true });
+const working = (page: Page) =>
+  page.getByRole("dialog", { name: "Przygotowuję zdjęcie potrawy…" });
+const ready = (page: Page) => page.getByRole("dialog", { name: "Nowe zdjęcie potrawy" });
+const failed = (page: Page) =>
+  page.getByRole("dialog", { name: "Nie udało się przygotować zdjęcia" });
+const inDialog = (page: Page, name: string) =>
+  page.getByRole("dialog").getByRole("button", { name, exact: true });
+const chosen = (page: Page) => page.getByRole("img", { name: "Wybrane zdjęcie potrawy" });
+const onPage = (page: Page) => page.locator("article header img");
+const PAINTING = { timeout: 20_000 };
+
+/** Which photograph an image shows, told by its address. */
+const idOf = async (image: ReturnType<typeof onPage>) =>
+  /photos\/([^/]+)/.exec((await image.getAttribute("src"))!)![1];
+const candidate = (page: Page) =>
+  idOf(ready(page).getByRole("img", { name: "Nowe zdjęcie potrawy" }));
+
+async function problems(page: Page) {
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(({ effect }) => effect?.getTiming().iterations === Infinity),
+  );
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`);
+}
+
+test("a photograph is generated only when asked for, looked at, and then saved", async ({
+  page,
+}) => {
+  const starts: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST" && request.url().includes("dish-images")) {
+      starts.push(request.url());
+    }
+  });
+  const recipe = new TestRecipe();
+  await recipe.waits();
+  await page.goto("/dodaj/recznie");
+  await generate(page).click();
+  await expect(
+    page.getByText("Najpierw wpisz nazwę przepisu i składniki."),
+  ).toBeVisible();
+  await recipe.fill(page);
+  expect(starts).toEqual([]);
+
+  // A second press of an impatient finger changes nothing.
+  await generate(page).dblclick();
+  await expect(working(page)).toBeVisible();
+  await expect(page.getByText("To może chwilę potrwać.")).toBeVisible();
+  await expect(inDialog(page, "Użyj tego zdjęcia")).toBeHidden();
+  expect(await problems(page)).toEqual([]);
+  expect(starts).toHaveLength(1);
+
+  // It goes on while the page is closed.
+  await page.reload();
+  await page.getByRole("button", { name: /Wróć do przepisu/ }).click();
+  await expect(working(page)).toBeVisible();
+  await recipe.isPainted();
+  await expect(ready(page)).toBeVisible(PAINTING);
+  await expect(ready(page).getByRole("heading")).toBeFocused();
+  await expect(inDialog(page, "Zachowaj poprzednie zdjęcie")).toBeHidden();
+  expect(await problems(page)).toEqual([]);
+  const id = await candidate(page);
+  await expect(chosen(page)).toHaveCount(0);
+  await inDialog(page, "Użyj tego zdjęcia").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(await idOf(chosen(page))).toBe(id);
+
+  await recipe.save(page);
+  expect(await idOf(onPage(page))).toBe(id);
+  const { width, height } = (await onPage(page).boundingBox())!;
+  expect(width / height).toBeCloseTo(4 / 3, 1);
+  await expect(page.locator("main")).not.toContainText(/AI|wygenerowan/);
+  await page.goto(`/?szukaj=${recipe.name}`);
+  const card = page.getByRole("listitem").filter({ hasText: recipe.name });
+  await expect(card.locator("img")).toBeVisible();
+  await expect(card).not.toContainText(/AI|wygenerowan/);
+  expect(starts.filter((url) => url.endsWith("/dish-images"))).toHaveLength(1);
+});
+
+test("the old photograph stays until a new one is accepted, and can be removed", async ({
+  page,
+}) => {
+  const recipe = new TestRecipe();
+  await page.goto("/dodaj/recznie");
+  await recipe.fill(page);
+  await generate(page).click();
+  await expect(ready(page)).toBeVisible(PAINTING);
+  await inDialog(page, "Użyj tego zdjęcia").click();
+  const first = await idOf(chosen(page));
+  await recipe.save(page);
+  const address = page.url();
+
+  // "Zachowaj poprzednie zdjęcie" and "Anuluj" leave the recipe as it is.
+  await page.goto(`${address}/popraw`);
+  for (const name of ["Zachowaj poprzednie zdjęcie", "Anuluj"]) {
+    await generate(page).click();
+    await expect(ready(page)).toBeVisible(PAINTING);
+    expect(await candidate(page)).not.toBe(first);
+    await inDialog(page, name).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(await idOf(chosen(page))).toBe(first);
+  }
+  await page.reload();
+  await expect(chosen(page)).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  // Of two new ones, the better one can still be the first.
+  await generate(page).click();
+  await expect(ready(page)).toBeVisible(PAINTING);
+  const second = await candidate(page);
+  await inDialog(page, "Wygeneruj ponownie").click();
+  await expect(working(page)).toBeVisible();
+  await expect(ready(page)).toBeVisible(PAINTING);
+  expect(await candidate(page)).not.toBe(second);
+  await inDialog(page, "Zachowaj poprzednie zdjęcie").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(await idOf(chosen(page))).toBe(second);
+
+  // Accepted, but not saved: the recipe itself still has the first.
+  const other = await page.context().newPage();
+  await other.goto(address);
+  expect(await idOf(onPage(other))).toBe(first);
+  await other.close();
+  await recipe.save(page);
+  expect(await idOf(onPage(page))).toBe(second);
+
+  await page.goto(`${address}/popraw`);
+  await page.getByRole("button", { name: "Usuń zdjęcie potrawy" }).click();
+  await expect(chosen(page)).toHaveCount(0);
+  await recipe.save(page);
+  await expect(onPage(page)).toHaveCount(0);
+});
+
+test("a failure is explained, tried again and cancelled", async ({ page }) => {
+  const recipe = new TestRecipe();
+  await recipe.isRefused();
+  await page.goto("/dodaj/recznie");
+  await recipe.fill(page);
+  await generate(page).click();
+  await expect(failed(page)).toBeVisible(PAINTING);
+  await expect(failed(page).getByRole("alert").first()).toContainText(
+    "Z tego przepisu nie udało się przygotować zdjęcia.",
+  );
+  expect(await problems(page)).toEqual([]);
+
+  await recipe.waits();
+  await inDialog(page, "Spróbuj ponownie").click();
+  await expect(working(page)).toBeVisible();
+  await inDialog(page, "Anuluj").click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(chosen(page)).toHaveCount(0);
+
+  // Without a connection nothing starts, and the form stays as it was.
+  await page.route("**/api/dish-images", (route) => route.abort());
+  await generate(page).click();
+  await expect(failed(page)).toContainText("Brak połączenia.");
+  await inDialog(page, "Anuluj").click();
+  await page.unroute("**/api/dish-images");
+  await recipe.isPainted();
+  await generate(page).click();
+  await expect(ready(page)).toBeVisible(PAINTING);
+  await inDialog(page, "Użyj tego zdjęcia").click();
+  await recipe.save(page);
+  await expect(onPage(page)).toBeVisible();
+});
+
+test("the preview fits on every screen, also with large text and dark colours", async ({
+  browser,
+  isMobile,
+}) => {
+  test.skip(isMobile, "The sizes are set here.");
+  test.slow();
+  // The tests above have used up most of what one device may ask for in a minute.
+  const device = "dish images";
+  const context = await browser.newContext({
+    storageState: await authorize(browser, device),
+  });
+  const page = await context.newPage();
+  const recipe = new TestRecipe();
+  await page.goto("/dodaj/recznie");
+  await recipe.fill(page);
+  await generate(page).click();
+  await expect(ready(page)).toBeVisible(PAINTING);
+  await inDialog(page, "Użyj tego zdjęcia").click();
+  await recipe.save(page);
+  const form = `${page.url()}/popraw`;
+  await page.goto(form);
+  await generate(page).click();
+  await expect(ready(page)).toBeVisible(PAINTING);
+  for (const look of ["light", "dark"] as const) {
+    if (look === "dark") {
+      await page.goto("/wiecej/wyglad");
+      await page.getByRole("radio", { name: "Ciemny" }).check({ force: true });
+      await page.getByRole("radio", { name: "Bardzo duża" }).check({ force: true });
+    }
+    for (const width of [320, 390, 768, 1280]) {
+      const where = `${look} ${width}`;
+      await page.setViewportSize({ width, height: width < 700 ? 740 : 900 });
+      // The image without a decision is offered again each time.
+      await page.goto(form);
+      await expect(ready(page), where).toBeVisible();
+      const overflow = await ready(page).evaluate(
+        (dialog) => dialog.scrollWidth - dialog.clientWidth,
+      );
+      expect(overflow, where).toBeLessThanOrEqual(0);
+      expect(await problems(page), where).toEqual([]);
+    }
+  }
+  await context.close();
+  revoke(device);
+});

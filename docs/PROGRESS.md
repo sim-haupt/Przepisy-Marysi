@@ -17,13 +17,13 @@ Update this file at the end of every phase.
 | 9     | Private photo storage, preservation of original photographs                                    | Done    |
 | 10    | Recipe recognition in the API: jobs, multiple photographs and recipes, translation, evaluation | Done    |
 | 11    | Adding recipes from photographs and text: progress and review before saving                    | Done    |
-| 12    | 30-day trash                                                                                   | Planned |
-| 13    | Ingredient checklists, timers, text-to-speech, wake lock, printing                             | Planned |
-| 14    | Offline access                                                                                 | Planned |
-| 15    | Optional AI-generated dish photographs                                                         | Planned |
+| 12    | Optional AI-generated dish photographs                                                         | Done    |
+| 13    | 30-day trash                                                                                   | Planned |
+| 14    | Ingredient checklists, timers, text-to-speech, wake lock, printing                             | Planned |
+| 15    | Offline access                                                                                 | Planned |
 | 16    | Backup and restoration, final accessibility and reliability review                             | Planned |
 
-The order of phases 12 to 16 is a proposal. The prompt for each phase decides what is built.
+The order of phases 13 to 16 is a proposal. The prompt for each phase decides what is built.
 
 ## Phase 1: foundation (2026-12-28)
 
@@ -500,3 +500,49 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
 - A tag that is renamed or deleted between the check and the saving of a recipe comes back with it.
 - A wrong transcription that the AI does not mark can only be found by comparing.
 - Nothing deletes old imports yet, and their photographs stay with them.
+
+## Phase 12: AI-generated dish photographs (2026-12-28)
+
+### Built
+
+- "Wygeneruj zdjęcie" beside "Zrób zdjęcie potrawy" and "Wybierz zdjęcie", in the form for new recipes,
+  in the review of an import and when a recipe is edited
+- The dialog that says that the photograph is on its way, shows it large, and offers to use it, to make
+  another, to keep the previous one or to cancel
+- `POST /dish-images`, `GET /dish-images`, and the routes to accept and to discard
+- A queue in PostgreSQL with claims, limited retries, cancelling, one job at a time for each recipe, and
+  10 starts a minute for each device
+- The prompt with a version, and settings for the model and the quality
+- Cleanup of images that nobody wants. The origin of each image is kept in the database only
+- `pnpm evaluate:dish-images` for the real model
+- The migration `dish_images`
+- [DISH_IMAGES.md](DISH_IMAGES.md)
+
+### Verified
+
+Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Gateway:
+
+- Formatting, lint, type checking and both production builds
+- 312 unit tests, 282 integration tests and 150 end-to-end tests in Chromium
+- With the real SDK, database and storage and a fake Image API: success, each kind of failure, retries,
+  a storage that fails, a planned restart, a crash, simultaneous requests, accepting, cancelling before
+  and during the work, and original photographs that stay as they were
+- In the browser: nothing is generated without the button, an image without a decision after a reload,
+  the old photograph until the new one is accepted, replacing, removing, a refusal and a new attempt
+- The preview at 320, 390, 768 and 1280 px, in light, and in dark with the largest text, with axe
+
+### Not verified
+
+- **No real image has been generated.** No key was available. How the photographs look, how long they
+  take and what they cost is unknown. [DISH_IMAGES.md](DISH_IMAGES.md) says how to check it
+- The button inside the review of an import in a browser. It is the same form as for other recipes, which
+  was tested
+- Real phones and tablets, Safari and Firefox
+- Screen readers with a person listening
+
+### Known limitations
+
+- A connection that breaks while OpenAI works can cost an image that is never seen.
+- An image shows what the model expects from the recipe, and not what was cooked.
+- Generating needs a name and an ingredient. Without steps, the model guesses more.
+- The camera button appears only on devices with a touch screen, as in phase 9.

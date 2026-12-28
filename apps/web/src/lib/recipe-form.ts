@@ -1,4 +1,5 @@
 import {
+  type DishImageRecipe,
   normalizeName,
   type Photo,
   photoSchema,
@@ -118,6 +119,17 @@ export function toRecipeInput(form: RecipeForm): RecipeInput {
     dishPhotoId: form.dishPhoto?.id ?? null,
     originalPhotoIds: form.originalPhotos.flatMap(({ photo }) => photo?.id ?? []),
   };
+}
+
+/** What a generated photograph is made from. Null while the name or the ingredients are missing. */
+export function dishImageRecipe(form: RecipeForm): DishImageRecipe | null {
+  const { name, ingredientGroups, steps, tips } = toRecipeInput(form);
+  const texts = (lines: { text: string }[]) => lines.map(({ text }) => text);
+  const groups = ingredientGroups
+    .filter((group) => group.ingredients.length > 0)
+    .map(({ name, ingredients }) => ({ name, ingredients: texts(ingredients) }));
+  if (!name || groups.length === 0) return null;
+  return { name, ingredientGroups: groups, steps: texts(steps), tips };
 }
 
 /** An empty line separates two tips. */

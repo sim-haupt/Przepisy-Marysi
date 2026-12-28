@@ -27,18 +27,24 @@ type StorageState = Awaited<
   ReturnType<Awaited<ReturnType<Browser["newContext"]>>["storageState"]>
 >;
 
+/** Sets up a new device. `revoke` it afterwards. */
+export async function authorize(browser: Browser, name: string): Promise<StorageState> {
+  // Inside a test, a new page would otherwise be authorized already.
+  const page = await browser.newPage({ storageState: { cookies: [], origins: [] } });
+  await page.goto(createSetupLink(name));
+  await page.getByRole("button", { name: "Otwórz książkę" }).click();
+  await page.waitForURL((url) => url.pathname === "/");
+  const state = await page.context().storageState();
+  await page.close();
+  return state;
+}
+
 /** Like the normal `test`, but in a browser that is authorized already. */
 export const test = base.extend<object, { authorizedState: StorageState }>({
   authorizedState: [
     async ({ browser }, use, { project, workerIndex }) => {
       const name = `${project.name} ${workerIndex}`;
-      const page = await browser.newPage();
-      await page.goto(createSetupLink(name));
-      await page.getByRole("button", { name: "Otwórz książkę" }).click();
-      await page.waitForURL((url) => url.pathname === "/");
-      const state = await page.context().storageState();
-      await page.close();
-      await use(state);
+      await use(await authorize(browser, name));
       revoke(name);
     },
     { scope: "worker" },

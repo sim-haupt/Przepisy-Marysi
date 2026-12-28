@@ -12,7 +12,12 @@ import {
   rotateMedia,
   scheduleUnusedMedia,
 } from "@przepisy/database";
-import type { NewMediaVariant, PhotoRole, PhotoRotation } from "@przepisy/shared";
+import type {
+  NewMediaAsset,
+  NewMediaVariant,
+  PhotoRole,
+  PhotoRotation,
+} from "@przepisy/shared";
 import { AppError } from "../lib/app-error";
 import { createQueue } from "../lib/queue";
 import type { FileStorage } from "../storage";
@@ -33,6 +38,9 @@ const ORIGINAL_FOLDERS: Record<PhotoRole, string> = {
   DISH: "dishes",
 };
 
+/** The last day of a photograph that no recipe uses, counted from now. */
+export const unusedUntil = () => new Date(Date.now() + UNUSED_LIFETIME_MS);
+
 type StoredFile = { storageKey: string; data: Buffer };
 
 export type PhotoService = ReturnType<typeof createPhotoService>;
@@ -49,7 +57,6 @@ export function createPhotoService({
 }) {
   // Decoding needs much memory, so there is one photograph at a time.
   const inQueue = createQueue();
-  const unusedUntil = () => new Date(Date.now() + UNUSED_LIFETIME_MS);
 
   /** Uploads files that the cleanup deletes unless an image claims them. */
   async function store(files: StoredFile[]) {
@@ -71,40 +78,51 @@ export function createPhotoService({
     return { files, variants };
   }
 
-  return {
-    /** Checks and stores an uploaded file. The same file is stored once for each role. */
-    async upload(file: Buffer, role: PhotoRole): Promise<Media> {
-      const type = detectImageType(file);
-      if (!type) throw new AppError("PHOTO_UNSUPPORTED", "Not a supported image");
-      const sha256 = createHash("sha256").update(file).digest("hex");
-      const find = () => findMediaByFingerprint(client, { sha256, role }, unusedUntil());
+  /** Checks and stores a file. The same file is stored once for each role. */
+  async function add(
+    file: Buffer,
+    { role, origin }: Pick<NewMediaAsset, "role" | "origin">,
+    expiresAt: Date,
+  ): Promise<Media> {
+    const type = detectImageType(file);
+    if (!type) throw new AppError("PHOTO_UNSUPPORTED", "Not a supported image");
+    const sha256 = createHash("sha256").update(file).digest("hex");
+    const find = () => findMediaByFingerprint(client, { sha256, role }, expiresAt);
+    const known = await find();
+    if (known) return known;
+
+    return inQueue(async () => {
+      // The same file may have been waiting in front of this one.
       const known = await find();
       if (known) return known;
 
-      return inQueue(async () => {
-        // The same file may have been waiting in front of this one.
-        const known = await find();
-        if (known) return known;
-
-        const image = await openImage(file, type, maxPixels);
-        const { files, variants } = await prepareCopies(image, role, 0);
-        const storageKey = `${ORIGINAL_FOLDERS[role]}/${randomUUID()}.${IMAGE_TYPES[type]}`;
-        await store([{ storageKey, data: file }, ...files]);
-        const { asset } = await registerMedia(client, {
-          role,
-          origin: "UPLOADED",
-          storageKey,
-          sha256,
-          mimeType: type,
-          byteSize: file.length,
-          width: image.width,
-          height: image.height,
-          expiresAt: unusedUntil(),
-          variants,
-        });
-        return asset;
+      const image = await openImage(file, type, maxPixels);
+      const { files, variants } = await prepareCopies(image, role, 0);
+      const storageKey = `${ORIGINAL_FOLDERS[role]}/${randomUUID()}.${IMAGE_TYPES[type]}`;
+      await store([{ storageKey, data: file }, ...files]);
+      const { asset } = await registerMedia(client, {
+        role,
+        origin,
+        storageKey,
+        sha256,
+        mimeType: type,
+        byteSize: file.length,
+        width: image.width,
+        height: image.height,
+        expiresAt,
+        variants,
       });
-    },
+      return asset;
+    });
+  }
+
+  return {
+    upload: (file: Buffer, role: PhotoRole): Promise<Media> =>
+      add(file, { role, origin: "UPLOADED" }, unusedUntil()),
+
+    /** Stores an image that AI has made. It can only ever be the photograph of a dish. */
+    addGenerated: (file: Buffer, expiresAt: Date): Promise<Media> =>
+      add(file, { role: "DISH", origin: "GENERATED" }, expiresAt),
 
     /** Makes new copies from the original, which is only read. */
     rotate(id: string, rotation: PhotoRotation): Promise<Media> {

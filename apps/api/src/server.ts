@@ -1,6 +1,11 @@
 import { createDatabase } from "@przepisy/database";
 import { EnvValidationError } from "@przepisy/shared";
 import { buildApp } from "./app";
+import {
+  cleanUpDishImageJobs,
+  createDishImageService,
+} from "./dish-images/dish-image-service";
+import { createDishPainter } from "./dish-images/dish-painter";
 import { type Env, loadEnv } from "./env";
 import { loggerOptions } from "./lib/logger";
 import { createPhotoService } from "./photos/photo-service";
@@ -40,15 +45,26 @@ const recognition = OPENAI_API_KEY
       ),
     })
   : undefined;
+const dishImages = OPENAI_API_KEY
+  ? createDishImageService({
+      client: database.client,
+      photos,
+      painter: createDishPainter(
+        { ...env, OPENAI_API_KEY },
+        { baseURL: env.OPENAI_BASE_URL },
+      ),
+    })
+  : undefined;
 const app = await buildApp({
   env,
   database,
   photos,
   recognition,
+  dishImages,
   logger: loggerOptions(env),
 });
 app.addHook("onClose", async () => {
-  await recognition?.stop();
+  await Promise.all([recognition?.stop(), dishImages?.stop()]);
   await database.disconnect();
 });
 
@@ -57,6 +73,8 @@ const CLEANUP_INTERVAL_MS = 60 * 60_000;
 async function cleanUp() {
   const onError = (err: unknown) => app.log.error({ err }, "photo cleanup failed");
   try {
+    // First, because it decides which images are not needed any more.
+    await cleanUpDishImageJobs(database.client);
     const deleted = await photos.cleanUp(onError);
     if (deleted.photos + deleted.files > 0) app.log.info(deleted, "photo cleanup");
   } catch (err) {
@@ -87,9 +105,11 @@ try {
   }
   setInterval(() => void cleanUp(), CLEANUP_INTERVAL_MS).unref();
   void cleanUp();
-  if (recognition) recognition.run(app.log);
-  else
-    app.log.warn("OPENAI_API_KEY is not set, so recipes cannot be read from photographs");
+  recognition?.run(app.log);
+  dishImages?.run(app.log);
+  if (!OPENAI_API_KEY) {
+    app.log.warn("OPENAI_API_KEY is not set, so AI cannot read recipes or make images");
+  }
 } catch (err) {
   app.log.fatal({ err }, "server could not start");
   await app.close();

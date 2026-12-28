@@ -2,6 +2,7 @@ import type { Photo, RecipeDetails } from "@przepisy/shared";
 import { recipeInputSchema } from "@przepisy/shared";
 import { describe, expect, it } from "vitest";
 import {
+  dishImageRecipe,
   editLine,
   emptyForm,
   findErrors,
@@ -12,6 +13,7 @@ import {
   type LineKind,
   moveIngredient,
   moveLine,
+  newLine,
   photoIds,
   placePhoto,
   type RecipeForm,
@@ -302,5 +304,31 @@ describe("photographs", () => {
     const left = withoutPhotos(form, new Set([id(9), id(1)]));
     expect(left.dishPhoto).toBeNull();
     expect(left.originalPhotos).toEqual([places[1], places[2]]);
+  });
+});
+
+describe("what a photograph is generated from", () => {
+  const written = {
+    ...emptyForm(),
+    name: " Sernik ",
+    groups: [
+      { id: "a", name: "Spód", ingredients: [newLine("masło "), newLine("")] },
+      { id: "b", name: "Pusta", ingredients: [newLine("")] },
+    ],
+  };
+
+  it("is the text of the recipe, without empty lines and without notes", () => {
+    const form = { ...written, tips: "Podać na zimno", personalNotes: "Od cioci" };
+    expect(dishImageRecipe(form)).toEqual({
+      name: "Sernik",
+      ingredientGroups: [{ name: "Spód", ingredients: ["masło"] }],
+      steps: [],
+      tips: ["Podać na zimno"],
+    });
+  });
+
+  it("needs a name and an ingredient", () => {
+    expect(dishImageRecipe({ ...written, name: " " })).toBeNull();
+    expect(dishImageRecipe({ ...emptyForm(), name: "Sernik" })).toBeNull();
   });
 });

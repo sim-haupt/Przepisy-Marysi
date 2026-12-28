@@ -49,6 +49,8 @@ type PhotoPickerProps = {
   galleryLabel: string;
   /** The one that stands out. */
   first?: "camera" | "gallery" | "none";
+  /** Another way to get a photograph, beside these two. */
+  children?: ReactNode;
 };
 
 /** Takes a photograph with the camera, or chooses from those on the device. */
@@ -58,6 +60,7 @@ export function PhotoPicker({
   cameraLabel,
   galleryLabel,
   first = "none",
+  children,
 }: PhotoPickerProps) {
   const hasCamera = useHasCamera();
   const camera = useFileInput(onPick, { camera: true });
@@ -91,6 +94,7 @@ export function PhotoPicker({
       {first === "gallery"
         ? [galleryButton, cameraButton]
         : [cameraButton, galleryButton]}
+      {children}
       {camera.input}
       {gallery.input}
     </div>

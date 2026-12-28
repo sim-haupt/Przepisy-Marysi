@@ -4,6 +4,7 @@ import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import type { Database } from "@przepisy/database";
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
+import type { DishImageService } from "./dish-images/dish-image-service";
 import type { Env } from "./env";
 import { protectRoutes } from "./plugins/device-access";
 import { handleErrors } from "./plugins/error-handler";
@@ -11,6 +12,7 @@ import { useZodSchemas } from "./plugins/validation";
 import type { PhotoService } from "./photos/photo-service";
 import type { RecognitionService } from "./recognition/recognition-service";
 import { deviceSessionRoutes } from "./routes/device-session";
+import { dishImageRoutes } from "./routes/dish-images";
 import { healthRoutes } from "./routes/health";
 import { labelRoutes } from "./routes/labels";
 import { photoRoutes } from "./routes/photos";
@@ -23,6 +25,8 @@ export interface AppOptions {
   photos: PhotoService;
   /** Missing without a key for OpenAI. Everything else works without it. */
   recognition?: RecognitionService | undefined;
+  /** Missing without a key for OpenAI, too. */
+  dishImages?: DishImageService | undefined;
   logger: FastifyServerOptions["logger"];
 }
 
@@ -67,6 +71,10 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   recognitionRoutes(app, {
     client: options.database.client,
     recognition: options.recognition,
+  });
+  dishImageRoutes(app, {
+    client: options.database.client,
+    dishImages: options.dishImages,
   });
   await photoRoutes(app, {
     photos: options.photos,

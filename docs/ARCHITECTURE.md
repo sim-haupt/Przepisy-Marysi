@@ -9,7 +9,7 @@ Browser ── HTTPS ──► apps/web   Next.js, on Vercel
                      apps/api   Fastify, on Railway
                         ├──► PostgreSQL on Railway     (packages/database)
                         ├──► private S3 storage        (photographs)
-                        └──► OpenAI API                (reading recipes)
+                        └──► OpenAI API                (reading recipes, dish photographs)
 ```
 
 The browser uses one address for the pages and the API. Only the API holds credentials and
@@ -246,6 +246,13 @@ A job in PostgreSQL reads recipes from photographs or a text in the background a
 later review. [RECOGNITION.md](RECOGNITION.md) describes the request, the checks, the jobs and the
 evaluation. Without `OPENAI_API_KEY`, only this part is missing, and the rest of the API works.
 
+### Photographs of dishes made by AI
+
+Only when the user asks, a second queue of jobs makes a photograph from the text of a recipe. It gets
+into a recipe like an uploaded one: chosen by the user, and saved with the form.
+[DISH_IMAGES.md](DISH_IMAGES.md) describes the prompt, the jobs, the decisions and the cleanup. Both
+queues share `apps/api/src/lib/job-loop.ts` and the key.
+
 ### Categories and tags
 
 The code calls both "labels", because they are created, renamed and deleted in the same way.
@@ -300,7 +307,8 @@ Create a bucket in the same project and give the API references to its variables
 `S3_FORCE_PATH_STYLE` at `false`. The bucket is private, and only the API has its keys. Railway
 does not back buckets up. Until the backup phase, the bucket holds the only copy of each photograph.
 
-Set a monthly spending limit for the OpenAI project of the key. The API has no limit of its own.
+The API has no spending limit of its own. A limit can be set in the OpenAI project of the key.
+`OPENAI_IMAGE_MODEL` and `OPENAI_IMAGE_QUALITY` change how dish photographs are made.
 
 Give the API at least 2 GB of memory: decoding a 48 megapixel HEIC file needs about 1.1 GB.
 

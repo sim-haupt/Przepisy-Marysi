@@ -52,7 +52,12 @@ export default defineConfig({
       command: "pnpm --filter @przepisy/api run start",
       url: "http://localhost:4000/health",
       reuseExistingServer: false,
-      env: { OPENAI_API_KEY: "e2e", OPENAI_BASE_URL: FAKE_OPENAI, OPENAI_MODEL: "e2e" },
+      env: {
+        OPENAI_API_KEY: "e2e",
+        OPENAI_BASE_URL: FAKE_OPENAI,
+        OPENAI_MODEL: "e2e",
+        OPENAI_IMAGE_MODEL: "e2e",
+      },
     },
     {
       command: "pnpm --filter @przepisy/web run start",

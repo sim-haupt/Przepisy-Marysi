@@ -30,6 +30,7 @@
     "db:deploy": "pnpm --filter @przepisy/database run migrate:deploy",
     "devices": "pnpm --silent --filter @przepisy/api run devices",
     "evaluate:recognition": "pnpm --silent --filter @przepisy/api run evaluate:recognition",
+    "evaluate:dish-images": "pnpm --silent --filter @przepisy/api run evaluate:dish-images",
     "fixtures": "pnpm --silent --filter @przepisy/api run fixtures",
     "postinstall": "pnpm run db:generate"
   },

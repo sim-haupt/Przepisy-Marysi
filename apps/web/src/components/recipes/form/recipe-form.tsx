@@ -19,6 +19,7 @@ import {
 } from "@/lib/recipe-drafts";
 import {
   type Direction,
+  dishImageRecipe,
   editLine,
   emptyForm,
   findErrors,
@@ -450,6 +451,8 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
 
         <DishPhoto
           title={form.name}
+          recipeId={recipeId}
+          imageRecipe={dishImageRecipe(form)}
           photo={form.dishPhoto}
           onChange={(dishPhoto) => change({ dishPhoto })}
           offerUndo={undo.offer}

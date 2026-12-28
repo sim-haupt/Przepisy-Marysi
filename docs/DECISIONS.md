@@ -374,3 +374,32 @@ a missing one. A dropped title becomes the heading of the ingredients or a note.
 
 2026-12-28. `OPENAI_BASE_URL` points the real SDK at a small server. Everything else is real. The
 API refuses the setting in production, where it could send photographs elsewhere.
+
+## 062: Dish photographs come from the Image API
+
+2026-12-28. The image tool of the Responses API lets another model rewrite the prompt, and the prompt
+is part of the brief. The Image API uses it as it is. The cost: it has no requests in the background, so
+a restart in the middle of a request can be charged twice. The model `gpt-image-2.6-sunburst` and medium
+quality were chosen from the documentation and have not been measured.
+
+## 063: The template stays word for word, and a style paragraph follows
+
+2026-12-28. The brief asks for a look that the template mentions only in part. A second, fixed text
+keeps the template comparable with the brief and is the same for each recipe.
+
+## 064: An image generation job has no foreign key to a recipe
+
+2026-12-28. Images can be made while a new recipe is typed, and that recipe exists only on the device.
+Saving it early would put unfinished recipes into the cookbook. The job also outlives the recipe, so
+that the origin of a stored image stays known.
+
+## 065: The previous photograph is the last one that the user has seen
+
+2026-12-28. After "Wygeneruj ponownie", "Zachowaj poprzednie zdjęcie" returns to the result before it.
+Without one it keeps the photograph of the recipe. Without either, the button is not there. The dialog
+shows the previous photograph in small, so that nobody has to guess.
+
+## 066: Accepting an image does not save the recipe
+
+2026-12-28. It fills the photograph into the form, like a chosen file. So there is one way into a
+recipe, and leaving the form changes nothing.

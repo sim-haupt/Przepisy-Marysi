@@ -2,6 +2,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "./generated/client";
 
 export * from "./devices";
+export * from "./dish-images";
 export * from "./errors";
 export * from "./import-review";
 export {

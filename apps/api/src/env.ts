@@ -9,13 +9,21 @@ const originSchema = z
 
 /** Also read by the evaluation, which needs nothing else. */
 export const recognitionSettings = {
-  /** Without it, the cookbook works, but cannot read recipes from photographs. */
+  /** Without it, the cookbook works, but cannot read recipes or make images. */
   OPENAI_API_KEY: z.string().optional(),
   /** Only for tests, which run a stand-in on this computer. */
   OPENAI_BASE_URL: z.url({ protocol: /^https?$/ }).optional(),
   OPENAI_MODEL: z.string().default("gpt-6.3-astra"),
   OPENAI_REASONING_EFFORT: z
     .enum(["none", "low", "medium", "high", "xhigh", "max"])
+    .default("medium"),
+};
+
+/** Images of dishes use the same key and address. Also read by their evaluation. */
+export const dishImageSettings = {
+  OPENAI_IMAGE_MODEL: z.string().default("gpt-image-2.6-sunburst"),
+  OPENAI_IMAGE_QUALITY: z
+    .enum(["auto", "low", "medium", "high", "xhigh", "max"])
     .default("medium"),
 };
 
@@ -41,6 +49,7 @@ const envSchema = z
     MAX_PHOTO_MEGABYTES: z.coerce.number().min(1).max(200).default(30),
     MAX_PHOTO_MEGAPIXELS: z.coerce.number().min(1).max(250).default(64),
     ...recognitionSettings,
+    ...dishImageSettings,
   })
   .refine(
     ({ NODE_ENV, WEB_ORIGIN }) =>

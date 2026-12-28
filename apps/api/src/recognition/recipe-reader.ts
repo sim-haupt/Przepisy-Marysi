@@ -6,6 +6,7 @@ import type {
   ResponseTextConfig,
 } from "openai/resources/responses/responses";
 import type { Env } from "../env";
+import { readOpenAIError } from "../lib/openai-error";
 import { RecognitionError } from "./errors";
 import { extractionSchema } from "./extraction";
 import { EXTRACTION_PROMPT } from "./prompt";
@@ -187,17 +188,6 @@ function readResponse(response: Response): { answer: string; usage: Usage } | nu
 }
 
 function toRecognitionError(error: unknown): unknown {
-  if (!(error instanceof OpenAI.APIError)) return error;
-  const { status, code } = error as { status?: number; code?: string | null };
-  const details = `OpenAI: ${status ?? "no answer"} ${code ?? ""} ${error.message}`;
-  if (code === "insufficient_quota")
-    return new RecognitionError("QUOTA_EXHAUSTED", details);
-  if (status === undefined || status >= 500 || [408, 409, 429].includes(status)) {
-    return new RecognitionError("SERVICE_UNAVAILABLE", details);
-  }
-  // Also an unknown model, which OpenAI answers with 404 or with 400 and this code.
-  if ([401, 403, 404].includes(status) || code === "model_not_found") {
-    return new RecognitionError("NOT_CONFIGURED", details);
-  }
-  return new RecognitionError("REQUEST_REJECTED", details);
+  const failure = readOpenAIError(error);
+  return failure ? new RecognitionError(failure.code, failure.details) : error;
 }

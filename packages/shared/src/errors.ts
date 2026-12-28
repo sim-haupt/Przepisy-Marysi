@@ -25,6 +25,8 @@ export const errorCodeSchema = z.enum([
   "STORAGE_UNAVAILABLE",
   /** The API has no key for OpenAI. */
   "RECOGNITION_UNAVAILABLE",
+  /** The API has no key for OpenAI. */
+  "DISH_IMAGES_UNAVAILABLE",
   "INTERNAL_ERROR",
 ]);
 

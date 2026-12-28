@@ -1,6 +1,6 @@
 "use client";
 
-import type { Photo } from "@przepisy/shared";
+import type { DishImageRecipe, Photo } from "@przepisy/shared";
 import { useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import { photoSources, useRotatePhoto } from "@/lib/photos";
@@ -12,6 +12,7 @@ import { FieldError } from "../ui/field";
 import { SectionHeading } from "../ui/headings";
 import { Dialog } from "../ui/modal";
 import { RecipeImage } from "../ui/recipe-image";
+import { GenerateDishPhoto } from "./generate-dish-photo";
 import { PhotoPicker, useFileInput } from "./photo-picker";
 import { UploadPreview, UploadState } from "./upload-state";
 
@@ -21,6 +22,8 @@ const DISH = "dish";
 /** The photograph of the finished dish. A new one is looked at before it is used. */
 export function DishPhoto({
   title,
+  recipeId,
+  imageRecipe,
   photo,
   onChange,
   offerUndo,
@@ -28,6 +31,10 @@ export function DishPhoto({
 }: {
   /** The name of the recipe. Can still be empty. */
   title: string;
+  /** The id of the recipe, or the one that a new recipe will get. */
+  recipeId: string;
+  /** What a photograph can be generated from. Null while too little is written. */
+  imageRecipe: DishImageRecipe | null;
   photo: Photo | null;
   onChange: (photo: Photo | null) => void;
   offerUndo: OfferUndo;
@@ -61,9 +68,16 @@ export function DishPhoto({
       )}
       <PhotoPicker
         onPick={pick}
-        cameraLabel={photo ? "Zrób nowe zdjęcie" : "Zrób zdjęcie"}
+        cameraLabel={photo ? "Zrób nowe zdjęcie" : "Zrób zdjęcie potrawy"}
         galleryLabel={photo ? "Wybierz inne zdjęcie" : "Wybierz zdjęcie"}
-      />
+      >
+        <GenerateDishPhoto
+          recipeId={recipeId}
+          recipe={imageRecipe}
+          current={photo}
+          onUse={onChange}
+        />
+      </PhotoPicker>
       {photo && (
         <div className="-ml-3">
           <Button

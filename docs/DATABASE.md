@@ -11,8 +11,9 @@ Recipe ─┬─ IngredientGroup ── Ingredient
         ├─ RecipeTip
         ├─ RecipeCategory ── Category
         ├─ RecipeTag ── Tag
-        ├─ RecipeMedia ── MediaAsset ── MediaVariant
-        └─ ImageGenerationJob ── MediaAsset (the result)
+        └─ RecipeMedia ── MediaAsset ── MediaVariant
+
+ImageGenerationJob ── MediaAsset (the result)
 
 ImportJob ─┬─ ImportJobMedia ── MediaAsset
            └─ ImportDraft ─┬─ ImportDraftMedia ── MediaAsset
@@ -45,6 +46,7 @@ Three tables were not in the brief:
 | Tokens are stored as hashes                                         | `CHECK` on the format                |
 | A finished job has an end time, and a running job does not          | `CHECK`                              |
 | An import job belongs to a process exactly while it runs            | `CHECK`                              |
+| An image generation job belongs to a process exactly while it runs  | `CHECK`                              |
 | An import draft is saved only with the review of the user           | `CHECK`                              |
 
 The `CHECK` constraints, triggers and search indexes are written by hand in the migrations,
@@ -52,14 +54,14 @@ because Prisma cannot express them. Prisma ignores them and does not try to remo
 
 ## What happens on deletion
 
-| Deleted                   | Goes with it                              | Stays                          |
-| ------------------------- | ----------------------------------------- | ------------------------------ |
-| Category or tag           | Its links to recipes                      | Recipes                        |
-| Recipe, moved to trash    | Nothing. Only `deletedAt` is set          | Everything                     |
-| Recipe, purged from trash | Its text, links and image generation jobs | Images, import drafts          |
-| Import job                | Its drafts and links                      | Images, saved recipes          |
-| Image                     | Its variants                              | Refused while anything uses it |
-| Device                    | Its sessions                              | The used setup token           |
+| Deleted                   | Goes with it                     | Stays                          |
+| ------------------------- | -------------------------------- | ------------------------------ |
+| Category or tag           | Its links to recipes             | Recipes                        |
+| Recipe, moved to trash    | Nothing. Only `deletedAt` is set | Everything                     |
+| Recipe, purged from trash | Its text and links               | Images and their jobs, drafts  |
+| Import job                | Its drafts and links             | Images, saved recipes          |
+| Image                     | Its variants                     | Refused while anything uses it |
+| Device                    | Its sessions                     | The used setup token           |
 
 "Uses" means a link from a recipe, also one in the trash, or from an import. An import holds
 its photographs until the import job is deleted.
@@ -89,7 +91,10 @@ in one transaction for all chosen drafts, and gives a recipe the id of its draft
 request cannot save twice. Drafts that were merged or split stay as `REPLACED`. A closed job
 (`closed_at`) was put aside by the user.
 
-Image generation has a table but no functions yet. The phase that builds it adds them.
+`dish-images.ts` holds the queue of generated photographs and the decision of the user about each. A job
+names its recipe without a foreign key, because a recipe that is still being typed has no row yet. The
+job stays as long as its image, also without the recipe. [DISH_IMAGES.md](DISH_IMAGES.md) explains the
+rest.
 
 `findRecipes` returns one part of the collection for the screen. `listRecipes` returns all recipes
 and is meant for offline copies.
@@ -140,6 +145,7 @@ and is meant for offline copies.
 | `photo_storage`           | Role and rotation of images, two kinds of copies, `loose_file`                      |
 | `recognition_jobs`        | Pasted text, claims, retries and the request to OpenAI of an import job             |
 | `import_review`           | The review of a draft, closed jobs, `REPLACED`, ids for uncertainties               |
+| `dish_images`             | Claims, retries, prompt version and the decision about a generated photograph       |
 
 - `pnpm db:deploy` applies missing migrations. It never resets anything.
 - `pnpm db:migrate --name <name>` creates a migration after a schema change. Read the
