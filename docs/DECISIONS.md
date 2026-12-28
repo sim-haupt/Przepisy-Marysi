@@ -130,3 +130,32 @@ a weak connection would lock the device out. Reliability is worth more here.
 
 2026-12-28. The command works the same on a developer's computer and on Railway without a build.
 `tsx` is therefore a normal dependency of the API.
+
+## 021: The look follows `data-theme`, set by a script inside the page
+
+2026-12-28. "Jak w telefonie" is resolved by a script and not by a media query, so each theme is
+written once in the CSS. The script runs before the first drawing. Without JavaScript the light
+theme appears, but the app needs JavaScript anyway.
+
+## 022: Dialogs use the `<dialog>` element
+
+2026-12-28. The browser keeps the focus inside, blocks the page behind and supports the back
+gesture. This replaces a component library. The cost is that jsdom cannot open dialogs, so they
+are tested end to end.
+
+## 023: Text size changes the root font size
+
+2026-12-28. Every size is in rem, so one value enlarges text, buttons, forms and spacing, also in
+components written later. Layouts that must react to it use container queries, because media
+queries ignore the root font size.
+
+## 024: The preview page is a `page.dev.tsx` file
+
+2026-12-28. `pageExtensions` includes `dev.tsx` only in development, so production builds contain
+neither the page nor its fixtures. A check inside the page would still ship its code.
+
+## 025: Fonts come from Google at build time
+
+2026-12-28. `next/font` downloads Lora and Atkinson Hyperlegible during the build and serves them
+from our own address. The browser never contacts Google. The cost is that a build needs access to
+Google Fonts.

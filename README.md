@@ -32,6 +32,9 @@ open it in your browser:
 pnpm devices link --name "My computer"
 ```
 
+While `pnpm dev` runs, http://localhost:3000/design-system shows every component of the
+interface. A production build does not contain this page.
+
 ## Commands
 
 | Command                 | What it does                                                                    |
@@ -53,7 +56,8 @@ pnpm devices link --name "My computer"
 | `pnpm db:generate`      | Regenerates the Prisma client (runs on install)                                 |
 
 Before the first `pnpm test:e2e`, install its browser:
-`pnpm --filter @przepisy/web exec playwright install chromium`
+`pnpm --filter @przepisy/web exec playwright install chromium`. Stop `pnpm dev` before the tests:
+they start their own servers, on ports 3000, 3001 and 4000.
 
 ## Documentation
 
@@ -62,5 +66,6 @@ Before the first `pnpm test:e2e`, install its browser:
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): structure, conventions, deployment
 - [docs/DATABASE.md](docs/DATABASE.md): tables, data rules, migrations
 - [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md): device access and how to manage it
+- [docs/DESIGN.md](docs/DESIGN.md): visual identity, tokens, components, accessibility
 - [docs/PROGRESS.md](docs/PROGRESS.md): status and phases
 - [docs/DECISIONS.md](docs/DECISIONS.md): decisions and their reasons

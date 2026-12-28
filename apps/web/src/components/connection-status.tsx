@@ -2,10 +2,10 @@
 
 import { healthEndpoint } from "@przepisy/shared";
 import { useQuery } from "@tanstack/react-query";
-import { CircleAlert, CircleCheck, LoaderCircle, RotateCw } from "lucide-react";
 import { api } from "@/lib/api";
 import { errorMessage } from "@/lib/api/error-messages";
-import { Button } from "./button";
+import { Button } from "./ui/button";
+import { Icon } from "./ui/icon";
 
 /** Temporary: shows that the page, the API and the database work together. */
 export function ConnectionStatus() {
@@ -19,27 +19,23 @@ export function ConnectionStatus() {
       <p role="status" className="flex items-start gap-3">
         {data && !error ? (
           <>
-            <CircleCheck aria-hidden className="mt-0.5 size-7 shrink-0 text-success" />
+            <Icon name="success" size="large" />
             Wszystko działa.
           </>
         ) : isFetching ? (
           <>
-            <LoaderCircle
-              aria-hidden
-              className="mt-0.5 size-7 shrink-0 motion-safe:animate-spin"
-            />
+            <Icon name="loading" size="large" />
             Sprawdzam połączenie…
           </>
         ) : (
           <>
-            <CircleAlert aria-hidden className="mt-0.5 size-7 shrink-0 text-accent" />
+            <Icon name="error" size="large" />
             {errorMessage(error)}
           </>
         )}
       </p>
       {error && (
-        <Button disabled={isFetching} onClick={() => void refetch()}>
-          <RotateCw aria-hidden className="size-6" />
+        <Button icon="retry" pending={isFetching} onClick={() => void refetch()}>
           Spróbuj ponownie
         </Button>
       )}
