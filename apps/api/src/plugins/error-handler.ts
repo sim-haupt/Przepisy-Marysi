@@ -1,4 +1,8 @@
-import { RecordNotFoundError } from "@przepisy/database";
+import {
+  RecipeIncompleteError,
+  RecordNotFoundError,
+  VersionConflictError,
+} from "@przepisy/database";
 import type { ErrorCode, ErrorResponse } from "@przepisy/shared";
 import type { FastifyError, FastifyInstance } from "fastify";
 import { AppError } from "../lib/app-error";
@@ -37,6 +41,13 @@ function toAppError(error: FastifyError | AppError): AppError {
   if (error instanceof AppError) return error;
   if (error instanceof RecordNotFoundError) {
     return new AppError("NOT_FOUND", error.message, { cause: error });
+  }
+  if (error instanceof VersionConflictError) {
+    return new AppError("VERSION_CONFLICT", error.message, { cause: error });
+  }
+  if (error instanceof RecipeIncompleteError) {
+    const { issues } = error;
+    return new AppError("VALIDATION_FAILED", error.message, { cause: error, issues });
   }
 
   // Fastify's own 4xx errors, such as malformed JSON or a body that is too large.

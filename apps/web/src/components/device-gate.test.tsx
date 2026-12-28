@@ -82,9 +82,12 @@ it("closes and forgets loaded recipes when any request finds access revoked", as
   answer = authorized;
   const queryClient = renderGate(<Recipe />);
   await screen.findByText("Sernik");
+  localStorage.setItem("recipe-draft:new", "{}");
+  localStorage.setItem("appearance", "dark");
 
   answer = rejected;
   await act(() => queryClient.invalidateQueries({ queryKey: ["recipe"] }));
   expect(await screen.findByText("To jest prywatna książka kucharska.")).toBeVisible();
   expect(queryClient.getQueryData(["recipe"])).toBeUndefined();
+  expect(Object.keys(localStorage)).toEqual(["appearance"]);
 });

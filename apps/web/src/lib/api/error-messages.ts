@@ -8,6 +8,7 @@ const MESSAGES: Record<ApiErrorCode, string> = {
   SETUP_LINK_INVALID: "Ten link już nie działa. Poproś o nowy link aktywacyjny.",
   FORBIDDEN: "Coś poszło nie tak. Spróbuj ponownie.",
   NOT_FOUND: "Nie znaleziono tego, czego szukasz.",
+  VERSION_CONFLICT: "Ten przepis zmienił się w międzyczasie. Otwórz go jeszcze raz.",
   PAYLOAD_TOO_LARGE: "Ten plik jest za duży.",
   RATE_LIMITED: "Za dużo prób naraz. Odczekaj minutę i spróbuj ponownie.",
   DATABASE_UNAVAILABLE: "Książka kucharska jest chwilowo niedostępna. Spróbuj za chwilę.",

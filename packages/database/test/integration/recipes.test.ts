@@ -4,10 +4,13 @@ import {
   createCategory,
   createRecipe,
   createTag,
+  ensureTags,
+  findSimilarRecipes,
   getRecipe,
   inTransaction,
   listRecipes,
   moveRecipeToTrash,
+  publishNewRecipe,
   publishRecipe,
   purgeTrash,
   recipeContent,
@@ -225,4 +228,113 @@ describe("trash", () => {
     await expect(getRecipe(db.client, old)).rejects.toThrow(RecordNotFoundError);
     expect(await db.client.preparationStep.count({ where: { recipeId: old } })).toBe(0);
   });
+});
+
+describe("identity of groups, ingredients and steps", () => {
+  it("stays when they are edited, moved to another group and reordered", async () => {
+    const created = await createRecipe(
+      db.client,
+      content({
+        ingredientGroups: [
+          { name: null, ingredients: ["mąka", "sól"] },
+          { name: "Krem", ingredients: ["mleko"] },
+        ],
+        steps: ["a", "b"],
+      }),
+      "PUBLISHED",
+    );
+    const [plain, cream] = created.ingredientGroups;
+    const [flour, salt] = plain!.ingredients;
+    const [a, b] = created.steps;
+
+    const updated = await updateRecipe(db.client, created.id, 1, {
+      ...content(),
+      ingredientGroups: [
+        {
+          id: cream!.id,
+          name: "Masa",
+          ingredients: [{ id: flour!.id, text: "mąka krupczatka" }, { text: "cukier" }],
+        },
+        { id: plain!.id, name: null, ingredients: [{ id: salt!.id, text: "sól" }] },
+      ],
+      steps: [{ id: b!.id, text: "b" }, { text: "c" }, { id: a!.id, text: "a!" }],
+    });
+
+    expect(updated.ingredientGroups).toMatchObject([
+      {
+        id: cream!.id,
+        name: "Masa",
+        ingredients: [{ id: flour!.id, text: "mąka krupczatka" }, { text: "cukier" }],
+      },
+      { id: plain!.id, ingredients: [{ id: salt!.id }] },
+    ]);
+    expect(updated.steps).toMatchObject([
+      { id: b!.id },
+      { text: "c" },
+      { id: a!.id, text: "a!" },
+    ]);
+  });
+
+  it("cannot be taken from another recipe or used twice", async () => {
+    const other = await createRecipe(db.client, content(), "PUBLISHED");
+    const mine = await createRecipe(db.client, content(), "PUBLISHED");
+    const foreign = other.steps[0]!.id;
+    const own = mine.steps[0]!.id;
+    const updated = await updateRecipe(db.client, mine.id, 1, {
+      ...content(),
+      steps: [
+        { id: foreign, text: "x" },
+        { id: own, text: "y" },
+        { id: own, text: "z" },
+      ],
+    });
+    const ids = updated.steps.map(({ id }) => id);
+    expect(ids[1]).toBe(own);
+    expect(new Set([...ids, foreign]).size).toBe(4);
+    expect((await getRecipe(db.client, other.id)).steps[0]!.id).toBe(foreign);
+  });
+});
+
+describe("saving a new recipe", () => {
+  it("happens once, also when several requests arrive together", async () => {
+    const id = randomUUID();
+    const saved = await Promise.all(
+      [1, 2, 3].map(() => publishNewRecipe(db.client, id, content())),
+    );
+    expect(saved.map(({ version }) => version)).toEqual([1, 1, 1]);
+    expect(await db.client.recipe.count({ where: { id } })).toBe(1);
+    expect(saved[0]).toMatchObject({ id, status: "PUBLISHED" });
+  });
+
+  it("keeps the later text, but never overwrites other work", async () => {
+    const id = randomUUID();
+    await publishNewRecipe(db.client, id, content());
+    const second = await publishNewRecipe(db.client, id, content({ name: "Nowsza" }));
+    expect(second).toMatchObject({ name: "Nowsza", version: 2 });
+    await expect(
+      publishNewRecipe(db.client, id, content({ name: "Jeszcze inna" })),
+    ).rejects.toThrow(VersionConflictError);
+  });
+});
+
+it("creates missing tags once and finds the others by their normalized names", async () => {
+  const existing = await createTag(db.client, "Na niedzielę");
+  const ids = await ensureTags(db.client, ["na NIEDZIELĘ", "Szybkie", "szybkie"]);
+  expect(ids).toHaveLength(2);
+  expect(ids).toContain(existing.id);
+  expect(await ensureTags(db.client, [])).toEqual([]);
+});
+
+it("finds similar recipes, but no drafts, trash or the recipe itself", async () => {
+  const recipe = content({ name: "Unikalna babka" });
+  const { id } = await createRecipe(db.client, recipe, "PUBLISHED");
+  await createRecipe(db.client, recipe);
+  const trashed = await createRecipe(db.client, recipe, "PUBLISHED");
+  await moveRecipeToTrash(db.client, trashed.id);
+
+  const wanted = { name: "unikalna BABKA", ingredients: ["mąka"] };
+  expect(await findSimilarRecipes(db.client, wanted)).toEqual([
+    { id, name: "Unikalna babka", ingredients: ["300 g mąki pszennej"] },
+  ]);
+  expect(await findSimilarRecipes(db.client, wanted, { exceptId: id })).toEqual([]);
 });

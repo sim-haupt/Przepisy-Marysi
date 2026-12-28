@@ -12,10 +12,14 @@ database on this computer.
 
   pnpm fixtures add      Add the example recipes that are missing
   pnpm fixtures remove   Remove them again, and nothing else
+  pnpm fixtures clean    Remove what the end-to-end tests have written
 `;
 
 /** Marks what this command has created. It never touches a recipe without this note. */
 export const FIXTURE_NOTE = "[przykład] Wymyślony przepis do testów (pnpm fixtures).";
+
+/** Marks what the end-to-end tests write, in the notes of recipes and in names of tags. */
+export const TEST_MARK = "[e2e]";
 
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
 
@@ -49,6 +53,14 @@ export async function runFixtures(
       where: { personalNotes: FIXTURE_NOTE },
     });
     write(`Removed ${count} example recipes.\n`);
+    return 0;
+  }
+  if (rest.length === 0 && command === "clean") {
+    const { count } = await db.recipe.deleteMany({
+      where: { personalNotes: { startsWith: TEST_MARK } },
+    });
+    await db.tag.deleteMany({ where: { name: { startsWith: TEST_MARK } } });
+    write(`Removed ${count} recipes of the end-to-end tests.\n`);
     return 0;
   }
   write(USAGE);

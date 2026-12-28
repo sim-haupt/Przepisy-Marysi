@@ -137,6 +137,8 @@ test("a favourite is saved, listed and can be brought back", async ({ page }, in
   await expect(page).toHaveURL(/szukaj/);
 
   await page.getByRole("navigation").getByRole("link", { name: "Ulubione" }).click();
+  // The first page shows the same recipe until the other page is there.
+  await expect(page.getByRole("heading", { level: 1, name: "Ulubione" })).toBeVisible();
   await expect(recipe(page, name)).toBeVisible();
   await page.reload();
   await heart("Ulubiony").click();
@@ -164,7 +166,7 @@ test("an empty book invites to add the first recipe", async ({ page }) => {
   expect(await problems(page)).toEqual([]);
   await page.getByRole("link", { name: "Dodaj pierwszy przepis" }).click();
   await expect(page).toHaveURL("/dodaj");
-  await expect(page.getByText("Ta część książki nie jest jeszcze gotowa.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Wpisz ręcznie" })).toBeVisible();
 });
 
 test("a photograph fills the picture of the card", async ({ page }) => {

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import {
   publishedRecipeSchema,
   type RecipeContent,
@@ -26,6 +27,15 @@ const recipeInclude = {
 } satisfies Prisma.RecipeInclude;
 
 type RecipeRow = Prisma.RecipeGetPayload<{ include: typeof recipeInclude }>;
+
+/** A text, with the id it had before if it is to keep it. */
+type Line = string | { id?: string; text: string };
+
+/** `RecipeContent`, in which groups, ingredients and steps can also carry their ids. */
+export type RecipeChange = Omit<RecipeContent, "ingredientGroups" | "steps"> & {
+  ingredientGroups: { id?: string; name: string | null; ingredients: Line[] }[];
+  steps: Line[];
+};
 
 export type Recipe = ReturnType<typeof toRecipe>;
 
@@ -148,13 +158,19 @@ export async function findRecipes(
 
 export async function createRecipe(
   db: DatabaseClient,
-  content: RecipeContent,
+  content: RecipeChange,
   status: RecipeStatus = "DRAFT",
+  newId?: string,
 ): Promise<Recipe> {
   if (status === "PUBLISHED") assertComplete(content);
   return inTransaction(db, async (tx) => {
     const { id } = await tx.recipe.create({
-      data: { status, name: content.name, personalNotes: content.personalNotes },
+      data: {
+        id: newId,
+        status,
+        name: content.name,
+        personalNotes: content.personalNotes,
+      },
     });
     await writeContent(tx, id, content);
     return getRecipe(tx, id);
@@ -162,14 +178,41 @@ export async function createRecipe(
 }
 
 /**
+ * Publishes a new recipe under an id chosen by the caller, once. A repeated call returns the
+ * recipe that the first one saved. If the user has changed the text in between, because the
+ * first answer got lost, the recipe gets the new text.
+ */
+export function publishNewRecipe(
+  db: DatabaseClient,
+  id: string,
+  content: RecipeChange,
+): Promise<Recipe> {
+  return inTransaction(db, async (tx) => {
+    // A second call waits here until the first one has finished.
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))::text`;
+    if (!(await tx.recipe.findUnique({ where: { id } }))) {
+      return createRecipe(tx, content, "PUBLISHED", id);
+    }
+    const saved = await getRecipe(tx, id);
+    const isSame = isDeepStrictEqual(
+      comparable(recipeContent(saved)),
+      comparable(withoutIds(content)),
+    );
+    // Version 1 means that nobody has worked on the saved recipe since.
+    return isSame ? saved : updateRecipe(tx, id, 1, content);
+  });
+}
+
+/**
  * Replaces everything the user wrote. Photographs are not part of the content and stay.
- * A published recipe stays published and must stay complete.
+ * A published recipe stays published and must stay complete. Groups, ingredients and steps
+ * keep an id that already belongs to this recipe. All others get a new one.
  */
 export function updateRecipe(
   db: DatabaseClient,
   id: string,
   expectedVersion: number,
-  content: RecipeContent,
+  content: RecipeChange,
 ): Promise<Recipe> {
   return inTransaction(db, async (tx) => {
     await startChange(tx, id, expectedVersion);
@@ -184,13 +227,14 @@ export function updateRecipe(
         updatedAt: new Date(),
       },
     });
+    const knownIds = await lineIds(tx, id);
     const ofRecipe = { where: { recipeId: id } };
     await tx.ingredientGroup.deleteMany(ofRecipe);
     await tx.preparationStep.deleteMany(ofRecipe);
     await tx.recipeTip.deleteMany(ofRecipe);
     await tx.recipeCategory.deleteMany(ofRecipe);
     await tx.recipeTag.deleteMany(ofRecipe);
-    await writeContent(tx, id, content);
+    await writeContent(tx, id, content, knownIds);
     return getRecipe(tx, id);
   });
 }
@@ -326,8 +370,31 @@ export async function purgeTrash(db: DatabaseClient, trashedBefore: Date) {
 
 // --- Helpers ----------------------------------------------------------------
 
-function assertComplete(content: RecipeContent) {
-  const result = publishedRecipeSchema.safeParse(content);
+const textOf = (line: Line) => (typeof line === "string" ? line : line.text);
+
+function withoutIds(content: RecipeChange): RecipeContent {
+  return {
+    ...content,
+    ingredientGroups: content.ingredientGroups.map(({ name, ingredients }) => ({
+      name,
+      ingredients: ingredients.map(textOf),
+    })),
+    steps: content.steps.map(textOf),
+  };
+}
+
+/** Categories and tags have no order of their own. */
+function comparable(content: RecipeContent): RecipeContent {
+  const sorted = (ids: string[]) => [...new Set(ids)].sort();
+  return {
+    ...content,
+    categoryIds: sorted(content.categoryIds),
+    tagIds: sorted(content.tagIds),
+  };
+}
+
+function assertComplete(content: RecipeChange) {
+  const result = publishedRecipeSchema.safeParse(withoutIds(content));
   if (!result.success) throw new RecipeIncompleteError(toErrorIssues(result.error));
 }
 
@@ -355,15 +422,38 @@ async function finishEdit(tx: Transaction, id: string): Promise<Recipe> {
   return getRecipe(tx, id);
 }
 
-async function writeContent(tx: Transaction, recipeId: string, content: RecipeContent) {
-  const ordered = (texts: string[]) =>
-    texts.map((text, position) => ({ text, position }));
-  const ofRecipe = (texts: string[]) =>
-    ordered(texts).map((line) => ({ ...line, recipeId }));
+/** The ids of all groups, ingredients and steps of a recipe. */
+async function lineIds(tx: Transaction, recipeId: string): Promise<Set<string>> {
+  const select = { id: true } as const;
+  const rows = [
+    ...(await tx.ingredientGroup.findMany({ where: { recipeId }, select })),
+    ...(await tx.ingredient.findMany({ where: { group: { recipeId } }, select })),
+    ...(await tx.preparationStep.findMany({ where: { recipeId }, select })),
+  ];
+  return new Set(rows.map(({ id }) => id));
+}
+
+async function writeContent(
+  tx: Transaction,
+  recipeId: string,
+  content: RecipeChange,
+  knownIds = new Set<string>(),
+) {
+  // Each id is used once, and one from elsewhere is ignored: the database chooses another.
+  const keepId = (id?: string) => (id && knownIds.delete(id) ? id : undefined);
+  const ordered = (lines: Line[]) =>
+    lines.map((line, position) => ({
+      id: typeof line === "string" ? undefined : keepId(line.id),
+      text: textOf(line),
+      position,
+    }));
+  const ofRecipe = (lines: Line[]) =>
+    ordered(lines).map((line) => ({ ...line, recipeId }));
 
   for (const [position, group] of content.ingredientGroups.entries()) {
     await tx.ingredientGroup.create({
       data: {
+        id: keepId(group.id),
         recipeId,
         position,
         name: group.name,

@@ -4,6 +4,7 @@ import { runCommand } from "./fixtures";
 export default function addExampleRecipes() {
   const wereMissing = !runCommand("fixtures", "add").startsWith("Added 0 ");
   return () => {
+    runCommand("fixtures", "clean");
     if (wereMissing) runCommand("fixtures", "remove");
   };
 }

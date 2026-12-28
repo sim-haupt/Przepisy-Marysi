@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineEndpoint } from "./contract";
+import { recipeInputSchema } from "./recipe";
 
 /** How many recipes one request returns. Fills complete rows of two, three or four. */
 export const RECIPES_PER_PAGE = 24;
@@ -21,6 +22,39 @@ export const recipeSummarySchema = z.object({
 });
 
 export type RecipeSummary = z.infer<typeof recipeSummarySchema>;
+
+const savedLineSchema = z.object({ id: z.uuid(), text: z.string() });
+
+/** Everything the page of a recipe shows, and what its form starts with. */
+export const recipeDetailsSchema = recipeSummarySchema.extend({
+  /** Grows with every change. Saving names the version that it is based on. */
+  version: z.int().positive(),
+  categoryIds: z.array(z.uuid()),
+  tags: z.array(z.string()),
+  ingredientGroups: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string().nullable(),
+      ingredients: z.array(savedLineSchema),
+    }),
+  ),
+  steps: z.array(savedLineSchema),
+  tips: z.array(z.string()),
+  personalNotes: z.string().nullable(),
+  /** Addresses of the photographed originals. Empty until photo storage exists. */
+  originalPhotoUrls: z.array(z.string()),
+});
+
+export type RecipeDetails = z.infer<typeof recipeDetailsSchema>;
+
+/** A recipe that may be the same as the one being added, with enough to compare them. */
+const similarRecipeSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  ingredients: z.array(z.string()),
+});
+
+export type SimilarRecipe = z.infer<typeof similarRecipeSchema>;
 
 const recipeIdSchema = z.object({ id: z.uuid() });
 
@@ -50,7 +84,36 @@ export const recipeEndpoint = defineEndpoint({
   method: "GET",
   path: "/recipes/:id",
   params: recipeIdSchema,
-  response: recipeSummarySchema,
+  response: recipeDetailsSchema,
+});
+
+export const createRecipeEndpoint = defineEndpoint({
+  method: "POST",
+  path: "/recipes",
+  body: z.object({
+    /**
+     * Chosen by the form when it opens. Sending the same recipe again, after a second tap
+     * or a lost answer, therefore cannot create it twice.
+     */
+    id: z.uuid(),
+    recipe: recipeInputSchema,
+    /** The user has seen the similar recipes and wants to save anyway. */
+    allowSimilar: z.boolean(),
+  }),
+  response: z.discriminatedUnion("status", [
+    z.object({ status: z.literal("saved"), recipe: recipeDetailsSchema }),
+    /** Nothing was saved. */
+    z.object({ status: z.literal("similar"), similar: z.array(similarRecipeSchema) }),
+  ]),
+});
+
+/** Fails with VERSION_CONFLICT if the recipe has changed since `version`. */
+export const updateRecipeEndpoint = defineEndpoint({
+  method: "PUT",
+  path: "/recipes/:id",
+  params: recipeIdSchema,
+  body: z.object({ version: z.int().positive(), recipe: recipeInputSchema }),
+  response: recipeDetailsSchema,
 });
 
 export const favouriteEndpoint = defineEndpoint({
@@ -74,4 +137,10 @@ export const categoriesEndpoint = defineEndpoint({
       }),
     ),
   }),
+});
+
+export const tagsEndpoint = defineEndpoint({
+  method: "GET",
+  path: "/tags",
+  response: z.object({ tags: z.array(z.object({ id: z.uuid(), name: z.string() })) }),
 });

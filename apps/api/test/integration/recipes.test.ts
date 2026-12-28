@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   createRecipe,
   createSetupToken,
@@ -7,7 +8,9 @@ import {
 import { content, useTestDatabase } from "@przepisy/database/testing";
 import {
   categoriesEndpoint,
+  createRecipeEndpoint,
   errorResponseSchema,
+  recipeDetailsSchema,
   recipesEndpoint,
   recipeSummarySchema,
   RECIPES_PER_PAGE,
@@ -79,10 +82,28 @@ it("shows only what a card needs, and nothing to strangers", async () => {
     photoUrl: null,
   };
   expect((await get("/recipes")).json()).toEqual({ recipes: [summary], total: 1 });
-  expect((await get(`/recipes/${id}`)).json()).toEqual(summary);
+  expect((await get(`/recipes/${id}`)).json()).toMatchObject({
+    ...summary,
+    version: 1,
+    personalNotes: "tajne",
+    ingredientGroups: [{ name: null, ingredients: [{ text: "300 g mąki pszennej" }] }],
+    steps: [{ text: "Wymieszać." }],
+  });
 
-  for (const url of ["/recipes", `/recipes/${id}`, "/categories"]) {
+  for (const url of ["/recipes", `/recipes/${id}`, "/categories", "/tags"]) {
     expect((await app.inject({ url })).statusCode).toBe(401);
+  }
+  for (const [method, url] of [
+    ["POST", "/recipes"],
+    ["PUT", `/recipes/${id}`],
+  ] as const) {
+    const response = await app.inject({
+      method,
+      url,
+      headers: { origin: ORIGIN },
+      payload: {},
+    });
+    expect(response.statusCode).toBe(401);
   }
 });
 
@@ -130,6 +151,142 @@ it("does not find drafts, recipes in the trash and unknown ones", async () => {
   expect((await mark(UNKNOWN_ID, { isFavourite: true })).statusCode).toBe(404);
 });
 
+const input = (changes: object = {}) => ({
+  name: "Babka drożdżowa",
+  personalNotes: null,
+  ingredientGroups: [{ name: null, ingredients: [{ text: "500 g mąki" }] }],
+  steps: [{ text: "Zagnieść." }],
+  tips: [],
+  categoryIds: [],
+  tags: [],
+  ...changes,
+});
+const send = (method: "POST" | "PUT", url: string, payload: object) =>
+  app.inject({ method, url, cookies, headers: { origin: ORIGIN }, payload });
+const add = (recipe: object, { id = `${randomUUID()}`, allowSimilar = false } = {}) =>
+  send("POST", "/recipes", { id, recipe, allowSimilar });
+
+async function added(recipe: object) {
+  const answer = createRecipeEndpoint.response.parse((await add(recipe)).json());
+  if (answer.status !== "saved") throw new Error("The recipe was not saved");
+  return answer.recipe;
+}
+
+it("saves a new recipe with its tags, and returns it on every later request", async () => {
+  const [category] = await listCategories(db.client);
+  const recipe = await added(
+    input({
+      ingredientGroups: [
+        { name: null, ingredients: [{ text: " 500 g mąki " }, { text: "sól" }] },
+        { name: "Lukier", ingredients: [{ text: "cukier puder" }] },
+      ],
+      tips: ["Zimne masło."],
+      personalNotes: "Od cioci.",
+      categoryIds: [category!.id],
+      tags: ["Wielkanoc", "wielkanoc "],
+    }),
+  );
+  expect(recipe).toMatchObject({
+    name: "Babka drożdżowa",
+    version: 1,
+    categories: [category!.name],
+    categoryIds: [category!.id],
+    tags: [expect.stringMatching(/^wielkanoc$/i)],
+    tips: ["Zimne masło."],
+    personalNotes: "Od cioci.",
+    ingredientGroups: [
+      { ingredients: [{ text: "500 g mąki" }, { text: "sól" }] },
+      { name: "Lukier" },
+    ],
+  });
+  expect((await get(`/recipes/${recipe.id}`)).json()).toEqual(recipe);
+  expect((await get("/tags")).json()).toMatchObject({
+    tags: [{ name: recipe.tags[0] }],
+  });
+});
+
+it("creates one recipe from repeated and simultaneous requests", async () => {
+  const id = randomUUID();
+  const answers = await Promise.all([1, 2, 3].map(() => add(input(), { id })));
+  answers.push(await add(input(), { id }));
+  for (const answer of answers) {
+    expect(answer.json()).toMatchObject({ status: "saved", recipe: { id, version: 1 } });
+  }
+  expect((await list()).total).toBe(1);
+});
+
+it("asks before it saves a recipe that may exist already", async () => {
+  const first = await added(input());
+  const again = input({ name: "BABKA drozdzowa", tags: ["Niepotrzebny"] });
+  const id = randomUUID();
+  expect((await add(again, { id })).json()).toEqual({
+    status: "similar",
+    similar: [{ id: first.id, name: "Babka drożdżowa", ingredients: ["500 g mąki"] }],
+  });
+  expect((await list()).total).toBe(1);
+  expect(await db.client.tag.count({ where: { name: "Niepotrzebny" } })).toBe(0);
+
+  const anyway = await add(again, { id, allowSimilar: true });
+  expect(anyway.json()).toMatchObject({ status: "saved", recipe: { id } });
+  expect((await list()).total).toBe(2);
+});
+
+it("edits a recipe, keeps the ids and refuses an outdated version", async () => {
+  const recipe = await added(input());
+  const url = `/recipes/${recipe.id}`;
+  const flour = recipe.ingredientGroups[0]!.ingredients[0]!;
+  const changed = input({
+    ingredientGroups: [
+      {
+        name: null,
+        ingredients: [{ text: "drożdże" }, { ...flour, text: "600 g mąki" }],
+      },
+    ],
+  });
+  const saved = await send("PUT", url, { version: 1, recipe: changed });
+  expect(saved.statusCode).toBe(200);
+  expect(recipeDetailsSchema.parse(saved.json())).toMatchObject({
+    version: 2,
+    ingredientGroups: [
+      { ingredients: [{ text: "drożdże" }, { id: flour.id, text: "600 g mąki" }] },
+    ],
+  });
+
+  const tags = ["Spóźniony"];
+  const late = await send("PUT", url, { version: 1, recipe: input({ tags }) });
+  expect(late.statusCode).toBe(409);
+  expect(errorResponseSchema.parse(late.json()).error.code).toBe("VERSION_CONFLICT");
+  expect((await get(url)).json()).toEqual(saved.json());
+  expect(await db.client.tag.count({ where: { name: "Spóźniony" } })).toBe(0);
+
+  const missing = await send("PUT", `/recipes/${UNKNOWN_ID}`, {
+    version: 1,
+    recipe: input(),
+  });
+  expect(missing.statusCode).toBe(404);
+});
+
+it("names what an incomplete or invalid recipe lacks and saves nothing", async () => {
+  const cases: [object, string][] = [
+    [{ name: "  " }, "recipe.name"],
+    [
+      { ingredientGroups: [{ name: "Krem", ingredients: [] }] },
+      "recipe.ingredientGroups",
+    ],
+    [{ steps: [] }, "recipe.steps"],
+    [{ steps: [{ text: " " }] }, "recipe.steps.0.text"],
+    [{ tips: undefined }, "recipe.tips"],
+  ];
+  for (const [changes, path] of cases) {
+    const response = await add(input(changes));
+    expect(response.statusCode).toBe(400);
+    const { error } = errorResponseSchema.parse(response.json());
+    expect(error.issues?.map((issue) => issue.path)).toContain(path);
+  }
+  expect((await add(input({ categoryIds: [UNKNOWN_ID] }))).statusCode).toBe(404);
+  expect((await list()).total).toBe(0);
+});
+
 it("rejects invalid requests", async () => {
   for (const url of [
     "/recipes?category=zupy",
@@ -158,6 +315,9 @@ it("adds and removes example recipes only in a local development database", asyn
 
   expect(await run("add")).toBe(0);
   expect(await run("add")).toBe(0);
+  expect((await list()).total).toBe(fixtureRecipes.length + 1);
+  await createRecipe(db.client, content({ personalNotes: "[e2e]" }), "PUBLISHED");
+  expect(await run("clean")).toBe(0);
   expect((await list()).total).toBe(fixtureRecipes.length + 1);
   expect(await run("remove")).toBe(0);
   expect((await list()).recipes.map(({ name }) => name)).toEqual(["Prawdziwy"]);

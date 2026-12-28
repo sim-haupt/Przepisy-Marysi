@@ -11,6 +11,7 @@ export const errorCodeSchema = z.enum([
   "SETUP_LINK_INVALID",
   "FORBIDDEN",
   "NOT_FOUND",
+  "VERSION_CONFLICT",
   "PAYLOAD_TOO_LARGE",
   "RATE_LIMITED",
   "DATABASE_UNAVAILABLE",

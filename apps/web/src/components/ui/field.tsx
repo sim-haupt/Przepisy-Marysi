@@ -1,12 +1,15 @@
 "use client";
 
-import { type ComponentProps, type ReactNode, useId, useRef } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useId, useRef } from "react";
 import { IconButton } from "./button";
 import { Icon } from "./icon";
 
 type FieldTexts = {
   label: string;
-  /** Only for a search, whose picture and placeholder already say what it is. */
+  /**
+   * For a search, whose picture and placeholder say what it is, and for fields whose heading
+   * is right above them, such as the ingredients.
+   */
   labelHidden?: boolean;
   /** Help that stays visible, unlike a placeholder. */
   hint?: string;
@@ -94,23 +97,72 @@ export function TextInput({
   );
 }
 
-/** Grows with its text where the browser supports it, so that nothing scrolls inside. */
+/**
+ * Makes a text area as high as its text, so that nothing scrolls inside. Current browsers do
+ * this with `field-sizing` in the CSS. This is for the others, and does nothing elsewhere.
+ */
+function useFittingHeight() {
+  const element = useRef<HTMLTextAreaElement>(null);
+
+  function fit() {
+    const area = element.current;
+    if (!area || typeof ResizeObserver === "undefined") return;
+    if (CSS.supports("field-sizing", "content")) return;
+    area.style.height = "auto";
+    // Zero while the area is inside a closed section.
+    if (area.scrollHeight === 0) return;
+    area.style.height = `${area.scrollHeight + area.offsetHeight - area.clientHeight}px`;
+  }
+
+  useEffect(fit);
+  // The width and the text size can change too, and a section can open.
+  useEffect(() => {
+    if (!element.current || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(element.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return { element, fit };
+}
+
+type TextAreaProps = Omit<NativeProps<"textarea">, "ref"> & {
+  /** Starts with the height of one line, for an entry in a list. */
+  compact?: boolean;
+  /** A control inside the field, in its upper right corner: an X that removes it. */
+  corner?: ReactNode;
+};
+
+/** Grows with its text. */
 export function TextArea({
   label,
+  labelHidden,
   hint,
   error,
   optional,
+  compact = false,
+  corner,
+  onInput,
   ...props
-}: NativeProps<"textarea">) {
+}: TextAreaProps) {
+  const { element, fit } = useFittingHeight();
   return (
-    <Field {...{ label, hint, error, optional }}>
+    <Field {...{ label, labelHidden, hint, error, optional }}>
       {(control) => (
-        <textarea
-          rows={4}
-          {...props}
-          {...control}
-          className={`${CONTROL} field-sizing-content min-h-36 px-4 py-3`}
-        />
+        <div className="relative flex">
+          <textarea
+            rows={compact ? 1 : 4}
+            {...props}
+            {...control}
+            ref={element}
+            onInput={(event) => {
+              fit();
+              onInput?.(event);
+            }}
+            className={`${CONTROL} field-sizing-content resize-none px-4 py-3 ${compact ? "min-h-14" : "min-h-36"} ${corner ? "pr-14" : ""}`}
+          />
+          {corner && <span className="absolute top-1 right-1">{corner}</span>}
+        </div>
       )}
     </Field>
   );

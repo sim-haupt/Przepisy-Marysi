@@ -89,6 +89,15 @@ and is meant for offline copies.
 - An offline copy can compare the ids and versions of `listRecipes` with its own. A recipe
   missing from the list was deleted, so no separate record of deletions is needed.
 
+### Saving
+
+- `publishNewRecipe` saves a new recipe once under an id from the caller. `updateRecipe` keeps the
+  ids of groups, ingredients and steps that already belong to the recipe.
+- `ensureTags` returns the ids of tags by name and creates missing ones.
+- `findSimilarRecipes` finds published recipes that may be the same as a new one: the same words
+  in the name, a similar name with mostly the same ingredients, or a long list of the same
+  ingredients.
+
 ### Images
 
 - The database stores the storage key and metadata, never the file and never a public address.

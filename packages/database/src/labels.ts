@@ -62,6 +62,23 @@ export function createTag(db: DatabaseClient, name: string): Promise<Tag> {
   return uniqueName(name, (data) => db.tag.create({ data }));
 }
 
+/** Returns the ids of the tags with these names, and creates those that do not exist. */
+export async function ensureTags(db: DatabaseClient, names: string[]): Promise<string[]> {
+  const byNormalizedName = new Map(names.map((name) => [normalizeName(name), name]));
+  await db.tag.createMany({
+    data: [...byNormalizedName].map(([normalizedName, name]) => ({
+      name,
+      normalizedName,
+    })),
+    skipDuplicates: true,
+  });
+  const tags = await db.tag.findMany({
+    where: { normalizedName: { in: [...byNormalizedName.keys()] } },
+    select: { id: true },
+  });
+  return tags.map(({ id }) => id);
+}
+
 export function renameTag(db: DatabaseClient, id: string, name: string): Promise<Tag> {
   return inTransaction(db, async (tx) => {
     if (!(await tx.tag.findUnique({ where: { id } }))) {

@@ -13,7 +13,12 @@ export function normalizeName(name: string): string {
   return tidyName(name).toLocaleLowerCase("pl");
 }
 
-const labelNameSchema = z.string().transform(tidyName).pipe(z.string().min(1).max(60));
+export const MAX_LABEL_LENGTH = 60;
+
+const labelNameSchema = z
+  .string()
+  .transform(tidyName)
+  .pipe(z.string().min(1).max(MAX_LABEL_LENGTH));
 
 export const categoryNameSchema = labelNameSchema;
 export const tagNameSchema = labelNameSchema;

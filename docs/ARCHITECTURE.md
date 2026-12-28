@@ -126,9 +126,32 @@ query. `src/lib/recipes.ts` holds every request of the web app for recipes.
 - Later parts have their address and an `UnfinishedPage`, which says so plainly.
 
 `pnpm fixtures add` puts invented recipes into a local development database, and `remove` takes
-exactly those out again. The command refuses any other database, and builds do not contain it.
+exactly those out again. `clean` removes what the end-to-end tests have written. The command refuses any other database, and builds do not contain it.
 
 Files named `page.dev.tsx` are pages only in `next dev`. The design system preview is one.
+
+### Adding and editing a recipe
+
+`src/lib/recipe-form.ts` holds the state of the form and every change to it as plain functions.
+The components are in `src/components/recipes/form`, and `useSaveRecipe` sends the result.
+
+- Every change is written to `localStorage` at once (`src/lib/recipe-drafts.ts`): one draft for a
+  new recipe and one for each edited recipe.
+- `POST /recipes` takes an id from the form and answers `saved`, or `similar` with recipes that
+  may be the same. In that case nothing was saved, until the request says `allowSimilar`.
+- `PUT /recipes/:id` names the version it is based on. `VERSION_CONFLICT` makes the web app load
+  the newest text and ask, unless only the version has changed.
+- Validation happens twice: `findErrors` explains problems in Polish, and the API checks
+  `recipeInputSchema`.
+
+Places for later phases:
+
+| Phase         | Where                                                                                      |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| Photographs   | `LaterSection` in the form, `photoUrl` and `originalPhotoUrls` in `toDetails` of the API   |
+| Import        | `/dodaj/zdjecie`, `/dodaj/zdjecia` and `/dodaj/tekst`. `RecipeForm` accepts a filled draft |
+| Organization  | `Labels` on the recipe page, `CategoryField` and `TagField` in the form                    |
+| Cooking tools | `Actions` and `RecipeText` on the recipe page. Ids of ingredients and steps are stable     |
 
 ### Health
 

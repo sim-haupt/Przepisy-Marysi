@@ -1,0 +1,219 @@
+import type { RecipeDetails } from "@przepisy/shared";
+import { recipeInputSchema } from "@przepisy/shared";
+import { describe, expect, it } from "vitest";
+import {
+  editLine,
+  emptyForm,
+  findErrors,
+  fingerprint,
+  formFromRecipe,
+  type IngredientGroup,
+  type Line,
+  type LineKind,
+  moveIngredient,
+  moveLine,
+  type RecipeForm,
+  removeGroup,
+  restoreIngredient,
+  toRecipeInput,
+  withRequiredFields,
+  withTag,
+} from "./recipe-form";
+
+const line = (id: string, text = id): Line => ({ id, text });
+const group = (id: string, name: string | null, ...ids: string[]): IngredientGroup => ({
+  id,
+  name,
+  ingredients: ids.map((item) => line(item)),
+});
+const shape = (groups: IngredientGroup[]) =>
+  groups.map(({ name, ingredients }) => [name, ...ingredients.map(({ text }) => text)]);
+
+describe("typing and pasting", () => {
+  function edit(old: string, next: string, kind: LineKind) {
+    const result = editLine([line("a", old), line("z")], "a", next, kind);
+    expect(result.lines[0]!.id).toBe("a");
+    expect(result.lines.at(-1)).toEqual(line("z"));
+    return result.lines.slice(0, -1).map(({ text }) => text);
+  }
+
+  it("keeps ordinary typing exactly as it is", () => {
+    expect(edit("mąk", "mąka ", "ingredient")).toEqual(["mąka "]);
+    expect(edit("Piec", "Piec 45", "step")).toEqual(["Piec 45"]);
+  });
+
+  it("makes one ingredient of each pasted line, without list marks", () => {
+    expect(
+      edit("", "- 300 g mąki\r\n• 2 jajka\n\n  1.5 kg jabłek \n", "ingredient"),
+    ).toEqual(["300 g mąki", "2 jajka", "1.5 kg jabłek"]);
+    // The first pasted line repeats the text that it replaces.
+    expect(edit("mąka", "mąka\ncukier", "ingredient")).toEqual(["mąka", "cukier"]);
+  });
+
+  it("starts a new ingredient with Enter, but only after a filled one", () => {
+    expect(edit("mąka", "mąka\n", "ingredient")).toEqual(["mąka", ""]);
+    expect(edit("mąka", "\nmąka", "ingredient")).toEqual(["", "mąka"]);
+    expect(edit("mąkasól", "mąka\nsól", "ingredient")).toEqual(["mąka", "sól"]);
+    expect(edit("", "\n", "ingredient")).toEqual([""]);
+  });
+
+  it("splits pasted steps and drops their numbers", () => {
+    expect(edit("", "1. Wymieszać.\n2) Piec 45 minut.\n10. Podać.", "step")).toEqual([
+      "Wymieszać.",
+      "Piec 45 minut.",
+      "Podać.",
+    ]);
+    expect(edit("Najpierw: ", "Najpierw: ubić.\nPiec.", "step")).toEqual([
+      "Najpierw: ubić.",
+      "Piec.",
+    ]);
+  });
+
+  it("keeps a line break that was typed inside a step", () => {
+    expect(edit("Piec.", "Piec.\n", "step")).toEqual(["Piec.\n"]);
+    expect(edit("Piec.\n", "Piec.\nS", "step")).toEqual(["Piec.\nS"]);
+  });
+
+  it("names the last new line, which gets the focus", () => {
+    const { lines, focusId, added } = editLine([line("a", "")], "a", "x\ny\nz", "step");
+    expect(added).toBe(2);
+    expect(focusId).toBe(lines.at(-1)!.id);
+  });
+});
+
+describe("order and groups", () => {
+  const groups = [group("1", null, "a", "b"), group("2", "Krem", "c")];
+
+  it("moves lines and stops at both ends", () => {
+    const lines = [line("a"), line("b"), line("c")];
+    expect(moveLine(lines, "b", "up").map(({ id }) => id)).toEqual(["b", "a", "c"]);
+    expect(moveLine(lines, "b", "down").map(({ id }) => id)).toEqual(["a", "c", "b"]);
+    expect(moveLine(lines, "a", "up")).toBe(lines);
+    expect(moveLine(lines, "c", "down")).toBe(lines);
+  });
+
+  it("moves an ingredient from one group into the next", () => {
+    expect(shape(moveIngredient(groups, "b", "down"))).toEqual([
+      [null, "a"],
+      ["Krem", "b", "c"],
+    ]);
+    expect(shape(moveIngredient(groups, "c", "up"))).toEqual([
+      [null, "a", "b", "c"],
+      ["Krem"],
+    ]);
+    expect(moveIngredient(groups, "a", "up")).toBe(groups);
+    expect(moveIngredient(groups, "c", "down")).toBe(groups);
+  });
+
+  it("keeps the ingredients of a removed group", () => {
+    expect(shape(removeGroup(groups, "2"))).toEqual([[null, "a", "b", "c"]]);
+    expect(shape(removeGroup([group("1", "Ciasto", "a")], "1"))).toEqual([[null, "a"]]);
+  });
+
+  it("puts a removed ingredient back, also when its group is gone", () => {
+    const place = { groupId: "2", index: 0 };
+    expect(shape(restoreIngredient(groups, line("x"), place))[1]).toEqual([
+      "Krem",
+      "x",
+      "c",
+    ]);
+    expect(
+      shape(restoreIngredient([groups[0]!], line("x"), { groupId: "2", index: 9 })),
+    ).toEqual([[null, "a", "b", "x"]]);
+  });
+});
+
+const id = (number: number) =>
+  `0198f1f4-0000-7000-8000-${String(number).padStart(12, "0")}`;
+
+const saved: RecipeDetails = {
+  id: id(1),
+  name: "Placek",
+  isFavourite: false,
+  categories: [],
+  photoUrl: null,
+  version: 3,
+  categoryIds: [id(2)],
+  tags: ["Wigilia"],
+  ingredientGroups: [
+    { id: id(3), name: null, ingredients: [{ id: id(4), text: "mąka" }] },
+    { id: id(5), name: "Krem", ingredients: [{ id: id(6), text: "mleko" }] },
+  ],
+  steps: [{ id: id(7), text: "Studzić\n10 min." }],
+  tips: ["Zimne masło.", "Ciepłe\nmleko."],
+  personalNotes: "Od cioci.",
+  originalPhotoUrls: [],
+};
+
+describe("what is saved", () => {
+  it("is the same recipe when nothing was changed", () => {
+    const { name, ingredientGroups, steps, tips, personalNotes, categoryIds, tags } =
+      saved;
+    const input = toRecipeInput(formFromRecipe(saved));
+    expect(input).toEqual({
+      name,
+      ingredientGroups,
+      steps,
+      tips,
+      personalNotes,
+      categoryIds,
+      tags,
+    });
+    expect(recipeInputSchema.parse(input)).toEqual(input);
+  });
+
+  it("leaves out empty lines and includes a tag that was only typed", () => {
+    const form: RecipeForm = {
+      ...emptyForm(),
+      name: " Placek ",
+      groups: [group("1", ""), group("2", null, "mąka", " "), group("3", " Krem ")],
+      steps: [line("s", " Piec. "), line("t", "")],
+      newTag: " Od  babci ",
+    };
+    expect(toRecipeInput(form)).toMatchObject({
+      name: "Placek",
+      ingredientGroups: [
+        { id: "2", name: null, ingredients: [{ id: "mąka", text: "mąka" }] },
+        { id: "3", name: "Krem", ingredients: [] },
+      ],
+      steps: [{ id: "s", text: "Piec." }],
+      tips: [],
+      personalNotes: null,
+      tags: ["Od babci"],
+    });
+  });
+
+  it("has one fingerprint for every empty form", () => {
+    expect(fingerprint(emptyForm())).toBe(fingerprint(emptyForm()));
+    expect(fingerprint({ ...emptyForm(), tips: "x" })).not.toBe(fingerprint(emptyForm()));
+  });
+});
+
+it("adds a tag once, with the spelling that it already has", () => {
+  const form = { ...emptyForm(), newTag: "wigilia " };
+  const once = withTag(form, ["Wigilia"]);
+  expect(once).toMatchObject({ tags: ["Wigilia"], newTag: "" });
+  expect(withTag({ ...once, newTag: "WIGILIA" })).toMatchObject({ tags: ["Wigilia"] });
+});
+
+it("points to everything that is missing or too long", () => {
+  const empty = withRequiredFields({
+    ...emptyForm(),
+    groups: [group("1", null)],
+    steps: [],
+  });
+  expect(findErrors(empty)).toEqual({
+    name: "Wpisz nazwę przepisu.",
+    lines: {
+      [empty.groups[0]!.ingredients[0]!.id]: "Wpisz co najmniej jeden składnik.",
+      [empty.steps[0]!.id]: "Opisz co najmniej jeden krok.",
+    },
+  });
+  const form = formFromRecipe(saved);
+  expect(findErrors(form)).toBeNull();
+  const long = {
+    ...form,
+    groups: [{ ...form.groups[0]!, ingredients: [line("a", "x".repeat(501))] }],
+  };
+  expect(findErrors(long)?.lines.a).toMatch(/za długi/);
+});

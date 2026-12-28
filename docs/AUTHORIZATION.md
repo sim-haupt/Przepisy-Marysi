@@ -135,7 +135,7 @@ what to show:
 | Answer to `GET /device-session`  | On screen                                                                     |
 | -------------------------------- | ----------------------------------------------------------------------------- |
 | 200                              | The cookbook                                                                  |
-| 401                              | The private notice. Loaded data is removed from memory                        |
+| 401                              | The private notice. Loaded data and drafts are removed                        |
 | No connection, or a server error | An open cookbook stays open. Otherwise, an explanation and "Spróbuj ponownie" |
 
 Only 401 means "not authorized". An outage never looks like a revoked device.
