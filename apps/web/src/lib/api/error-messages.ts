@@ -18,6 +18,8 @@ const MESSAGES: Record<ApiErrorCode, string> = {
     "To zdjęcie jest za duże. Zrób je jeszcze raz albo wybierz inne.",
   RATE_LIMITED: "Za dużo prób naraz. Odczekaj minutę i spróbuj ponownie.",
   DATABASE_UNAVAILABLE: "Książka kucharska jest chwilowo niedostępna. Spróbuj za chwilę.",
+  RECOGNITION_UNAVAILABLE:
+    "Odczytywanie przepisów jest teraz niedostępne. Możesz wpisać przepis ręcznie.",
   STORAGE_UNAVAILABLE: "Zdjęcia są chwilowo niedostępne. Spróbuj za chwilę.",
   INTERNAL_ERROR: "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
   NETWORK_ERROR: "Brak połączenia. Sprawdź internet i spróbuj ponownie.",

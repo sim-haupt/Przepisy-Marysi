@@ -50,7 +50,16 @@ describe("recipe schemas", () => {
   });
 
   it("drop categories and tags from an import", () => {
-    expect(importDraftContentSchema.parse(complete)).not.toHaveProperty("categoryIds");
+    const line = { id: "0197b1a0-0000-7000-8000-000000000001", text: "2–3 jabłka" };
+    const found = importDraftContentSchema.parse({
+      ...complete,
+      ingredientGroups: [{ id: line.id, name: null, ingredients: [line] }],
+      steps: [line],
+      uncertainties: [],
+      problems: [],
+    });
+    expect(found).not.toHaveProperty("categoryIds");
+    expect(found.steps).toEqual([line]);
   });
 });
 

@@ -8,3 +8,5 @@ packages/database/prisma/migrations
 playwright-report
 test-results
 coverage
+apps/api/evaluation/private
+apps/api/evaluation/results

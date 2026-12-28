@@ -44,6 +44,7 @@ Three tables were not in the brief:
 | The same file is stored once for each role                          | Unique SHA-256 fingerprint and role  |
 | Tokens are stored as hashes                                         | `CHECK` on the format                |
 | A finished job has an end time, and a running job does not          | `CHECK`                              |
+| An import job belongs to a process exactly while it runs            | `CHECK`                              |
 
 The `CHECK` constraints, triggers and search indexes are written by hand in the migrations,
 because Prisma cannot express them. Prisma ignores them and does not try to remove them.
@@ -76,8 +77,11 @@ Prisma call would forget.
 `devices.ts` does the same for setup links, sessions and revoking. Tokens leave it only as
 return values, and only their hashes are stored.
 
-Imports and image generation have tables but no functions yet. The phases that build those
-features add them.
+`imports.ts` holds the queue of recognition jobs. A job is written only by the process whose claim
+is stored in it, and the drafts are saved together with its end. [RECOGNITION.md](RECOGNITION.md)
+explains the rest.
+
+Image generation has a table but no functions yet. The phase that builds it adds them.
 
 `findRecipes` returns one part of the collection for the screen. `listRecipes` returns all recipes
 and is meant for offline copies.
@@ -126,6 +130,7 @@ and is meant for offline copies.
 | `setup_token_device_name` | The name a device gets from its setup link                                          |
 | `polish_search`           | `search_words()`, `search_stems()` and four indexes that replace the two older ones |
 | `photo_storage`           | Role and rotation of images, two kinds of copies, `loose_file`                      |
+| `recognition_jobs`        | Pasted text, claims, retries and the request to OpenAI of an import job             |
 
 - `pnpm db:deploy` applies missing migrations. It never resets anything.
 - `pnpm db:migrate --name <name>` creates a migration after a schema change. Read the

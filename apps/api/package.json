@@ -11,6 +11,7 @@
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "devices": "tsx --env-file-if-exists=../../.env src/cli/devices.ts",
+    "evaluate:recognition": "tsx --env-file-if-exists=../../.env evaluation/evaluate.ts",
     "fixtures": "tsx --env-file-if-exists=../../.env src/cli/fixtures.ts"
   },
   "dependencies": {
@@ -23,6 +24,7 @@
     "@przepisy/shared": "workspace:*",
     "fastify": "5.12.10",
     "libheif-js": "1.23.7",
+    "openai": "7.82.1",
     "sharp": "0.35.6",
     "tsx": "4.23.16",
     "zod": "catalog:"

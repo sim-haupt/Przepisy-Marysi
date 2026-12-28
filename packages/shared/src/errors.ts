@@ -23,6 +23,8 @@ export const errorCodeSchema = z.enum([
   "RATE_LIMITED",
   "DATABASE_UNAVAILABLE",
   "STORAGE_UNAVAILABLE",
+  /** The API has no key for OpenAI. */
+  "RECOGNITION_UNAVAILABLE",
   "INTERNAL_ERROR",
 ]);
 

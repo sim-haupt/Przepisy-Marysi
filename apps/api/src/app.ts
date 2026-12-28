@@ -9,16 +9,20 @@ import { protectRoutes } from "./plugins/device-access";
 import { handleErrors } from "./plugins/error-handler";
 import { useZodSchemas } from "./plugins/validation";
 import type { PhotoService } from "./photos/photo-service";
+import type { RecognitionService } from "./recognition/recognition-service";
 import { deviceSessionRoutes } from "./routes/device-session";
 import { healthRoutes } from "./routes/health";
 import { labelRoutes } from "./routes/labels";
 import { photoRoutes } from "./routes/photos";
 import { recipeRoutes } from "./routes/recipes";
+import { recognitionRoutes } from "./routes/recognitions";
 
 export interface AppOptions {
   env: Pick<Env, "NODE_ENV" | "WEB_ORIGIN" | "MAX_PHOTO_MEGABYTES">;
   database: Pick<Database, "client" | "ping">;
   photos: PhotoService;
+  /** Missing without a key for OpenAI. Everything else works without it. */
+  recognition?: RecognitionService | undefined;
   logger: FastifyServerOptions["logger"];
 }
 
@@ -60,6 +64,10 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   deviceSessionRoutes(app, options);
   recipeRoutes(app, options.database);
   labelRoutes(app, options.database);
+  recognitionRoutes(app, {
+    client: options.database.client,
+    recognition: options.recognition,
+  });
   await photoRoutes(app, {
     photos: options.photos,
     maxFileSize: options.env.MAX_PHOTO_MEGABYTES * 1024 * 1024,

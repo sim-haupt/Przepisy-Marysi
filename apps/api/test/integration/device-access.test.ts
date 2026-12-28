@@ -33,7 +33,7 @@ async function build(NODE_ENV: Env["NODE_ENV"] = "production", client = db.clien
   });
   // Stand-ins for new routes, such as those of later phases. They ask for nothing special, as a route whose author forgot about access would.
   app.get("/photographs/1", () => "private photograph");
-  app.post("/recognitions", () => "started");
+  app.post("/dish-pictures", () => "started");
   return app;
 }
 
@@ -97,7 +97,7 @@ describe("an authorized device", () => {
     expect(photo.headers["cache-control"]).toBe("no-store");
     const job = await app.inject({
       method: "POST",
-      url: "/recognitions",
+      url: "/dish-pictures",
       cookies,
       headers: { origin: ORIGIN },
     });
@@ -133,6 +133,7 @@ describe("an unauthorized device", () => {
     ["GET", "/device-session"],
     ["GET", "/photographs/1"],
     ["HEAD", "/photographs/1"],
+    ["POST", "/dish-pictures"],
     ["POST", "/recognitions"],
     ["GET", "/nothing-here"],
   ] as const)("cannot use %s %s", async (method, url) => {

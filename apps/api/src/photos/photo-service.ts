@@ -126,8 +126,8 @@ export function createPhotoService({
     open: (storageKey: string) => storage.open(storageKey),
 
     /**
-     * The large upright copy of an original for the recognition of recipes. A later phase
-     * calls this. It gives the model a JPEG, whatever kind of file was uploaded.
+     * The large upright copy of an original for the recognition of recipes. It gives the
+     * model a JPEG, whatever kind of file was uploaded.
      */
     async readForRecognition(id: string): Promise<{ data: Buffer; mimeType: string }> {
       const { variants } = await getMedia(client, id);

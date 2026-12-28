@@ -284,19 +284,44 @@ model RecipeMedia {
 enum JobStatus {
   QUEUED
   RUNNING
+  /// Failed for a reason that may pass, and waits for its next attempt.
+  RETRYABLE
   SUCCEEDED
   FAILED
 
   @@map("job_status")
 }
 
-/// One recognition run over one or more photographs. It can find several recipes.
+/// One recognition run over one or more photographs, or over a pasted text. It can find
+/// several recipes. docs/ARCHITECTURE.md describes how a job runs.
 model ImportJob {
-  id         String    @id @default(uuid(7)) @db.Uuid
-  status     JobStatus @default(QUEUED)
-  attempts   Int       @default(0)
+  id            String    @id @default(uuid(7)) @db.Uuid
+  status        JobStatus @default(QUEUED)
+  /// The pasted text. Null when the job reads photographs.
+  sourceText    String?   @map("source_text")
+  /// SHA-256 of what is read and how, in lowercase hex. Finds a job that has done the same.
+  fingerprint   String
+  /// How often work on the job has begun. A planned restart does not count.
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
   /// Machine-readable reason of the last failure.
-  errorCode  String?   @map("error_code")
+  errorCode     String?   @map("error_code")
+
+  /// Who works on the job. After `claimedUntil`, another process may take it over.
+  claimId      String?   @map("claim_id") @db.Uuid
+  claimedUntil DateTime? @map("claimed_until") @db.Timestamptz(3)
+
+  /// Identifies one request to OpenAI. Written before the request is sent.
+  submissionKey String?   @map("submission_key") @db.Uuid
+  /// The running or finished request at OpenAI. Asking for its result again costs nothing.
+  responseId    String?   @map("response_id")
+  submittedAt   DateTime? @map("submitted_at") @db.Timestamptz(3)
+  /// Internal provenance of the result.
+  model         String?
+  promptVersion String?   @map("prompt_version")
+
+  /// Remarks of the AI about the whole material.
+  warnings   String[]
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   startedAt  DateTime? @map("started_at") @db.Timestamptz(3)
   finishedAt DateTime? @map("finished_at") @db.Timestamptz(3)
@@ -305,6 +330,7 @@ model ImportJob {
   drafts ImportDraft[]
 
   @@index([status, createdAt])
+  @@index([fingerprint])
   @@map("import_job")
 }
 

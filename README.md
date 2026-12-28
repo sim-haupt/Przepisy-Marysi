@@ -40,24 +40,25 @@ interface. A production build does not contain this page.
 
 ## Commands
 
-| Command                 | What it does                                                                     |
-| ----------------------- | -------------------------------------------------------------------------------- |
-| `pnpm dev`              | Starts the web app and the API, and reloads on changes                           |
-| `pnpm build`            | Builds both for production                                                       |
-| `pnpm start:api`        | Runs the built API                                                               |
-| `pnpm start:web`        | Runs the built web app                                                           |
-| `pnpm lint`             | ESLint, including accessibility rules (`lint:fix` repairs)                       |
-| `pnpm format`           | Formats all files (`format:check` only checks)                                   |
-| `pnpm typecheck`        | TypeScript                                                                       |
-| `pnpm test`             | Unit tests                                                                       |
-| `pnpm test:integration` | Tests with PostgreSQL and storage, in temporary databases and a temporary bucket |
-| `pnpm test:e2e`         | Builds, then runs Playwright against a real PostgreSQL and storage               |
-| `pnpm check`            | Formatting, lint, types, unit tests and build                                    |
-| `pnpm devices`          | Authorizes, lists and revokes devices                                            |
-| `pnpm fixtures`         | Adds or removes example recipes, only in a local development database            |
-| `pnpm db:migrate`       | Creates and applies a migration during development                               |
-| `pnpm db:deploy`        | Applies existing migrations, for production                                      |
-| `pnpm db:generate`      | Regenerates the Prisma client (runs on install)                                  |
+| Command                     | What it does                                                                     |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| `pnpm dev`                  | Starts the web app and the API, and reloads on changes                           |
+| `pnpm build`                | Builds both for production                                                       |
+| `pnpm start:api`            | Runs the built API                                                               |
+| `pnpm start:web`            | Runs the built web app                                                           |
+| `pnpm lint`                 | ESLint, including accessibility rules (`lint:fix` repairs)                       |
+| `pnpm format`               | Formats all files (`format:check` only checks)                                   |
+| `pnpm typecheck`            | TypeScript                                                                       |
+| `pnpm test`                 | Unit tests                                                                       |
+| `pnpm test:integration`     | Tests with PostgreSQL and storage, in temporary databases and a temporary bucket |
+| `pnpm test:e2e`             | Builds, then runs Playwright against a real PostgreSQL and storage               |
+| `pnpm check`                | Formatting, lint, types, unit tests and build                                    |
+| `pnpm devices`              | Authorizes, lists and revokes devices                                            |
+| `pnpm fixtures`             | Adds or removes example recipes, only in a local development database            |
+| `pnpm evaluate:recognition` | Reads test recipes with the real OpenAI API and compares. Costs money            |
+| `pnpm db:migrate`           | Creates and applies a migration during development                               |
+| `pnpm db:deploy`            | Applies existing migrations, for production                                      |
+| `pnpm db:generate`          | Regenerates the Prisma client (runs on install)                                  |
 
 Before the first `pnpm test:e2e`, install its browser:
 `pnpm --filter @przepisy/web exec playwright install chromium`. Stop `pnpm dev` before the tests:
@@ -70,6 +71,7 @@ they start their own servers, on ports 3000, 3001 and 4000.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): structure, conventions, deployment
 - [docs/DATABASE.md](docs/DATABASE.md): tables, data rules, migrations
 - [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md): device access and how to manage it
+- [docs/RECOGNITION.md](docs/RECOGNITION.md): reading recipes with AI, jobs, evaluation
 - [docs/DESIGN.md](docs/DESIGN.md): visual identity, tokens, components, accessibility
 - [docs/PROGRESS.md](docs/PROGRESS.md): status and phases
 - [docs/DECISIONS.md](docs/DECISIONS.md): decisions and their reasons

@@ -7,6 +7,16 @@ const originSchema = z
     message: "Must be an origin such as https://example.com, without a path or slash",
   });
 
+/** Also read by the evaluation, which needs nothing else. */
+export const recognitionSettings = {
+  /** Without it, the cookbook works, but cannot read recipes from photographs. */
+  OPENAI_API_KEY: z.string().optional(),
+  OPENAI_MODEL: z.string().default("gpt-6.3-astra"),
+  OPENAI_REASONING_EFFORT: z
+    .enum(["none", "low", "medium", "high", "xhigh", "max"])
+    .default("medium"),
+};
+
 const envSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("production"),
@@ -28,6 +38,7 @@ const envSchema = z
     S3_FORCE_PATH_STYLE: z.stringbool().default(false),
     MAX_PHOTO_MEGABYTES: z.coerce.number().min(1).max(200).default(30),
     MAX_PHOTO_MEGAPIXELS: z.coerce.number().min(1).max(250).default(64),
+    ...recognitionSettings,
   })
   .refine(
     ({ NODE_ENV, WEB_ORIGIN }) =>

@@ -9,5 +9,6 @@ export * from "./media";
 export * from "./names";
 export * from "./photos";
 export * from "./recipe";
+export * from "./recognition";
 export * from "./recipe-collection";
 export * from "./search";
