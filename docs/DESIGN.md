@@ -53,7 +53,7 @@ The same in both colour themes:
 | Token                     | Class                         | Light               | Dark                | Use                               |
 | ------------------------- | ----------------------------- | ------------------- | ------------------- | --------------------------------- |
 | `favourite`               | `text-favourite`              | `#C65D50`           | `#E88B7E`           | A filled heart, nothing else      |
-| `surface-photo`           | `surface-photo`               | `#FFFFFF`           | `#222B27`           | Controls that lie on a photograph |
+| `surface-photo`           | `surface-photo`               | `#FFFFFF`           | `#2C3537`           | Controls that lie on a photograph |
 | `danger`, `danger-soft`   | `bg-danger`, `bg-danger-soft` | `#9B2F2F` `#F8E3E1` | `#F8C0BA` `#4B2C2D` | Deleting and errors               |
 | `warning`, `warning-soft` | `text-warning` …              | `#74490A` `#FBECC9` | `#F0C878` `#453819` | An uncertain place of an import   |
 | `success`, `info`         | `text-success`, `text-info`   | `#3A5D3F` `#2C566F` | `#B4CF9A` `#9CC7E2` | Reserved for states               |

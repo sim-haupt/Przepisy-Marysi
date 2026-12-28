@@ -47,8 +47,8 @@
   /* A dark shadow alone would not lift anything off a dark page. */
   --elevation-floating:
     0 0 0 1px rgb(255 255 255 / 9%), 0 0.625rem 2rem rgb(var(--shadow-color) / 45%);
-  --surface-photo: #222b27;
-  --surface-photo-hover: #303b36;
+  --surface-photo: #2c3537;
+  --surface-photo-hover: #394346;
 
   --success: #b4cf9a;
   --warning: #f0c878;

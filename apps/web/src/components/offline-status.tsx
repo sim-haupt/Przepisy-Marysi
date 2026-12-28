@@ -59,7 +59,7 @@ export function OfflineStatus() {
         {isLoading && (
           <ProgressBar label="Zapisuję przepisy" value={recipes.kept / recipes.total} />
         )}
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
+        <dl className="flex max-w-md flex-col gap-1">
           <Row label="Przepisy" value={`${recipes.kept} z ${recipes.total}`} />
           {photos.total > 0 && (
             <Row label="Zdjęcia" value={`${photos.kept} z ${photos.total}`} />
@@ -90,9 +90,10 @@ export function OfflineStatus() {
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <>
+    // With large text, the value goes below its name in one piece.
+    <div className="flex flex-wrap justify-between gap-x-6">
       <dt className="text-ink-secondary">{label}</dt>
-      <dd>{value}</dd>
-    </>
+      <dd className="whitespace-nowrap">{value}</dd>
+    </div>
   );
 }

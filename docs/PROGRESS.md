@@ -709,6 +709,8 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
 - By eye, each in one or two of the looks: adding, forms, categories, filters, sorting, suggestions, a
   running timer, the bar of the voice, finished imports, original photographs, a question before deleting,
   a notification, and the largest text
+- By eye, after phase 16 was on main: its notice, status page and recipes kept on the device, in all four
+  looks and at 320 px with the largest text. 75 end-to-end tests passed after the small corrections
 
 ### Not verified
 
