@@ -7,6 +7,7 @@ export * from "./ingredient-names";
 export * from "./labels";
 export * from "./media";
 export * from "./names";
+export * from "./photos";
 export * from "./recipe";
 export * from "./recipe-collection";
 export * from "./search";

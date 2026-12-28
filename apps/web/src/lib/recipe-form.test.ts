@@ -1,4 +1,4 @@
-import type { RecipeDetails } from "@przepisy/shared";
+import type { Photo, RecipeDetails } from "@przepisy/shared";
 import { recipeInputSchema } from "@przepisy/shared";
 import { describe, expect, it } from "vitest";
 import {
@@ -12,11 +12,15 @@ import {
   type LineKind,
   moveIngredient,
   moveLine,
+  photoIds,
+  placePhoto,
   type RecipeForm,
   suggestTags,
   removeGroup,
   restoreIngredient,
   toRecipeInput,
+  updatePhotos,
+  withoutPhotos,
   withRequiredFields,
   withTag,
 } from "./recipe-form";
@@ -132,7 +136,7 @@ const saved: RecipeDetails = {
   name: "Placek",
   isFavourite: false,
   categories: [],
-  photoUrl: null,
+  dishPhoto: null,
   version: 3,
   categoryIds: [id(2)],
   tags: ["Wigilia"],
@@ -143,7 +147,7 @@ const saved: RecipeDetails = {
   steps: [{ id: id(7), text: "Studzić\n10 min." }],
   tips: ["Zimne masło.", "Ciepłe\nmleko."],
   personalNotes: "Od cioci.",
-  originalPhotoUrls: [],
+  originalPhotos: [],
 };
 
 describe("what is saved", () => {
@@ -159,6 +163,8 @@ describe("what is saved", () => {
       personalNotes,
       categoryIds,
       tags,
+      dishPhotoId: null,
+      originalPhotoIds: [],
     });
     expect(recipeInputSchema.parse(input)).toEqual(input);
   });
@@ -244,4 +250,52 @@ it("points to everything that is missing or too long", () => {
     groups: [{ ...form.groups[0]!, ingredients: [line("a", "x".repeat(501))] }],
   };
   expect(findErrors(long)?.lines.a).toMatch(/za długi/);
+});
+
+describe("photographs", () => {
+  const photo = (number: number, role: Photo["role"] = "ORIGINAL"): Photo => ({
+    id: id(number),
+    role,
+    rotation: 0,
+    images: [{ url: `/photos/${number}`, width: 30, height: 40 }],
+    originalUrl: `/photos/${number}/original`,
+  });
+  const places = [
+    { id: "a", photo: photo(1) },
+    { id: "b", photo: null },
+    { id: "c", photo: photo(3) },
+  ];
+
+  it("are saved in the order of the pages, without those still on their way", () => {
+    const form = { ...emptyForm(), dishPhoto: photo(9, "DISH"), originalPhotos: places };
+    expect(toRecipeInput(form)).toMatchObject({
+      dishPhotoId: id(9),
+      originalPhotoIds: [id(1), id(3)],
+    });
+    expect(photoIds(form)).toEqual([id(9), id(1), id(3)]);
+  });
+
+  it("take their own place, whatever arrives first", () => {
+    expect(placePhoto(places, "b", photo(2))[1]).toEqual({ id: "b", photo: photo(2) });
+    // Taken again.
+    expect(placePhoto(places, "a", photo(4))[0]).toEqual({ id: "a", photo: photo(4) });
+    // Removed meanwhile.
+    expect(placePhoto(places, "z", photo(4))).toEqual(places);
+  });
+
+  it("are not added twice, and a second copy never removes another page", () => {
+    expect(placePhoto(places, "b", photo(1))).toEqual([places[0], places[2]]);
+    expect(placePhoto(places, "c", photo(1))).toEqual(places);
+  });
+
+  it("show their newest state, and disappear when they were deleted", () => {
+    const form = { ...emptyForm(), dishPhoto: photo(9, "DISH"), originalPhotos: places };
+    const turned = { ...photo(3), rotation: 90 as const };
+    expect(updatePhotos(form, [turned]).originalPhotos[2]!.photo).toEqual(turned);
+    // Turning does not count as a change of the recipe.
+    expect(fingerprint(updatePhotos(form, [turned]))).toBe(fingerprint(form));
+    const left = withoutPhotos(form, new Set([id(9), id(1)]));
+    expect(left.dishPhoto).toBeNull();
+    expect(left.originalPhotos).toEqual([places[1], places[2]]);
+  });
 });

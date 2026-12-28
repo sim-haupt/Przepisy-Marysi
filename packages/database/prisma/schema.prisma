@@ -172,23 +172,40 @@ enum MediaOrigin {
   @@map("media_origin")
 }
 
+/// What an image shows. The two kinds never mix: a link of one kind cannot refer to an image
+/// of the other, and the same file is stored once for each.
+enum RecipeMediaRole {
+  /// The photograph of the finished dish. At most one per recipe.
+  DISH
+  /// A photograph of the original recipe, such as a notebook page.
+  ORIGINAL
+
+  @@map("recipe_media_role")
+}
+
 /// One image file. Recipes and imports can share it, and it cannot be deleted while any
 /// of them refers to it.
 model MediaAsset {
-  id         String      @id @default(uuid(7)) @db.Uuid
+  id         String          @id @default(uuid(7)) @db.Uuid
+  role       RecipeMediaRole
   /// Internal provenance: a photograph, or an image made by AI.
   origin     MediaOrigin
-  storageKey String      @unique @map("storage_key")
-  /// Fingerprint of the file, in lowercase hex. The same file is stored once.
-  sha256     String      @unique
-  mimeType   String      @map("mime_type")
-  byteSize   Int         @map("byte_size")
+  /// The uploaded file, never changed.
+  storageKey String          @unique @map("storage_key")
+  /// Fingerprint of the file, in lowercase hex. The same file is stored once for each role.
+  sha256     String
+  mimeType   String          @map("mime_type")
+  byteSize   Int             @map("byte_size")
+  /// Size of the upright picture, before `rotation`.
   width      Int
   height     Int
+  /// Degrees clockwise by which the user has turned the picture: 0, 90, 180 or 270. Applied
+  /// to the variants only.
+  rotation   Int             @default(0)
   /// Set for temporary images, such as import photographs that are not in a recipe yet.
-  /// Null means permanent. Adding the image to a recipe clears it.
-  expiresAt  DateTime?   @map("expires_at") @db.Timestamptz(3)
-  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Null while a recipe uses the image. The cleanup sets it when no recipe does any more.
+  expiresAt  DateTime?       @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
 
   variants            MediaVariant[]
   recipes             RecipeMedia[]
@@ -196,13 +213,22 @@ model MediaAsset {
   importDrafts        ImportDraftMedia[]
   imageGenerationJobs ImageGenerationJob[]
 
+  @@unique([sha256, role])
+  // The target of the link below, which carries the role as well.
+  @@unique([id, role])
   @@index([expiresAt])
   @@map("media_asset")
 }
 
 enum MediaVariantKind {
+  /// For lists of photographs and small recipe cards.
   THUMBNAIL
+  /// For recipe cards on sharp screens. Only of dishes.
+  CARD
+  /// For looking at one photograph.
   DISPLAY
+  /// What the recognition of recipes reads. Only of originals.
+  RECOGNITION
 
   @@map("media_variant_kind")
 }
@@ -224,13 +250,16 @@ model MediaVariant {
   @@map("media_variant")
 }
 
-enum RecipeMediaRole {
-  /// The photograph of the finished dish. At most one per recipe.
-  DISH
-  /// A photograph of the original recipe, such as a notebook page.
-  ORIGINAL
+/// A file that may be in object storage without belonging to an image. Written before a file
+/// is uploaded and when an image is deleted, so that a crash in between leaves nothing behind.
+/// The cleanup deletes these files, and only these.
+model LooseFile {
+  storageKey  String   @id @map("storage_key")
+  /// Until then, an upload may still be running.
+  deleteAfter DateTime @map("delete_after") @db.Timestamptz(3)
 
-  @@map("recipe_media_role")
+  @@index([deleteAfter])
+  @@map("loose_file")
 }
 
 model RecipeMedia {
@@ -240,7 +269,7 @@ model RecipeMedia {
   position Int             @default(0)
 
   recipe Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-  asset  MediaAsset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  asset  MediaAsset @relation(fields: [assetId, role], references: [id, role], onDelete: Restrict, onUpdate: Restrict)
 
   @@id([recipeId, role, assetId])
   @@unique([recipeId, role, position])

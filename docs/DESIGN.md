@@ -122,6 +122,7 @@ All are in `apps/web/src/components/ui`.
 | Deleting                         | `Button variant="destructive"`, followed by a `ConfirmDialog` or an undo |
 | Going to another page            | `ButtonLink`                                                             |
 | A small action with a picture    | `IconButton`                                                             |
+| Saving a file on the device      | `IconDownloadLink`                                                       |
 | Typing                           | `TextInput`, `TextArea`, `SearchInput`                                   |
 | One of many                      | `Select`                                                                 |
 | One of a few                     | `RadioGroup`                                                             |
@@ -138,11 +139,13 @@ All are in `apps/web/src/components/ui`.
 | A photograph                     | `RecipeImage`, which falls back to `ImagePlaceholder`                    |
 | Headings                         | `AppTitle`, `PageHeading`, `SectionHeading`                              |
 | A short task                     | `Dialog`                                                                 |
+| Looking at one thing closely     | `FullscreenDialog`                                                       |
 | Settings that apply at once      | `BottomSheet`, which is in the middle of screens from 48rem              |
 | A question before something big  | `ConfirmDialog`                                                          |
 | Good news                        | `useToast()`                                                             |
 | A problem                        | `ErrorMessage`                                                           |
 | Waiting                          | `LoadingIndicator`, with `Skeleton` below it                             |
+| Progress that can be measured    | `ProgressBar`                                                            |
 | Nothing there yet                | `EmptyState`                                                             |
 | Extra text                       | `ExpandableSection`                                                      |
 | Appearance and text size         | `DisplaySettings` in `src/components`                                    |

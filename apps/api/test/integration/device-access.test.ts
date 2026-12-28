@@ -13,6 +13,7 @@ import type { FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildApp } from "../../src/app";
 import type { Env } from "../../src/env";
+import { noPhotos } from "../helpers";
 
 const db = useTestDatabase();
 const ORIGIN = "https://przepisy.example";
@@ -25,12 +26,12 @@ let log: string[];
 async function build(NODE_ENV: Env["NODE_ENV"] = "production", client = db.client) {
   log = [];
   app = await buildApp({
-    env: { NODE_ENV, WEB_ORIGIN: [ORIGIN] },
+    ...noPhotos(client),
+    env: { NODE_ENV, WEB_ORIGIN: [ORIGIN], MAX_PHOTO_MEGABYTES: 1 },
     database: { client, ping: () => Promise.resolve() },
     logger: { level: "trace", stream: { write: (line: string) => void log.push(line) } },
   });
-  // Stand-ins for the photograph and AI endpoints of later phases. They ask for nothing
-  // special, as a route whose author forgot about access would.
+  // Stand-ins for new routes, such as those of later phases. They ask for nothing special, as a route whose author forgot about access would.
   app.get("/photographs/1", () => "private photograph");
   app.post("/recognitions", () => "started");
   return app;

@@ -46,6 +46,8 @@ async function addRecipe(page: Page, name: string, tags: string[]) {
         personalNotes: MARK,
         categoryIds: [],
         tags,
+        dishPhotoId: null,
+        originalPhotoIds: [],
       },
     },
   });

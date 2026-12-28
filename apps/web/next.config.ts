@@ -18,7 +18,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Instructions for coding agents live in the AGENTS.md at the repository root.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  // `next start` gives up after 30 seconds otherwise, and a photograph can take longer.
+  experimental: { agentUpgrade: false, proxyTimeout: 120_000 },
   // Files named "page.dev.tsx" are pages in `next dev` only. A production build ignores them.
   pageExtensions:
     process.env.NODE_ENV === "development" ? ["dev.tsx", "tsx", "ts"] : ["tsx", "ts"],

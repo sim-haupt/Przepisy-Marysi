@@ -20,6 +20,14 @@ const envSchema = z
       .string()
       .transform((value) => value.split(",").map((origin) => origin.trim()))
       .pipe(z.array(originSchema).min(1)),
+    S3_ENDPOINT: z.url({ protocol: /^https?$/ }),
+    S3_REGION: z.string().default("auto"),
+    S3_BUCKET: z.string(),
+    S3_ACCESS_KEY_ID: z.string(),
+    S3_SECRET_ACCESS_KEY: z.string(),
+    S3_FORCE_PATH_STYLE: z.stringbool().default(false),
+    MAX_PHOTO_MEGABYTES: z.coerce.number().min(1).max(200).default(30),
+    MAX_PHOTO_MEGAPIXELS: z.coerce.number().min(1).max(250).default(64),
   })
   .refine(
     ({ NODE_ENV, WEB_ORIGIN }) =>
@@ -27,6 +35,11 @@ const envSchema = z
       WEB_ORIGIN.every((origin) => origin.startsWith("https://")),
     // The session cookie is sent only over HTTPS in production.
     { path: ["WEB_ORIGIN"], message: "Must use https:// when NODE_ENV is production" },
+  )
+  .refine(
+    ({ NODE_ENV, S3_ENDPOINT }) =>
+      NODE_ENV !== "production" || S3_ENDPOINT.startsWith("https://"),
+    { path: ["S3_ENDPOINT"], message: "Must use https:// when NODE_ENV is production" },
   );
 
 export type Env = z.output<typeof envSchema>;

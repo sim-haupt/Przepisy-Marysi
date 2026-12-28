@@ -10,6 +10,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { buildApp } from "../../src/app";
+import { noPhotos } from "../helpers";
 
 const db = useTestDatabase();
 const ORIGIN = "https://przepisy.example";
@@ -20,7 +21,8 @@ let cookies: Record<string, string>;
 
 beforeAll(async () => {
   app = await buildApp({
-    env: { NODE_ENV: "production", WEB_ORIGIN: [ORIGIN] },
+    ...noPhotos(db.client),
+    env: { NODE_ENV: "production", WEB_ORIGIN: [ORIGIN], MAX_PHOTO_MEGABYTES: 1 },
     database: { client: db.client, ping: () => Promise.resolve() },
     logger: false,
   });

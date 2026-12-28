@@ -14,8 +14,9 @@ import { UnfinishedRecipe } from "./unfinished-recipe";
 const FORM_PATH = "/dodaj/recznie";
 /** Opens the unfinished recipe at once, because the user has just asked for it. */
 const RESUME = "szkic";
+export const RESUME_PATH = `${FORM_PATH}?${RESUME}`;
 
-const emptyDraft = (): RecipeDraft => ({
+export const emptyDraft = (): RecipeDraft => ({
   form: emptyForm(),
   recipeId: crypto.randomUUID(),
   base: null,
@@ -63,20 +64,21 @@ export function NewRecipe() {
 }
 
 /** The unfinished new recipe on other pages, if there is one. */
-export function UnfinishedNewRecipe() {
+export function UnfinishedNewRecipe({ onDiscard }: { onDiscard?: () => void }) {
   const [draft, setDraft] = useState(() => readDraft("new"));
   if (!draft) return null;
   return (
     <UnfinishedRecipe
       name={draft.form.name}
       resume={
-        <ButtonLink icon="edit" href={`${FORM_PATH}?${RESUME}`}>
+        <ButtonLink icon="edit" href={RESUME_PATH}>
           Wróć do przepisu
         </ButtonLink>
       }
       onDiscard={() => {
         removeDraft("new");
         setDraft(null);
+        onDiscard?.();
       }}
     />
   );

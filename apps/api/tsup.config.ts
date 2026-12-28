@@ -1,7 +1,11 @@
 import { defineConfig } from "tsup";
 
 export default defineConfig({
-  entry: ["src/server.ts"],
+  entry: {
+    server: "src/server.ts",
+    // Runs in a thread of its own, so it is a file of its own.
+    "heic-worker": "src/photos/heic-worker.ts",
+  },
   format: "esm",
   platform: "node",
   target: "node24",

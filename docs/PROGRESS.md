@@ -14,7 +14,7 @@ Update this file at the end of every phase.
 | 6     | Manual recipe creation, editing and viewing                                             | Done    |
 | 7     | Categories, tags and favourites: managing, choosing, autocomplete                       | Done    |
 | 8     | Polish search with suggestions, filters and sorting                                     | Done    |
-| 9     | Private photo storage, preservation of original photographs                             | Planned |
+| 9     | Private photo storage, preservation of original photographs                             | Done    |
 | 10    | Recipe recognition, multiple photographs and recipes, translation, review before saving | Planned |
 | 11    | 30-day trash                                                                            | Planned |
 | 12    | Ingredient checklists, timers, text-to-speech, wake lock, printing                      | Planned |
@@ -22,7 +22,7 @@ Update this file at the end of every phase.
 | 14    | Optional AI-generated dish photographs                                                  | Planned |
 | 15    | Backup and restoration, final accessibility and reliability review                      | Planned |
 
-The order of phases 9 to 15 is a proposal. The prompt for each phase decides what is built.
+The order of phases 10 to 15 is a proposal. The prompt for each phase decides what is built.
 
 ## Phase 1: foundation (2026-12-28)
 
@@ -351,3 +351,58 @@ Run on Linux with Node.js 24 and PostgreSQL 16:
   misspelled name can therefore be missed.
 - An ingredient outside the built-in list keeps the form in which it was written: "Topinamburu".
 - "Ulubione" always shows the last added first.
+
+## Phase 9: photographs (2026-12-28)
+
+### Built
+
+- Private S3-compatible storage behind the API, with a local one in `docker-compose.yml`
+- `POST /photos`, `POST /photos/renew`, `PUT /photos/:id/rotation`, and authorized reading of copies
+  and of the original file
+- JPEG, PNG, WebP, HEIC and HEIF, recognized by their content, with limits for size and dimensions
+- Upright copies for thumbnails, reading, recognition, recipe cards and recipe pages
+- "Zrób zdjęcie" and "Wybierz zdjęcia" as ways to add a recipe: collect the pages, put them in order,
+  then fill in the form
+- Adding, removing with an undo, turning, moving, taking again and enlarging originals, with progress
+  and repeated attempts
+- The dish photograph with a preview before it is used, replacing and removing
+- "Oryginalny przepis" on the recipe page, with a viewer for the whole screen: two fingers, buttons,
+  keyboard, previous and next, and download of the original file
+- A cleanup for unfinished uploads and unused photographs
+- `photos.readForRecognition`, the entry for the recognition of recipes
+- The migration `photo_storage`
+
+### Verified
+
+Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Gateway:
+
+- Formatting, lint, type checking and both production builds
+- 196 unit tests, 200 integration tests and 128 end-to-end tests in Chromium
+- With the real storage: upload, reading, replacing and deleting, a repeated upload, a storage that
+  fails, two recipes that share an original, and a downloaded original that equals the uploaded file
+- In the browser: order, turning, taking again, undo, a lost connection, a wrong file, an unfinished
+  recipe with its photographs, zoom with buttons and with two simulated fingers, and no access for
+  a device without a session
+- The form and the viewer at 320, 390, 768 and 1280 px, in light with standard text and in dark with
+  the largest: nothing wider than the screen, no automatically detectable accessibility problem
+- Once by hand, with invented pictures: 12 megapixels take about 1.6 s as JPEG and 3.1 s as HEIC, and
+  48 megapixels as HEIC 4.7 s and 1.1 GB of memory
+- By eye: the new screens at phone size and at 1280 px
+
+### Not verified
+
+- Real phones and tablets, Safari and Firefox: the camera, the gallery and two real fingers
+- Photographs from a real iPhone. The HEIC files of the tests were made by a program
+- A Railway bucket, and large uploads through Vercel. Check both at the first deployment
+- The storage in `docker-compose.yml`, because Docker was not available. The tests ran the same
+  server without Docker
+- Screen readers with a person listening
+
+### Known limitations
+
+- Nothing reads the text of a photograph yet. The user types the recipe.
+- Railway does not back up its buckets. Until phase 15, the storage holds the only copy.
+- Turning is saved at once and applies to every recipe with the photograph.
+- Photographs that are still on their way are lost when the user leaves the page. It says so.
+- A dish photograph is cut to 4:3 from the middle. The part cannot be chosen.
+- Recipes cannot be deleted in the app yet, so no originals are deleted that way either.

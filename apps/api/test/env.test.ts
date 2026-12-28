@@ -4,6 +4,10 @@ import { loadEnv } from "../src/env";
 const valid = {
   DATABASE_URL: "postgresql://user:pass@localhost:5432/db",
   WEB_ORIGIN: "https://przepisy.example",
+  S3_ENDPOINT: "https://storage.example",
+  S3_BUCKET: "przepisy",
+  S3_ACCESS_KEY_ID: "id",
+  S3_SECRET_ACCESS_KEY: "secret",
 };
 
 describe("loadEnv", () => {
@@ -12,6 +16,8 @@ describe("loadEnv", () => {
       NODE_ENV: "production",
       PORT: 4000,
       WEB_ORIGIN: ["https://przepisy.example"],
+      S3_FORCE_PATH_STYLE: false,
+      MAX_PHOTO_MEGABYTES: 30,
     });
   });
 
@@ -30,6 +36,9 @@ describe("loadEnv", () => {
     ["a port out of range", { PORT: "70000" }],
     ["a web origin with a trailing slash", { WEB_ORIGIN: "https://a.example/" }],
     ["a web origin without HTTPS in production", { WEB_ORIGIN: "http://a.example" }],
+    ["missing storage credentials", { S3_SECRET_ACCESS_KEY: undefined }],
+    ["storage without HTTPS in production", { S3_ENDPOINT: "http://storage.example" }],
+    ["a photo limit that is not a number", { MAX_PHOTO_MEGABYTES: "dużo" }],
     ["a wildcard web origin", { WEB_ORIGIN: "*" }],
   ])("rejects %s", (_name, change) => {
     expect(() => loadEnv({ ...valid, ...change })).toThrow(Object.keys(change)[0]);

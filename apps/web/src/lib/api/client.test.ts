@@ -49,7 +49,7 @@ describe("api client", () => {
       name: "Żurek",
       isFavourite: true,
       categories: [],
-      photoUrl: null,
+      dishPhoto: null,
     };
     let answer: object = recipe;
     const fetchMock = stubFetch(() => Promise.resolve(Response.json(answer)));

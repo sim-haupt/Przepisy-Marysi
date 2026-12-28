@@ -8,14 +8,17 @@ import type { Env } from "./env";
 import { protectRoutes } from "./plugins/device-access";
 import { handleErrors } from "./plugins/error-handler";
 import { useZodSchemas } from "./plugins/validation";
+import type { PhotoService } from "./photos/photo-service";
 import { deviceSessionRoutes } from "./routes/device-session";
 import { healthRoutes } from "./routes/health";
 import { labelRoutes } from "./routes/labels";
+import { photoRoutes } from "./routes/photos";
 import { recipeRoutes } from "./routes/recipes";
 
 export interface AppOptions {
-  env: Pick<Env, "NODE_ENV" | "WEB_ORIGIN">;
+  env: Pick<Env, "NODE_ENV" | "WEB_ORIGIN" | "MAX_PHOTO_MEGABYTES">;
   database: Pick<Database, "client" | "ping">;
+  photos: PhotoService;
   logger: FastifyServerOptions["logger"];
 }
 
@@ -57,6 +60,10 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   deviceSessionRoutes(app, options);
   recipeRoutes(app, options.database);
   labelRoutes(app, options.database);
+  await photoRoutes(app, {
+    photos: options.photos,
+    maxFileSize: options.env.MAX_PHOTO_MEGABYTES * 1024 * 1024,
+  });
 
   return app;
 }

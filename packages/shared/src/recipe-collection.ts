@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { defineEndpoint } from "./contract";
+import { photoSchema } from "./photos";
 import { recipeInputSchema } from "./recipe";
 
 /** How many recipes one request returns. Fills complete rows of two, three or four. */
@@ -17,8 +18,7 @@ export const recipeSummarySchema = z.object({
   isFavourite: z.boolean(),
   /** Names, in the order that the user gave the categories. */
   categories: z.array(z.string()),
-  /** Address of the dish photograph on this site. Null until photo storage exists. */
-  photoUrl: z.string().nullable(),
+  dishPhoto: photoSchema.nullable(),
 });
 
 export type RecipeSummary = z.infer<typeof recipeSummarySchema>;
@@ -41,8 +41,8 @@ export const recipeDetailsSchema = recipeSummarySchema.extend({
   steps: z.array(savedLineSchema),
   tips: z.array(z.string()),
   personalNotes: z.string().nullable(),
-  /** Addresses of the photographed originals. Empty until photo storage exists. */
-  originalPhotoUrls: z.array(z.string()),
+  /** Photographs of the original recipe, in the order of its pages. */
+  originalPhotos: z.array(photoSchema),
 });
 
 export type RecipeDetails = z.infer<typeof recipeDetailsSchema>;

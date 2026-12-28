@@ -1,4 +1,4 @@
-# Local development database only. Production uses Railway PostgreSQL.
+# Local development only. Production uses PostgreSQL and a storage bucket on Railway.
 services:
   db:
     image: postgres:18-alpine
@@ -16,5 +16,18 @@ services:
       timeout: 3s
       retries: 10
 
+  # Private S3-compatible storage for photographs.
+  storage:
+    image: ghcr.io/versity/versitygw:v1.12.0
+    command: ["--port", ":9000", "--allow-any-region", "posix", "/data"]
+    environment:
+      ROOT_ACCESS_KEY: przepisy
+      ROOT_SECRET_KEY: przepisy-local-only
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - przepisy-photos:/data
+
 volumes:
   przepisy-db:
+  przepisy-photos:

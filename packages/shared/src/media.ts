@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+/** What a photograph shows: a prepared dish, or an original recipe such as a notebook page. */
+export const photoRoleSchema = z.enum(["DISH", "ORIGINAL"]);
+
+export type PhotoRole = z.infer<typeof photoRoleSchema>;
+
 const fileSchema = z.object({
   /** The key of the file in private object storage. Never a public address. */
   storageKey: z.string().min(1).max(1024),
@@ -10,9 +15,17 @@ const fileSchema = z.object({
 });
 
 export const mediaOriginSchema = z.enum(["UPLOADED", "GENERATED"]);
-export const mediaVariantKindSchema = z.enum(["THUMBNAIL", "DISPLAY"]);
+export const mediaVariantKindSchema = z.enum([
+  "THUMBNAIL",
+  "CARD",
+  "DISPLAY",
+  "RECOGNITION",
+]);
+
+export type MediaVariantKind = z.infer<typeof mediaVariantKindSchema>;
 
 export const newMediaAssetSchema = fileSchema.extend({
+  role: photoRoleSchema,
   /** Internal provenance: a photograph, or an image made by AI. */
   origin: mediaOriginSchema,
   /** SHA-256 of the file, in lowercase hex. */

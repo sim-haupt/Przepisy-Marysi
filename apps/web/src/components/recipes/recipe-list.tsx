@@ -3,6 +3,7 @@
 import type { RecipeSummary } from "@przepisy/shared";
 import { type ReactNode, useEffect, useRef } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
+import { photoSources } from "@/lib/photos";
 import { type RecipeSelection, useFavourite, useRecipes } from "@/lib/recipes";
 import { Button } from "../ui/button";
 import { ErrorMessage, LoadingIndicator } from "../ui/feedback";
@@ -72,31 +73,35 @@ export function RecipeList({ selection, empty, onFavouriteSaved }: RecipeListPro
   return (
     <>
       <ul ref={list} aria-label="Przepisy" className={RECIPE_GRID}>
-        {recipes.map((recipe) => (
-          <li key={recipe.id}>
-            <RecipeCard
-              headingLevel={2}
-              title={recipe.name}
-              href={`/przepisy/${recipe.id}`}
-              categories={recipe.categories}
-              imageSrc={recipe.photoUrl}
-              action={
-                <>
-                  <FavouriteButton
-                    title={recipe.name}
-                    isFavourite={recipe.isFavourite}
-                    onToggle={() => favourite.toggle(recipe)}
-                  />
-                  {favourite.failedId === recipe.id && (
-                    <div role="alert" className="px-3 pb-2">
-                      <FieldError>{errorMessage(favourite.error)}</FieldError>
-                    </div>
-                  )}
-                </>
-              }
-            />
-          </li>
-        ))}
+        {recipes.map((recipe) => {
+          const photo = recipe.dishPhoto && photoSources(recipe.dishPhoto);
+          return (
+            <li key={recipe.id}>
+              <RecipeCard
+                headingLevel={2}
+                title={recipe.name}
+                href={`/przepisy/${recipe.id}`}
+                categories={recipe.categories}
+                imageSrc={photo?.src}
+                imageSrcSet={photo?.srcSet}
+                action={
+                  <>
+                    <FavouriteButton
+                      title={recipe.name}
+                      isFavourite={recipe.isFavourite}
+                      onToggle={() => favourite.toggle(recipe)}
+                    />
+                    {favourite.failedId === recipe.id && (
+                      <div role="alert" className="px-3 pb-2">
+                        <FieldError>{errorMessage(favourite.error)}</FieldError>
+                      </div>
+                    )}
+                  </>
+                }
+              />
+            </li>
+          );
+        })}
       </ul>
       {query.hasNextPage && (
         <div className="mt-10 flex flex-col items-center gap-4 text-center">

@@ -42,3 +42,22 @@ it("applies a changed label to the form and to what the form started with", () =
   expect(changed.base).toEqual({ version: 2, fingerprint: fingerprint(now) });
   expect(readDraft("new")).toMatchObject({ form: { tags: ["Święta"], tips: "x" } });
 });
+
+it("forgets photographs whose files were still on their way", () => {
+  const form = {
+    ...emptyForm(),
+    name: "Sernik",
+    originalPhotos: [{ id: "a", photo: null }],
+  };
+  writeDraft("new", { form, base: null, recipeId: id(1) });
+  expect(readDraft("new")!.form.originalPhotos).toEqual([]);
+});
+
+it("reads drafts from before there were photographs", () => {
+  const form = { ...emptyForm(), dishPhoto: undefined, originalPhotos: undefined };
+  localStorage.setItem(
+    "recipe-draft:new",
+    JSON.stringify({ form, base: null, recipeId: id(1) }),
+  );
+  expect(readDraft("new")!.form).toMatchObject({ dishPhoto: null, originalPhotos: [] });
+});

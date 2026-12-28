@@ -8,7 +8,7 @@ Browser ── HTTPS ──► apps/web   Next.js, on Vercel
                         ▼
                      apps/api   Fastify, on Railway
                         ├──► PostgreSQL on Railway     (packages/database)
-                        ├──► private S3 storage        (planned)
+                        ├──► private S3 storage        (photographs)
                         └──► OpenAI API                (planned)
 ```
 
@@ -164,11 +164,52 @@ The components are in `src/components/recipes/form`, and `useSaveRecipe` sends t
 
 Places for later phases:
 
-| Phase         | Where                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------ |
-| Photographs   | `LaterSection` in the form, `photoUrl` and `originalPhotoUrls` in `toDetails` of the API   |
-| Import        | `/dodaj/zdjecie`, `/dodaj/zdjecia` and `/dodaj/tekst`. `RecipeForm` accepts a filled draft |
-| Cooking tools | `Actions` and `RecipeText` on the recipe page. Ids of ingredients and steps are stable     |
+| Phase         | Where                                                                                                                                                      |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Import        | `photos.readForRecognition` in the API. `/dodaj/tekst`, and `NewRecipePhotos` in the web app before it opens the form. `RecipeForm` accepts a filled draft |
+| Cooking tools | `Actions` and `RecipeText` on the recipe page. Ids of ingredients and steps are stable                                                                     |
+
+### Photographs
+
+A photograph is either an original recipe or a dish, from the moment it is uploaded. The database
+refuses to use one as the other.
+
+| Part                                   | Task                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------ |
+| `packages/shared/src/photos.ts`        | The endpoints and what the web app knows about a photograph              |
+| `apps/api/src/photos/signature.ts`     | Recognizes a format by its first bytes, never by its name or stated type |
+| `apps/api/src/photos/images.ts`        | Checks and decodes a file, and makes the copies with `sharp`             |
+| `apps/api/src/photos/heic.ts`          | Decodes iPhone photographs in a worker thread with `libheif-js`          |
+| `apps/api/src/photos/photo-service.ts` | Upload, turning, reading and cleaning up                                 |
+| `apps/api/src/storage.ts`              | The only code that talks to the storage                                  |
+| `packages/database/src/media.ts`       | What the database knows about photographs and their files                |
+| `apps/web/src/lib/photos.ts`           | Requests, with progress and repeated attempts                            |
+| `apps/web/src/components/photos`       | Choosing, ordering and looking at photographs                            |
+
+An upload is the file itself as the body of `POST /photos?role=ORIGINAL` or `role=DISH`:
+
+1. The API checks size, format, dimensions and whether the picture can be decoded completely.
+2. A file that is already stored for this role, by its SHA-256 fingerprint, is returned as it is.
+   A repeated request therefore does no harm.
+3. The API makes the copies. One photograph at a time, because each needs much memory.
+4. The names of the files are written to `loose_file`, then the files to the storage, and then
+   the photograph to the database, which takes the names out of `loose_file` again.
+
+| Role     | Copies                                                                                            |
+| -------- | ------------------------------------------------------------------------------------------------- |
+| Original | `THUMBNAIL` 640 px, `DISPLAY` 2400 px (both WebP), `RECOGNITION` 3000 px (JPEG, full colour data) |
+| Dish     | `THUMBNAIL`, `CARD` and `DISPLAY`: 480, 960 and 1600 px wide, cut to 4:3 (WebP)                   |
+
+Copies are upright and have no EXIF data, such as the place where they were taken. The uploaded
+file is stored byte for byte and never changed. Turning a photograph is a number in the database
+and makes new copies.
+
+The recipe form sends the ids of its photographs with the recipe, so both are saved together or
+not at all. A photograph that no recipe uses lives for 30 more days. Opening an unfinished form
+starts these days again. The cleanup runs when the API starts and every hour. It deletes only files
+whose names are in the database, and never searches the storage for others.
+
+Recognition of recipes begins at `photos.readForRecognition(id)`, which returns the large JPEG.
 
 ### Categories and tags
 
@@ -189,11 +230,11 @@ The code calls both "labels", because they are created, renamed and deleted in t
 
 ## Tests
 
-| Kind        | Tool       | Location                                                 | Needs PostgreSQL |
-| ----------- | ---------- | -------------------------------------------------------- | ---------------- |
-| Unit        | Vitest     | `test/` in each package, beside the code in `apps/web`   | no               |
-| Integration | Vitest     | `test/integration` in `packages/database` and `apps/api` | yes              |
-| End to end  | Playwright | `apps/web/e2e`                                           | yes              |
+| Kind        | Tool       | Location                                                 | Needs PostgreSQL and storage |
+| ----------- | ---------- | -------------------------------------------------------- | ---------------------------- |
+| Unit        | Vitest     | `test/` in each package, beside the code in `apps/web`   | no                           |
+| Integration | Vitest     | `test/integration` in `packages/database` and `apps/api` | yes                          |
+| End to end  | Playwright | `apps/web/e2e`                                           | yes                          |
 
 End-to-end tests run against the production builds at desktop and phone size in Chromium.
 The tests of the design system use `next dev` on port 3001, where the preview page exists.
@@ -208,13 +249,23 @@ services.
 
 **Railway, API service** (root directory: the repository root)
 
-| Setting            | Value                                                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| Build command      | `pnpm build:api`                                                                                                   |
-| Pre-deploy command | `pnpm db:deploy`                                                                                                   |
-| Start command      | `pnpm start:api`                                                                                                   |
-| Health check path  | `/health`                                                                                                          |
-| Variables          | `NODE_ENV=production`, `DATABASE_URL` (reference to the PostgreSQL service), `WEB_ORIGIN` (address of the web app) |
+| Setting            | Value                                                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build command      | `pnpm build:api`                                                                                                                                    |
+| Pre-deploy command | `pnpm db:deploy`                                                                                                                                    |
+| Start command      | `pnpm start:api`                                                                                                                                    |
+| Health check path  | `/health`                                                                                                                                           |
+| Variables          | `NODE_ENV=production`, `DATABASE_URL` (reference to the PostgreSQL service), `WEB_ORIGIN` (address of the web app), and the storage variables below |
+
+**Railway, storage bucket**
+
+Create a bucket in the same project and give the API references to its variables:
+`S3_ENDPOINT` = `ENDPOINT`, `S3_REGION` = `REGION`, `S3_BUCKET` = `BUCKET`,
+`S3_ACCESS_KEY_ID` = `ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` = `SECRET_ACCESS_KEY`. Leave
+`S3_FORCE_PATH_STYLE` at `false`. The bucket is private, and only the API has its keys. Railway
+does not back buckets up. Until the backup phase, the bucket holds the only copy of each photograph.
+
+Give the API at least 2 GB of memory: decoding a 48 megapixel HEIC file needs about 1.1 GB.
 
 **Vercel, web app** (root directory: `apps/web`)
 
@@ -228,6 +279,10 @@ in its memory.
 
 Preview deployments on Vercel have their own addresses. Activation and changes work there only
 if the address is in `WEB_ORIGIN`. Do not connect previews to the database with real recipes.
+
+Uploads pass through the rewrite of Vercel. Its documentation names a limit of 120 seconds for the
+answer and no limit for the size, so upload a large photograph over a slow connection after the
+first deployment.
 
 After the first deployment, authorize a device as described in
 [AUTHORIZATION.md](AUTHORIZATION.md).

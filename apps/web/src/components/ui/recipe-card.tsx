@@ -17,6 +17,8 @@ type RecipeCardProps = {
   href: string;
   categories?: string[];
   imageSrc?: string | null;
+  /** Other sizes of the same photograph. */
+  imageSrcSet?: string;
   /** A control of its own, such as `FavouriteButton`. It does not open the recipe. */
   action?: ReactNode;
   headingLevel?: 2 | 3;
@@ -28,6 +30,7 @@ export function RecipeCard({
   href,
   categories = [],
   imageSrc,
+  imageSrcSet,
   action,
   headingLevel = 3,
 }: RecipeCardProps) {
@@ -35,7 +38,12 @@ export function RecipeCard({
   return (
     <article className={CARD}>
       <div className={PICTURE}>
-        <RecipeImage title={title} src={imageSrc} />
+        <RecipeImage
+          title={title}
+          src={imageSrc}
+          srcSet={imageSrcSet}
+          sizes="auto, (min-width: 40rem) 20rem, 100vw"
+        />
       </div>
       <div className="flex grow flex-col gap-1 px-1 pt-4">
         <Heading className="font-heading text-recipe font-semibold">

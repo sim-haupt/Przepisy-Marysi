@@ -1,0 +1,247 @@
+"use client";
+
+import { MAX_ORIGINAL_PHOTOS, type Photo } from "@przepisy/shared";
+import { useEffect, useRef, useState } from "react";
+import { errorMessage } from "@/lib/api/error-messages";
+import { photoSources, useRotatePhoto } from "@/lib/photos";
+import { type Direction, moveLine, type OriginalPhoto } from "@/lib/recipe-form";
+import { useHasCamera } from "@/lib/use-has-camera";
+import type { PhotoUploads } from "@/lib/use-photo-uploads";
+import type { OfferUndo } from "@/lib/use-undo";
+import { MoveButtons } from "../recipes/form/line-list";
+import { IconButton } from "../ui/button";
+import { FieldError } from "../ui/field";
+import { useFileInput, PhotoPicker } from "./photo-picker";
+import { PhotoViewer } from "./photo-viewer";
+import { UploadPreview, UploadState } from "./upload-state";
+
+type OriginalPhotosProps = {
+  photos: OriginalPhoto[];
+  onChange: (change: (photos: OriginalPhoto[]) => OriginalPhoto[]) => void;
+  uploads: PhotoUploads;
+  offerUndo: OfferUndo;
+  /** A photograph was turned and has new addresses. */
+  onRotated: (photo: Photo) => void;
+  /** The button that stands out while there are no photographs. */
+  first?: "camera" | "gallery" | "none";
+};
+
+/** The pages of an original recipe: adding, ordering, turning, replacing and removing them. */
+export function OriginalPhotos({
+  photos,
+  onChange,
+  uploads,
+  offerUndo,
+  onRotated,
+  first = "none",
+}: OriginalPhotosProps) {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const [tooMany, setTooMany] = useState(false);
+  const list = useRef<HTMLDivElement>(null);
+  /** A selector of what gets the focus once the next change is on the screen. */
+  const focusNext = useRef<string>(null);
+
+  useEffect(() => {
+    if (!focusNext.current) return;
+    list.current?.querySelector<HTMLElement>(focusNext.current)?.focus();
+    focusNext.current = null;
+  });
+
+  function add(files: File[]) {
+    const free = MAX_ORIGINAL_PHOTOS - photos.length;
+    setTooMany(files.length > free);
+    const added = files.slice(0, free).map((file) => ({ id: crypto.randomUUID(), file }));
+    onChange((photos) => [...photos, ...added.map(({ id }) => ({ id, photo: null }))]);
+    for (const { id, file } of added) uploads.start(id, file);
+    if (added.length > 0) setAnnouncement(`Wybrane zdjęcia: ${added.length}.`);
+  }
+
+  function remove(item: OriginalPhoto) {
+    const index = photos.indexOf(item);
+    const file = uploads.uploads.get(item.id)?.file;
+    const neighbour = photos[index + 1] ?? photos[index - 1];
+    focusNext.current = neighbour ? `[data-photo="${neighbour.id}"] button` : "button";
+    uploads.cancel(item.id);
+    setTooMany(false);
+    onChange((photos) => photos.filter((photo) => photo.id !== item.id));
+    offerUndo("Zdjęcie usunięte.", () => {
+      onChange((photos) => photos.toSpliced(index, 0, item));
+      if (file) uploads.start(item.id, file);
+    });
+  }
+
+  function moveItem(item: OriginalPhoto, direction: Direction) {
+    const moved = moveLine(photos, item.id, direction);
+    onChange(() => moved);
+    focusNext.current = `[data-photo="${item.id}"] [data-move="${direction}"]`;
+    setAnnouncement(`Strona ${moved.indexOf(item) + 1} z ${moved.length}`);
+  }
+
+  const stored = photos.flatMap(({ photo }) => photo ?? []);
+  const openIndex = stored.findIndex((photo) => photo.id === openId);
+
+  return (
+    <div ref={list} className="flex flex-col gap-5">
+      <p>
+        Jeśli przepis zajmuje kilka stron, dodaj wszystkie zdjęcia w odpowiedniej
+        kolejności.
+      </p>
+      {photos.length > 0 && (
+        <ol aria-label="Zdjęcia przepisu" className="flex flex-col gap-4">
+          {photos.map((item, index) => (
+            <PhotoItem
+              key={item.id}
+              item={item}
+              index={index}
+              count={photos.length}
+              uploads={uploads}
+              onOpen={() => setOpenId(item.photo?.id ?? null)}
+              onRemove={() => remove(item)}
+              onMove={(direction) => moveItem(item, direction)}
+              onRotated={onRotated}
+            />
+          ))}
+        </ol>
+      )}
+      {uploads.isBusy && (
+        <p className="font-bold">
+          Zostań na tej stronie, aż wszystkie zdjęcia się dodadzą.
+        </p>
+      )}
+      <div role="alert" className="empty:hidden">
+        {tooMany && (
+          <FieldError>
+            {`Jeden przepis może mieć najwyżej ${MAX_ORIGINAL_PHOTOS} zdjęć. Pozostałych nie dodano.`}
+          </FieldError>
+        )}
+      </div>
+      {photos.length < MAX_ORIGINAL_PHOTOS && (
+        <PhotoPicker
+          multiple
+          onPick={add}
+          first={photos.length > 0 ? "none" : first}
+          cameraLabel={photos.length > 0 ? "Zrób kolejne zdjęcie" : "Zrób zdjęcie"}
+          galleryLabel={photos.length > 0 ? "Wybierz kolejne zdjęcia" : "Wybierz zdjęcia"}
+        />
+      )}
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
+      <PhotoViewer
+        photos={stored}
+        index={openIndex < 0 ? null : openIndex}
+        onChange={(index) => setOpenId(index === null ? null : stored[index]!.id)}
+      />
+    </div>
+  );
+}
+
+function PhotoItem({
+  item: { id, photo },
+  index,
+  count,
+  uploads,
+  onOpen,
+  onRemove,
+  onMove,
+  onRotated,
+}: {
+  item: OriginalPhoto;
+  index: number;
+  count: number;
+  uploads: PhotoUploads;
+  onOpen: () => void;
+  onRemove: () => void;
+  onMove: (direction: Direction) => void;
+  onRotated: (photo: Photo) => void;
+}) {
+  const hasCamera = useHasCamera();
+  const replacement = useFileInput(([file]) => file && uploads.start(id, file), {
+    camera: hasCamera,
+  });
+  const rotate = useRotatePhoto(onRotated);
+  const upload = uploads.uploads.get(id);
+  const name = `Strona ${index + 1}`;
+  const isReady = photo !== null && !upload;
+
+  return (
+    <li
+      data-photo={id}
+      className="flex flex-col gap-3 rounded-control border border-border bg-surface p-4"
+    >
+      <div className="flex flex-wrap items-start gap-4">
+        <div className="aspect-3/4 w-28 shrink-0 overflow-hidden rounded-image border border-border bg-linen">
+          {upload ? (
+            <UploadPreview upload={upload} />
+          ) : (
+            photo && (
+              <button
+                type="button"
+                aria-label={`Powiększ: ${name}`}
+                onClick={onOpen}
+                className="size-full cursor-zoom-in focus-visible:-outline-offset-3"
+              >
+                {/* Private photographs come from the API with a cookie, as in RecipeImage. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  {...photoSources(photo)}
+                  sizes="7rem"
+                  alt=""
+                  className={`size-full object-contain ${rotate.isPending ? "opacity-50" : ""}`}
+                />
+              </button>
+            )
+          )}
+        </div>
+        <div className="flex min-w-0 grow basis-40 flex-col gap-2">
+          <p data-page className="font-bold">
+            {count > 1 ? `${name} z ${count}` : name}
+          </p>
+          {isReady && (
+            <div className="-ml-3">
+              <IconButton icon="zoom-in" label="Powiększ" about={name} onClick={onOpen} />
+            </div>
+          )}
+          {upload && <UploadState upload={upload} onRetry={() => uploads.retry(id)} />}
+          {rotate.isPending && (
+            <p role="status" className="text-secondary text-text-secondary">
+              Obracam zdjęcie…
+            </p>
+          )}
+          {rotate.isError && (
+            <div role="alert">
+              <FieldError>{errorMessage(rotate.error)}</FieldError>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="-mx-2 flex flex-wrap gap-x-1">
+        {isReady && (
+          <IconButton
+            icon="rotate"
+            label="Obróć"
+            about={name}
+            aria-disabled={rotate.isPending || undefined}
+            onClick={() => !rotate.isPending && rotate.mutate(photo)}
+          />
+        )}
+        <IconButton
+          icon={hasCamera ? "camera" : "photos"}
+          label={hasCamera ? "Zrób ponownie" : "Zamień"}
+          about={name}
+          onClick={replacement.open}
+        />
+        <IconButton icon="delete" label="Usuń" about={name} onClick={onRemove} />
+        {replacement.input}
+      </div>
+      {count > 1 && (
+        <MoveButtons
+          what={name}
+          canMove={(direction) => (direction === "up" ? index > 0 : index < count - 1)}
+          onMove={onMove}
+        />
+      )}
+    </li>
+  );
+}
