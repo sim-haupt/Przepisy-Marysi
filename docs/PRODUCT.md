@@ -1,0 +1,98 @@
+# Product
+
+## Vision
+
+Przepisy Marysi is a private digital cookbook for one person: an older Polish-speaking
+woman with limited technical experience. It gathers family recipes in one place, turns
+handwritten recipe notebooks into readable text, and stays comfortable to use in a kitchen,
+with busy hands and the screen at a distance.
+
+The notebooks matter as much as the text. A photograph of a handwritten page is a family
+keepsake, so the original is always kept next to the digital version.
+
+The entire user-facing application is in Polish.
+
+## Priorities
+
+When two goals conflict, the higher one wins.
+
+1. Simplicity
+2. Readability
+3. Accessibility
+4. Reliability
+5. Preservation of original recipes
+6. Visual quality
+7. Performance
+
+### What this means on screen
+
+- One main action per screen, with a text label. An icon never stands alone.
+- Large text and large touch targets, with strong contrast.
+- Plain, everyday Polish without technical words.
+- Every error says what to do next.
+- Nothing important is lost by accident. Deleting can be undone for 30 days.
+- The result of AI is a suggestion. The user reviews it before it is saved.
+
+## Planned functionality
+
+### Collecting recipes
+
+- Manual recipe creation
+- Recipe editing
+- Recognition of printed and handwritten recipes from photographs
+- Import of multiple photographs
+- Detection of multiple recipes
+- Translation of foreign-language recipes into Polish
+- Review before saving
+- Preservation of original photographs
+- Optional AI-generated dish photographs, only when the user asks for one
+
+### Organizing and finding
+
+- Categories
+- User-created tags
+- Favourites
+- Search with autocomplete and spelling tolerance
+- Filters and sorting
+
+### Cooking
+
+- Ingredient checklists
+- Cooking timers
+- Polish text-to-speech
+- Screen wake lock
+- Printing
+
+### Comfort
+
+- Dark mode
+- Adjustable text size
+- Offline recipe access
+
+### Safety
+
+- Backup and restoration
+- 30-day trash
+- Private device authorization
+
+## Explicitly excluded
+
+Do not build these, and do not prepare for them:
+
+- Traditional login and registration
+- Multiple users
+- Sharing
+- Public recipe pages
+- Shopping lists
+- Meal planning
+- Calories
+- Nutritional information
+- Servings
+- Difficulty levels
+- Preparation time metadata
+- Recipe ratings
+- AI-generated categories or tags
+- Automatic image generation
+- URL and PDF importing
+- Installation prompts
+- Native applications

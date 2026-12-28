@@ -1,0 +1,15 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+catalog:
+  "@types/node": 24.19.5
+  typescript: 6.0.3
+  vitest: 5.1.2
+  zod: 4.6.7
+
+# Only these packages may run code during installation: they fetch their own binaries.
+allowBuilds:
+  "@prisma/engines": true
+  esbuild: true
+  prisma: true

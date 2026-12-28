@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #fdf9f1;
+  --color-ink: #2c2420;
+  --color-accent: #9a3412;
+  --color-accent-strong: #7c2d12;
+  --color-success: #2f6b2f;
+  --font-heading: Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  html {
+    /* A percentage keeps the text size chosen in the browser settings. */
+    font-size: 125%;
+  }
+
+  body {
+    @apply bg-paper font-sans leading-relaxed text-ink;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}

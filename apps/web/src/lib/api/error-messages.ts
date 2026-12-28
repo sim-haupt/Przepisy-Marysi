@@ -1,0 +1,17 @@
+import { ApiError, type ApiErrorCode } from "./client";
+
+/** The type makes sure that every error code has a Polish message. */
+const MESSAGES: Record<ApiErrorCode, string> = {
+  VALIDATION_FAILED: "Niektóre dane są nieprawidłowe. Sprawdź je i spróbuj ponownie.",
+  BAD_REQUEST: "Coś poszło nie tak. Spróbuj ponownie.",
+  NOT_FOUND: "Nie znaleziono tego, czego szukasz.",
+  PAYLOAD_TOO_LARGE: "Ten plik jest za duży.",
+  DATABASE_UNAVAILABLE: "Książka kucharska jest chwilowo niedostępna. Spróbuj za chwilę.",
+  INTERNAL_ERROR: "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
+  NETWORK_ERROR: "Brak połączenia. Sprawdź internet i spróbuj ponownie.",
+  INVALID_RESPONSE: "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
+};
+
+export function errorMessage(error: unknown): string {
+  return MESSAGES[error instanceof ApiError ? error.code : "INTERNAL_ERROR"];
+}

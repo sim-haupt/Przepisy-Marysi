@@ -1,0 +1,65 @@
+# Instructions for development
+
+Przepisy Marysi is a private, single-user digital cookbook for an older Polish-speaking
+woman with limited technical experience. It is built in phases, one prompt per phase.
+
+These rules are permanent and apply to every phase.
+
+## Before you start a phase
+
+Read these files first:
+
+1. [docs/PRODUCT.md](docs/PRODUCT.md): what the product is, and what it must never become
+2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the code is organized
+3. [docs/PROGRESS.md](docs/PROGRESS.md): what exists, what is verified, what comes next
+4. [docs/DECISIONS.md](docs/DECISIONS.md): why things are the way they are
+
+## Rules
+
+**Scope**
+
+- Preserve previously implemented functionality.
+- Avoid unrelated refactoring.
+- Never silently introduce additional product features. If something seems to be missing,
+  say so in the report instead of building it.
+- Do not build anything on the exclusion list in `docs/PRODUCT.md`.
+
+**Product**
+
+- Keep all user-facing content in Polish. This includes error messages, page titles, image
+  descriptions and labels read by screen readers.
+- When goals conflict, follow the order of priorities in `docs/PRODUCT.md`. Simplicity
+  comes first.
+- Never change or delete an original photograph as a side effect of another action.
+
+**Security and integrations**
+
+- Never expose secrets to the frontend. `apps/web` may read only `NEXT_PUBLIC_*` variables,
+  and those must not hold secrets. Storage, OpenAI and the database are used only by
+  `apps/api`.
+- Never commit secrets or real family recipes and photographs.
+- Never replace working integrations with mock implementations. Fakes belong in tests.
+
+**Quality**
+
+- Write tests for implemented functionality.
+- Run linting, type checking, relevant tests and builds before you finish.
+- Report actual limitations honestly.
+- Never claim untested functionality is verified. Say what you ran and what you could not.
+
+## At the end of a phase
+
+1. Run `pnpm check` and `pnpm test:e2e`.
+2. Update `docs/PROGRESS.md`.
+3. Record important architectural decisions in `docs/DECISIONS.md`.
+4. Update `docs/ARCHITECTURE.md` and the `.env.example` files if they changed.
+
+## Practical notes
+
+- Setup and commands are in [README.md](README.md).
+- Installed versions can be newer than your training data. The Next.js documentation for
+  the installed version is in `apps/web/node_modules/next/dist/docs/`.
+- `pnpm test:e2e` needs PostgreSQL and a `.env` file. If Playwright cannot find its browser,
+  run `pnpm --filter @przepisy/web exec playwright install chromium`, or set
+  `PLAYWRIGHT_CHROMIUM_PATH` to an installed Chromium.
+- Code, comments and these documents are in English. Only what the user sees is in Polish.
