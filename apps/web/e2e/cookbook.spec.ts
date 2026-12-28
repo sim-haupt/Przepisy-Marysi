@@ -184,13 +184,23 @@ test("an empty book invites to add the first recipe", async ({ page }) => {
 
 test("a photograph fills the picture of the card", async ({ page }) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="90"><rect width="30" height="90" fill="#c8452b"/></svg>`;
+  const id = "0198f1f4-0000-7000-8000-000000000001";
+  await page.route("**/api/photos/**", (route) =>
+    route.fulfill({ contentType: "image/svg+xml", body: svg }),
+  );
   await answerList(page, [
     {
-      id: "0198f1f4-0000-7000-8000-000000000001",
+      id,
       name: "Barszcz",
       isFavourite: true,
       categories: ["Zupy"],
-      photoUrl: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+      dishPhoto: {
+        id,
+        role: "DISH",
+        rotation: 0,
+        images: [{ url: `/photos/${id}/images/${id}`, width: 30, height: 90 }],
+        originalUrl: `/photos/${id}/original`,
+      },
     },
   ]);
   await openBook(page);

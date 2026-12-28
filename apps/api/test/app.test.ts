@@ -6,6 +6,7 @@ import { z } from "zod";
 import { buildApp } from "../src/app";
 import { AppError } from "../src/lib/app-error";
 import type { ZodTypeProvider } from "../src/plugins/validation";
+import { noPhotos } from "./helpers";
 
 const ORIGIN = "http://localhost:3000";
 /** Routes in these tests are about something else than access. */
@@ -13,11 +14,14 @@ const config = { access: "public" } as const;
 const headers = { origin: ORIGIN };
 let app: FastifyInstance;
 
+// Nothing here has a session cookie, so the client is never used.
+const client = {} as Database["client"];
+
 async function build({ ping = () => Promise.resolve(), log = [] as string[] } = {}) {
   app = await buildApp({
-    env: { NODE_ENV: "test", WEB_ORIGIN: [ORIGIN] },
-    // Nothing here has a session cookie, so the client is never used.
-    database: { ping, client: {} as Database["client"] },
+    ...noPhotos(client),
+    env: { NODE_ENV: "test", WEB_ORIGIN: [ORIGIN], MAX_PHOTO_MEGABYTES: 1 },
+    database: { ping, client },
     logger: { level: "info", stream: { write: (line: string) => void log.push(line) } },
   });
   return app;

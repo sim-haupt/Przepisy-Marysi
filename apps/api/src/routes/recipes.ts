@@ -5,6 +5,7 @@ import {
   findSimilarRecipes,
   getRecipe,
   inTransaction,
+  type Media,
   publishNewRecipe,
   type Recipe,
   type RecipeChange,
@@ -27,6 +28,7 @@ import {
   updateRecipeEndpoint,
 } from "@przepisy/shared";
 import type { FastifyInstance } from "fastify";
+import { toPhoto } from "../photos/photo-response";
 import type { ZodTypeProvider } from "../plugins/validation";
 
 /** The recipe collection. All routes are closed to unauthorized devices by default. */
@@ -141,9 +143,13 @@ export function recipeRoutes(app: FastifyInstance, { client }: Pick<Database, "c
 /** Creates missing tags. In the same transaction, so that a failed save leaves none behind. */
 async function toChange(
   tx: Transaction,
-  { tags, ...recipe }: RecipeInput,
+  { tags, dishPhotoId, originalPhotoIds, ...recipe }: RecipeInput,
 ): Promise<RecipeChange> {
-  return { ...recipe, tagIds: await ensureTags(tx, tags) };
+  return {
+    ...recipe,
+    tagIds: await ensureTags(tx, tags),
+    photos: { dishPhotoId, originalPhotoIds },
+  };
 }
 
 function toDetails(recipe: Recipe): RecipeDetails {
@@ -156,7 +162,7 @@ function toDetails(recipe: Recipe): RecipeDetails {
     steps: recipe.steps,
     tips: recipe.tips.map((tip) => tip.text),
     personalNotes: recipe.personalNotes,
-    originalPhotoUrls: [],
+    originalPhotos: recipe.originalPhotos.map(toPhoto),
   };
 }
 
@@ -165,6 +171,7 @@ function toSummary(recipe: {
   name: string | null;
   isFavourite: boolean;
   categories: { name: string }[];
+  dishPhoto: Media | null;
 }): RecipeSummary {
   return {
     id: recipe.id,
@@ -172,7 +179,6 @@ function toSummary(recipe: {
     name: recipe.name ?? "",
     isFavourite: recipe.isFavourite,
     categories: recipe.categories.map((category) => category.name),
-    // The database can already hold photographs, but nothing can store or serve the files.
-    photoUrl: null,
+    dishPhoto: recipe.dishPhoto && toPhoto(recipe.dishPhoto),
   };
 }

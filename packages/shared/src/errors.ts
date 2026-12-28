@@ -14,8 +14,15 @@ export const errorCodeSchema = z.enum([
   "VERSION_CONFLICT",
   "NAME_TAKEN",
   "PAYLOAD_TOO_LARGE",
+  /** The file is not one of the supported kinds of images. */
+  "PHOTO_UNSUPPORTED",
+  /** The file cannot be read as an image. */
+  "PHOTO_DAMAGED",
+  /** The image has more pixels than the API accepts. */
+  "PHOTO_DIMENSIONS_TOO_LARGE",
   "RATE_LIMITED",
   "DATABASE_UNAVAILABLE",
+  "STORAGE_UNAVAILABLE",
   "INTERNAL_ERROR",
 ]);
 

@@ -105,6 +105,9 @@ type IconButtonProps = Omit<
   filled?: boolean;
 };
 
+const ICON_BUTTON =
+  "inline-flex min-h-12 min-w-12 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-secondary font-bold text-primary transition-colors hover:bg-soft disabled:cursor-not-allowed disabled:text-text-secondary aria-disabled:cursor-not-allowed aria-disabled:bg-transparent aria-disabled:text-text-secondary";
+
 /** An icon with a short label below it. */
 export function IconButton({
   icon,
@@ -119,10 +122,29 @@ export function IconButton({
       type="button"
       {...props}
       aria-label={about ? `${label}: ${about}` : labelHidden ? label : undefined}
-      className={`inline-flex min-h-12 min-w-12 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-secondary font-bold text-primary transition-colors hover:bg-soft disabled:cursor-not-allowed disabled:text-text-secondary ${labelHidden ? "" : "px-3 py-2"}`}
+      className={`${ICON_BUTTON} ${labelHidden ? "" : "px-3 py-2"}`}
     >
       <Icon name={icon} size={labelHidden ? "medium" : "large"} filled={filled} />
       {!labelHidden && label}
     </button>
+  );
+}
+
+/** Looks like an `IconButton` and saves a file of the API on the device. */
+export function IconDownloadLink({
+  href,
+  label,
+  name,
+}: {
+  href: string;
+  label: string;
+  /** The whole name for screen readers. It starts with the label. */
+  name: string;
+}) {
+  return (
+    <a href={href} download aria-label={name} className={`${ICON_BUTTON} px-3 py-2`}>
+      <Icon name="download" size="large" />
+      {label}
+    </a>
   );
 }

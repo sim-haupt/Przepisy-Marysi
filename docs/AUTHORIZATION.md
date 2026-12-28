@@ -118,6 +118,11 @@ cookie:
 own for this. A route is open only with `config: { access: "public" }`. Today that is
 `/health` and the redemption of setup links.
 
+Photographs have no public address. The API reads them from the private storage and sends them
+itself, after the same check. The browser may keep the smaller copies for an hour
+(`cache-control: private`), so a revoked device can still show a photograph it has just loaded for
+up to an hour. The original file is never kept.
+
 CORS allows reading only from `WEB_ORIGIN` and never with cookies. The web app does not need
 CORS, because it uses one address.
 

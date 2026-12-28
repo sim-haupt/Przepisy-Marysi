@@ -10,9 +10,15 @@ const MESSAGES: Record<ApiErrorCode, string> = {
   NOT_FOUND: "Nie znaleziono tego, czego szukasz.",
   VERSION_CONFLICT: "Ten przepis zmienił się w międzyczasie. Otwórz go jeszcze raz.",
   NAME_TAKEN: "Ta nazwa już jest zajęta. Wpisz inną.",
-  PAYLOAD_TOO_LARGE: "Ten plik jest za duży.",
+  PAYLOAD_TOO_LARGE: "Ten plik jest za duży. Wybierz inne zdjęcie.",
+  PHOTO_UNSUPPORTED: "Tego pliku nie można dodać. Wybierz zdjęcie.",
+  PHOTO_DAMAGED:
+    "Nie udało się odczytać tego zdjęcia. Zrób je jeszcze raz albo wybierz inne.",
+  PHOTO_DIMENSIONS_TOO_LARGE:
+    "To zdjęcie jest za duże. Zrób je jeszcze raz albo wybierz inne.",
   RATE_LIMITED: "Za dużo prób naraz. Odczekaj minutę i spróbuj ponownie.",
   DATABASE_UNAVAILABLE: "Książka kucharska jest chwilowo niedostępna. Spróbuj za chwilę.",
+  STORAGE_UNAVAILABLE: "Zdjęcia są chwilowo niedostępne. Spróbuj za chwilę.",
   INTERNAL_ERROR: "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
   NETWORK_ERROR: "Brak połączenia. Sprawdź internet i spróbuj ponownie.",
   INVALID_RESPONSE: "Coś poszło nie tak. Spróbuj ponownie za chwilę.",

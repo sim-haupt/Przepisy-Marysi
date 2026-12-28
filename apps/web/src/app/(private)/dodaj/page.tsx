@@ -20,14 +20,12 @@ const WAYS: {
     label: "Zrób zdjęcie",
     description: "Zrób zdjęcie przepisu z zeszytu lub książki.",
     icon: "camera",
-    isUnfinished: true,
   },
   {
     href: "/dodaj/zdjecia",
     label: "Wybierz zdjęcia",
     description: "Wybierz jedno lub kilka zdjęć z telefonu.",
     icon: "photos",
-    isUnfinished: true,
   },
   {
     href: "/dodaj/tekst",

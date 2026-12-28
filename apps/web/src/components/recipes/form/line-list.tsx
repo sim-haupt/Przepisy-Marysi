@@ -65,22 +65,43 @@ export function LineList({
               }
             />
             {isOrdering && (
-              <div className="mt-1 flex flex-wrap gap-x-4">
-                {(["up", "down"] as const).map((direction) => (
-                  <MoveButton
-                    key={direction}
-                    direction={direction}
-                    what={what}
-                    enabled={canMove(id, direction)}
-                    onClick={() => onMove(id, direction)}
-                  />
-                ))}
+              <div className="mt-1">
+                <MoveButtons
+                  what={what}
+                  canMove={(direction) => canMove(id, direction)}
+                  onMove={(direction) => onMove(id, direction)}
+                />
               </div>
             )}
           </li>
         );
       })}
     </List>
+  );
+}
+
+/** Two buttons that move something in a list. `what` names it for screen readers. */
+export function MoveButtons({
+  what,
+  canMove,
+  onMove,
+}: {
+  what: string;
+  canMove: (direction: Direction) => boolean;
+  onMove: (direction: Direction) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-x-4">
+      {(["up", "down"] as const).map((direction) => (
+        <MoveButton
+          key={direction}
+          direction={direction}
+          what={what}
+          enabled={canMove(direction)}
+          onClick={() => onMove(direction)}
+        />
+      ))}
+    </div>
   );
 }
 

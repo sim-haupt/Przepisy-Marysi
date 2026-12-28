@@ -1,6 +1,6 @@
 "use client";
 
-import type { RecipeDetails, SimilarRecipe } from "@przepisy/shared";
+import type { Photo, RecipeDetails, SimilarRecipe } from "@przepisy/shared";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
@@ -22,20 +22,28 @@ import {
   moveLine,
   newGroup,
   newLine,
+  photoIds,
+  placePhoto,
   type RecipeForm as FormValues,
   removeGroup,
   restoreIngredient,
   toRecipeInput,
+  updatePhotos,
+  withoutPhotos,
   withRequiredFields,
 } from "@/lib/recipe-form";
 import { useCategories } from "@/lib/labels";
+import { renewPhotos } from "@/lib/photos";
 import { useSaveRecipe } from "@/lib/recipes";
 import { returnToPage } from "@/lib/return-to-page";
+import { uploadProblem, usePhotoUploads } from "@/lib/use-photo-uploads";
+import { useUndo } from "@/lib/use-undo";
+import { DishPhoto } from "../../photos/dish-photo";
+import { OriginalPhotos } from "../../photos/original-photos";
 import { Button } from "../../ui/button";
 import { ExpandableSection } from "../../ui/expandable-section";
 import { FieldError, TextArea, TextInput } from "../../ui/field";
 import { SectionHeading } from "../../ui/headings";
-import { Icon } from "../../ui/icon";
 import { ActionBar } from "../../ui/page";
 import { useToast } from "../../ui/toast";
 import { CategoryField, TagField } from "./label-fields";
@@ -64,6 +72,9 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
   const [announcement, setAnnouncement] = useState("");
   const [similar, setSimilar] = useState<SimilarRecipe[] | null>(null);
   const [newest, setNewest] = useState<RecipeDetails | null>(null);
+  /** The user wanted to save while photographs were still on their way. */
+  const [showUploadProblem, setShowUploadProblem] = useState(false);
+  const [lostPhotos, setLostPhotos] = useState(false);
 
   const content = useRef<HTMLDivElement>(null);
   /** A selector of what gets the focus once the next change is on the screen. */
@@ -72,11 +83,11 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
   const isSending = useRef(false);
   const isSaved = useRef(false);
   const isStored = useRef(true);
-  const offersUndo = useRef(false);
+  const undo = useUndo();
 
   const save = useSaveRecipe(() => {
     isSaved.current = true;
-    offersUndo.current = false;
+    undo.forget();
     removeDraft(draftName);
     showToast({ message: "Przepis został zapisany." });
   });
@@ -102,12 +113,36 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
       if (!isStored.current) event.preventDefault();
     }
     window.addEventListener("beforeunload", warn);
-    return () => {
-      window.removeEventListener("beforeunload", warn);
-      // Outside the form, "Cofnij" would do nothing.
-      if (offersUndo.current) showToast(null);
-    };
-  }, [showToast]);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+
+  // --- Photographs ----------------------------------------------------------
+
+  const uploads = usePhotoUploads("ORIGINAL", (id, photo) =>
+    setForm((form) => ({
+      ...form,
+      originalPhotos: placePhoto(form.originalPhotos, id, photo),
+    })),
+  );
+  const photosProblem = showUploadProblem ? uploadProblem(uploads) : null;
+
+  // Photographs that no recipe uses are deleted after a while. This starts the time again.
+  const [firstPhotoIds] = useState(() => photoIds(initial.form));
+  useEffect(() => {
+    if (firstPhotoIds.length === 0) return;
+    const stop = new AbortController();
+    renewPhotos(firstPhotoIds, stop.signal).then(
+      (stored) => {
+        const found = new Set(stored.map((photo) => photo.id));
+        const missing = new Set(firstPhotoIds.filter((id) => !found.has(id)));
+        setForm((form) => withoutPhotos(updatePhotos(form, stored), missing));
+        setLostPhotos(missing.size > 0);
+      },
+      // Without a connection the form works as before, and saving reports what is wrong.
+      () => undefined,
+    );
+    return () => stop.abort();
+  }, [firstPhotoIds]);
 
   // --- Focus ----------------------------------------------------------------
 
@@ -171,19 +206,8 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
       : `[data-add="${section}"] button`;
   }
 
-  function offerUndo(message: string, undo: (form: FormValues) => FormValues) {
-    offersUndo.current = true;
-    showToast({
-      message,
-      action: {
-        label: "Cofnij",
-        onPress: () => {
-          offersUndo.current = false;
-          setForm(undo);
-        },
-      },
-    });
-  }
+  const offerUndo = (message: string, restore: (form: FormValues) => FormValues) =>
+    undo.offer(message, () => setForm(restore));
 
   function removeIngredient(group: IngredientGroup, id: string) {
     const index = group.ingredients.findIndex((line) => line.id === id);
@@ -259,7 +283,10 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
 
   function handleSave() {
     const checked = withRequiredFields(form);
-    if (!findErrors(checked)) return send();
+    if (!findErrors(checked)) {
+      setShowUploadProblem(uploadProblem(uploads) !== null);
+      return uploadProblem(uploads) ? undefined : send();
+    }
     setForm(checked);
     setShowErrors(true);
     focusNext.current = "[aria-invalid=true]";
@@ -275,6 +302,8 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
     send({ base: next });
   }
 
+  const showRotated = (photo: Photo) => setForm((form) => updatePhotos(form, [photo]));
+
   const isBusy = save.isPending || save.data?.status === "saved";
   const allIngredients = form.groups.flatMap((group) => group.ingredients);
 
@@ -282,6 +311,14 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
     <form noValidate onSubmit={(event) => event.preventDefault()} className="mt-6">
       {/* While saving, nothing can be typed that would not be saved. */}
       <div ref={content} inert={isBusy} className="flex flex-col gap-10 pb-10">
+        <div role="alert" className="empty:hidden">
+          {lostPhotos && (
+            <FieldError>
+              Niektórych zdjęć już nie ma, bo przepis długo czekał na zapisanie. Dodaj je
+              jeszcze raz.
+            </FieldError>
+          )}
+        </div>
         <TextInput
           label="Nazwa przepisu"
           autoComplete="off"
@@ -290,7 +327,13 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
           onChange={(event) => change({ name: event.target.value })}
         />
 
-        <LaterSection title="Zdjęcie potrawy" />
+        <DishPhoto
+          title={form.name}
+          photo={form.dishPhoto}
+          onChange={(dishPhoto) => change({ dishPhoto })}
+          offerUndo={undo.offer}
+          onRotated={showRotated}
+        />
 
         <section aria-labelledby="ingredients" className="flex flex-col gap-5">
           <SectionHeading
@@ -485,7 +528,25 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
           >
             <TagField form={form} onChange={setForm} />
           </ExpandableSection>
-          <LaterSection title="Oryginalne zdjęcia" />
+          <ExpandableSection
+            title="Oryginalny przepis"
+            optional
+            headingLevel={2}
+            defaultOpen={initial.form.originalPhotos.length > 0}
+          >
+            <OriginalPhotos
+              photos={form.originalPhotos}
+              onChange={(change) =>
+                setForm((form) => ({
+                  ...form,
+                  originalPhotos: change(form.originalPhotos),
+                }))
+              }
+              uploads={uploads}
+              offerUndo={undo.offer}
+              onRotated={showRotated}
+            />
+          </ExpandableSection>
         </div>
       </div>
 
@@ -496,6 +557,7 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
         <div role="alert">
           {save.isError && <FieldError>{errorMessage(save.error)}</FieldError>}
           {errors && <FieldError>Sprawdź zaznaczone pola.</FieldError>}
+          {photosProblem && <FieldError>{photosProblem}</FieldError>}
         </div>
         <Button fullWidth pending={isBusy} onClick={handleSave}>
           {isBusy ? "Zapisuję…" : "Zapisz przepis"}
@@ -539,20 +601,5 @@ function OrderButton({
     >
       {label}
     </Button>
-  );
-}
-
-/** Holds the place of photographs in the form. The phase with photo storage replaces it. */
-function LaterSection({ title }: { title: string }) {
-  return (
-    <section className="flex items-center gap-4 rounded-control border border-border px-5 py-3">
-      <span className="text-text-secondary">
-        <Icon name="photos" size="large" />
-      </span>
-      <div className="min-w-0">
-        <h2 className="font-bold">{title}</h2>
-        <p className="text-secondary text-text-secondary">Jeszcze niegotowe</p>
-      </div>
-    </section>
   );
 }

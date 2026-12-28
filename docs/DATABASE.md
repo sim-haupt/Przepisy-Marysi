@@ -18,6 +18,8 @@ ImportJob ─┬─ ImportJobMedia ── MediaAsset
            └─ ImportDraft ─┬─ ImportDraftMedia ── MediaAsset
                            └─ Recipe (once saved)
 
+LooseFile (names of files in the storage without an image)
+
 AuthorizedDevice ─┬─ DeviceSession
                   └─ SetupToken
 ```
@@ -31,16 +33,17 @@ Three tables were not in the brief:
 
 ## Rules the database enforces
 
-| Rule                                                                | How                             |
-| ------------------------------------------------------------------- | ------------------------------- |
-| A published recipe has a name, an ingredient and a preparation step | `CHECK`, and triggers at commit |
-| Positions in one list are unique and not negative                   | Unique constraint and `CHECK`   |
-| Text is never blank. Drafts leave a line out                        | `CHECK`                         |
-| No two categories, and no two tags, have the same normalized name   | Unique constraint               |
-| A recipe has at most one dish photograph                            | Unique constraint and `CHECK`   |
-| The same file is stored once                                        | Unique SHA-256 fingerprint      |
-| Tokens are stored as hashes                                         | `CHECK` on the format           |
-| A finished job has an end time, and a running job does not          | `CHECK`                         |
+| Rule                                                                | How                                  |
+| ------------------------------------------------------------------- | ------------------------------------ |
+| A published recipe has a name, an ingredient and a preparation step | `CHECK`, and triggers at commit      |
+| Positions in one list are unique and not negative                   | Unique constraint and `CHECK`        |
+| Text is never blank. Drafts leave a line out                        | `CHECK`                              |
+| No two categories, and no two tags, have the same normalized name   | Unique constraint                    |
+| A recipe has at most one dish photograph                            | Unique constraint and `CHECK`        |
+| An original is never used as a dish photograph, nor the reverse     | Foreign key over the id and the role |
+| The same file is stored once for each role                          | Unique SHA-256 fingerprint and role  |
+| Tokens are stored as hashes                                         | `CHECK` on the format                |
+| A finished job has an end time, and a running job does not          | `CHECK`                              |
 
 The `CHECK` constraints, triggers and search indexes are written by hand in the migrations,
 because Prisma cannot express them. Prisma ignores them and does not try to remove them.
@@ -103,11 +106,14 @@ and is meant for offline copies.
 
 - The database stores the storage key and metadata, never the file and never a public address.
 - `origin` and the image generation job are internal provenance.
-- What an image is for depends on its links: a `DISH` or `ORIGINAL` photograph of a recipe, or
-  a page of an import.
-- `expiresAt` marks a temporary image. Adding the image to a recipe clears it for good.
-- `deleteMedia` returns the storage keys. Delete the files only after the transaction has
-  committed.
+- `role` says whether an image is a dish or an original, and never changes. Pages of an import are
+  originals.
+- `rotation` is what the user has turned. The original file stays as it was.
+- `expiresAt` is the last day of an image that nothing uses. Adding it to a recipe clears the day,
+  and `scheduleUnusedMedia` sets it again when the last recipe has let go of the image.
+- `loose_file` names files in the storage that belong to nothing, or not yet. `announceFiles` writes
+  a name before its upload, and deleting an image writes the names of its files. A crash at any
+  moment therefore leaves a name, and never an unknown file.
 
 ## Migrations
 
@@ -119,6 +125,7 @@ and is meant for offline copies.
 | `seed_categories`         | The 22 predefined categories                                                        |
 | `setup_token_device_name` | The name a device gets from its setup link                                          |
 | `polish_search`           | `search_words()`, `search_stems()` and four indexes that replace the two older ones |
+| `photo_storage`           | Role and rotation of images, two kinds of copies, `loose_file`                      |
 
 - `pnpm db:deploy` applies missing migrations. It never resets anything.
 - `pnpm db:migrate --name <name>` creates a migration after a schema change. Read the

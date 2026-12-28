@@ -24,7 +24,11 @@ export type DraftName = "new" | (string & {});
 export function readDraft(name: DraftName): RecipeDraft | null {
   try {
     const stored = localStorage.getItem(PREFIX + name);
-    return stored ? draftSchema.parse(JSON.parse(stored)) : null;
+    if (!stored) return null;
+    const { form, ...draft } = draftSchema.parse(JSON.parse(stored));
+    // The files of photographs that were still on their way are gone.
+    const originalPhotos = form.originalPhotos.filter(({ photo }) => photo !== null);
+    return { ...draft, form: { ...form, originalPhotos } };
   } catch {
     // Storage is blocked, or an older version of the app wrote something else.
     return null;

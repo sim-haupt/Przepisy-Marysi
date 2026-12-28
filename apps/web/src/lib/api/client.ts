@@ -6,6 +6,7 @@ import {
   errorResponseSchema,
   type QueryValues,
 } from "@przepisy/shared";
+import type { z } from "zod";
 
 /** Failures that happen before a usable API response exists. */
 export type ApiErrorCode = ErrorCode | "NETWORK_ERROR" | "INVALID_RESPONSE";
@@ -67,7 +68,7 @@ export function createApiClient({ baseUrl, timeoutMs = 20_000 }: ApiClientOption
       const { signal, body: requestBody } = options;
       const timeout = AbortSignal.timeout(timeoutMs);
       let response: Response;
-      let body: unknown;
+      let body: string;
       try {
         response = await fetch(`${baseUrl}${address(endpoint.path, options)}`, {
           method: endpoint.method,
@@ -78,29 +79,36 @@ export function createApiClient({ baseUrl, timeoutMs = 20_000 }: ApiClientOption
           body: requestBody === undefined ? undefined : JSON.stringify(requestBody),
           signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         });
-        const text = await response.text();
-        body = parseJson(text);
+        body = await response.text();
       } catch (cause) {
         // Cancelled by the caller, for example because the page was closed: not a failure.
         if (signal?.aborted) throw cause;
         throw new ApiError("NETWORK_ERROR", { cause });
       }
 
-      const { status } = response;
-      if (!response.ok) {
-        const failure = errorResponseSchema.safeParse(body);
-        if (!failure.success) throw new ApiError("INVALID_RESPONSE", { status });
-        const { code, requestId } = failure.data.error;
-        throw new ApiError(code, { status, requestId });
-      }
-
-      const result = endpoint.response.safeParse(body);
-      if (!result.success) {
-        throw new ApiError("INVALID_RESPONSE", { status, cause: result.error });
-      }
-      return result.data as EndpointResponse<T>;
+      return readAnswer(endpoint.response, response.status, body) as EndpointResponse<T>;
     },
   };
+}
+
+/** Returns the validated body of a good answer, and throws an ApiError for any other. */
+export function readAnswer<T extends z.ZodType>(
+  schema: T,
+  status: number,
+  text: string,
+): z.output<T> {
+  const body = parseJson(text);
+  if (status < 200 || status > 299) {
+    const failure = errorResponseSchema.safeParse(body);
+    if (!failure.success) throw new ApiError("INVALID_RESPONSE", { status });
+    const { code, requestId } = failure.data.error;
+    throw new ApiError(code, { status, requestId });
+  }
+  const result = schema.safeParse(body);
+  if (!result.success) {
+    throw new ApiError("INVALID_RESPONSE", { status, cause: result.error });
+  }
+  return result.data;
 }
 
 function parseJson(text: string): unknown {

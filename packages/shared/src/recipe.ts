@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { MAX_LABEL_LENGTH, tagNameSchema } from "./names";
+import { MAX_ORIGINAL_PHOTOS } from "./photos";
 
 /*
  * Every field is required, even when it is empty. Saving replaces the whole content, so a
@@ -88,6 +89,9 @@ export const recipeInputSchema = publishedRecipeSchema.omit({ tagIds: true }).ex
   steps: z.array(line(RECIPE_LIMITS.step)).min(1).max(200),
   /** Names. A tag that does not exist yet is created together with the recipe. */
   tags: z.array(tagNameSchema).max(50),
+  dishPhotoId: z.uuid().nullable(),
+  /** In the order of the pages. */
+  originalPhotoIds: z.array(z.uuid()).max(MAX_ORIGINAL_PHOTOS),
 });
 
 export type RecipeInput = z.infer<typeof recipeInputSchema>;

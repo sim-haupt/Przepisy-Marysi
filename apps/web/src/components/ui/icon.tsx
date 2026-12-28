@@ -9,10 +9,12 @@ import {
   Camera,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   CircleAlert,
   CircleCheck,
   ClipboardPaste,
+  Download,
   Ellipsis,
   Heart,
   Images,
@@ -24,6 +26,7 @@ import {
   Pencil,
   Plus,
   RotateCw,
+  RotateCwSquare,
   Search,
   SlidersHorizontal,
   Smartphone,
@@ -31,6 +34,8 @@ import {
   Tag,
   Trash2,
   X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react";
 
 /** One picture for each meaning. Add new icons here, not in components. */
@@ -46,6 +51,7 @@ const ICONS = {
   delete: Trash2,
   device: Smartphone,
   down: ArrowDown,
+  download: Download,
   edit: Pencil,
   error: CircleAlert,
   expand: ChevronDown,
@@ -58,14 +64,18 @@ const ICONS = {
   order: ArrowDownUp,
   paste: ClipboardPaste,
   photos: Images,
+  previous: ChevronLeft,
   recipe: BookOpen,
   retry: RotateCw,
+  rotate: RotateCwSquare,
   search: Search,
   success: CircleCheck,
   tag: Tag,
   "text-size": ALargeSmall,
   up: ArrowUp,
   write: NotebookPen,
+  "zoom-in": ZoomIn,
+  "zoom-out": ZoomOut,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

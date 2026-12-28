@@ -26,12 +26,15 @@ function Modal({
   closeOnBackdrop = false,
   header,
   describedByContent = false,
+  fillsScreen = false,
 }: ModalProps & {
   role?: "alertdialog";
   className: string;
   closeOnBackdrop?: boolean;
   header?: ReactNode;
   describedByContent?: boolean;
+  /** The content takes the height that is left, instead of growing. */
+  fillsScreen?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -50,6 +53,8 @@ function Modal({
     start?.focus();
 
     function handleCancel(event: Event) {
+      // A window for choosing files sends the same event through the dialog.
+      if (event.target !== element) return;
       event.preventDefault();
       handleClose();
     }
@@ -80,7 +85,9 @@ function Modal({
       className={`overflow-y-auto overscroll-contain bg-surface text-text backdrop:bg-overlay forced-colors:border-2 ${className}`}
     >
       {open && (
-        <div className="flex flex-col gap-5 p-6">
+        <div
+          className={`flex flex-col ${fillsScreen ? "h-full gap-2 p-3" : "gap-5 p-6"}`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <h2
               id={`${id}-title`}
@@ -92,7 +99,10 @@ function Modal({
             </h2>
             {header}
           </div>
-          <div id={`${id}-content`} className="flex flex-col gap-5">
+          <div
+            id={`${id}-content`}
+            className={`flex flex-col ${fillsScreen ? "min-h-0 grow gap-2" : "gap-5"}`}
+          >
             {children}
           </div>
         </div>
@@ -145,6 +155,24 @@ export function BottomSheet({ children, ...props }: ModalProps) {
             Zamknij
           </Button>
         </div>
+      }
+    >
+      {children}
+    </Modal>
+  );
+}
+
+/** For looking at one thing as large as possible. Its content fills the height that is left. */
+export function FullscreenDialog({ children, ...props }: ModalProps) {
+  return (
+    <Modal
+      {...props}
+      fillsScreen
+      className="m-0 h-dvh max-h-none w-full max-w-none pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] motion-safe:animate-appear"
+      header={
+        <Button variant="secondary" icon="close" onClick={props.onClose}>
+          Zamknij
+        </Button>
       }
     >
       {children}

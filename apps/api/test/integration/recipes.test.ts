@@ -21,6 +21,7 @@ import { afterAll, beforeAll, beforeEach, expect, it } from "vitest";
 import { buildApp } from "../../src/app";
 import { fixtureRecipes } from "../../src/cli/fixture-recipes";
 import { runFixtures } from "../../src/cli/run-fixtures";
+import { noPhotos } from "../helpers";
 
 const db = useTestDatabase();
 const ORIGIN = "https://przepisy.example";
@@ -31,7 +32,8 @@ let cookies: Record<string, string>;
 
 beforeAll(async () => {
   app = await buildApp({
-    env: { NODE_ENV: "production", WEB_ORIGIN: [ORIGIN] },
+    ...noPhotos(db.client),
+    env: { NODE_ENV: "production", WEB_ORIGIN: [ORIGIN], MAX_PHOTO_MEGABYTES: 1 },
     database: { client: db.client, ping: () => Promise.resolve() },
     logger: false,
   });
@@ -80,7 +82,7 @@ it("shows only what a card needs, and nothing to strangers", async () => {
     name: "Placek testowy",
     isFavourite: false,
     categories: [category!.name],
-    photoUrl: null,
+    dishPhoto: null,
   };
   expect((await get("/recipes")).json()).toEqual({ recipes: [summary], total: 1 });
   expect((await get(`/recipes/${id}`)).json()).toMatchObject({
@@ -186,6 +188,8 @@ const input = (changes: object = {}) => ({
   tips: [],
   categoryIds: [],
   tags: [],
+  dishPhotoId: null,
+  originalPhotoIds: [],
   ...changes,
 });
 const send = (method: "POST" | "PUT", url: string, payload: object) =>

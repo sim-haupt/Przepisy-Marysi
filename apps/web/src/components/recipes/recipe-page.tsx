@@ -4,7 +4,9 @@ import type { RecipeDetails, RecipeSummary } from "@przepisy/shared";
 import { useParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
+import { photoSources } from "@/lib/photos";
 import { useFavourite, useRecipe } from "@/lib/recipes";
+import { RecipeOriginals } from "../photos/recipe-originals";
 import { BackButton } from "../shell/back-button";
 import { Button, ButtonLink } from "../ui/button";
 import { ChipList, TagChip } from "../ui/chips";
@@ -29,7 +31,11 @@ export function RecipePage() {
         {summary && (
           <header className="flex flex-col gap-4">
             <div className="aspect-4/3 overflow-hidden rounded-image">
-              <RecipeImage title={summary.name} src={summary.photoUrl} />
+              <RecipeImage
+                title={summary.name}
+                sizes="(min-width: 50rem) 48rem, 100vw"
+                {...(summary.dishPhoto && photoSources(summary.dishPhoto))}
+              />
             </div>
             <PageHeading>{summary.name}</PageHeading>
             <Labels categories={summary.categories} tags={recipe?.tags ?? []} />
@@ -154,19 +160,9 @@ function RecipeText({ recipe }: { recipe: RecipeDetails }) {
         </Section>
       )}
 
-      {recipe.originalPhotoUrls.length > 0 && (
-        <Section id="originals" title="Oryginalne zdjęcia">
-          {recipe.originalPhotoUrls.map((url, index) => (
-            // Private photographs come from the API with a cookie, as in RecipeImage.
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={url}
-              src={url}
-              alt={`Oryginał przepisu, zdjęcie ${index + 1}`}
-              loading="lazy"
-              className="w-full rounded-image"
-            />
-          ))}
+      {recipe.originalPhotos.length > 0 && (
+        <Section id="originals" title="Oryginalny przepis">
+          <RecipeOriginals photos={recipe.originalPhotos} />
         </Section>
       )}
     </>

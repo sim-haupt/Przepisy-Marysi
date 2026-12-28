@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import {
   publishedRecipeSchema,
+  type PhotoRole,
   type RecipeContent,
   type RecipeOrder,
   type RecipeStatus,
@@ -42,12 +43,16 @@ type Line = string | { id?: string; text: string };
 export type RecipeChange = Omit<RecipeContent, "ingredientGroups" | "steps"> & {
   ingredientGroups: { id?: string; name: string | null; ingredients: Line[] }[];
   steps: Line[];
+  /** The photographs in their order. Left out, they stay as they are. */
+  photos?: RecipePhotos;
 };
+
+export type RecipePhotos = { dishPhotoId: string | null; originalPhotoIds: string[] };
 
 export type Recipe = ReturnType<typeof toRecipe>;
 
 function toRecipe({ media, categories, tags, ...recipe }: RecipeRow) {
-  const photos = (role: "DISH" | "ORIGINAL") =>
+  const photos = (role: PhotoRole) =>
     media.filter((item) => item.role === role).map((item) => item.asset);
   return {
     ...recipe,
@@ -74,6 +79,11 @@ export function recipeContent(recipe: Recipe): RecipeContent {
     tagIds: recipe.tags.map((tag) => tag.id),
   };
 }
+
+const recipePhotos = (recipe: Recipe): RecipePhotos => ({
+  dishPhotoId: recipe.dishPhoto?.id ?? null,
+  originalPhotoIds: recipe.originalPhotos.map((photo) => photo.id),
+});
 
 /** Returns a recipe, also when it is in the trash. `deletedAt` tells which. */
 export async function getRecipe(db: DatabaseClient, id: string): Promise<Recipe> {
@@ -131,13 +141,21 @@ export async function findRecipes(db: DatabaseClient, selection: RecipeSelection
 
   const rows = await db.recipe.findMany({
     where: { id: { in: found.ids } },
-    include: { categories: recipeInclude.categories },
+    include: {
+      categories: recipeInclude.categories,
+      media: { ...recipeInclude.media, where: { role: "DISH" } },
+    },
   });
   const byId = new Map(rows.map((row) => [row.id, row]));
   const recipes = found.ids.flatMap((id) => {
     const row = byId.get(id);
     if (!row) return [];
-    return { ...row, categories: row.categories.map((link) => link.category) };
+    const { media, categories, ...recipe } = row;
+    return {
+      ...recipe,
+      categories: categories.map((link) => link.category),
+      dishPhoto: media[0]?.asset ?? null,
+    };
   });
   return { recipes, total: found.total };
 }
@@ -222,17 +240,19 @@ export function publishNewRecipe(
       return createRecipe(tx, content, "PUBLISHED", id);
     }
     const saved = await getRecipe(tx, id);
-    const isSame = isDeepStrictEqual(
-      comparable(recipeContent(saved)),
-      comparable(withoutIds(content)),
-    );
+    const isSame =
+      isDeepStrictEqual(
+        comparable(recipeContent(saved)),
+        comparable(textOnly(content)),
+      ) &&
+      (!content.photos || isDeepStrictEqual(recipePhotos(saved), content.photos));
     // Version 1 means that nobody has worked on the saved recipe since.
     return isSame ? saved : updateRecipe(tx, id, 1, content);
   });
 }
 
 /**
- * Replaces everything the user wrote. Photographs are not part of the content and stay.
+ * Replaces everything the user wrote, and the photographs if `photos` names them.
  * A published recipe stays published and must stay complete. Groups, ingredients and steps
  * keep an id that already belongs to this recipe. All others get a new one.
  */
@@ -307,11 +327,7 @@ export function setDishPhoto(
 ): Promise<Recipe> {
   return inTransaction(db, async (tx) => {
     await startChange(tx, recipeId);
-    await tx.recipeMedia.deleteMany({ where: { recipeId, role: "DISH" } });
-    if (assetId) {
-      await keepAssets(tx, [assetId]);
-      await tx.recipeMedia.create({ data: { recipeId, assetId, role: "DISH" } });
-    }
+    await writePhotos(tx, recipeId, "DISH", assetId ? [assetId] : []);
     return finishEdit(tx, recipeId);
   });
 }
@@ -332,7 +348,7 @@ export function addOriginalPhotos(
     const added = [...new Set(assetIds)].filter((id) => !presentIds.has(id));
     const start = (present.at(-1)?.position ?? -1) + 1;
 
-    await keepAssets(tx, added);
+    await keepAssets(tx, added, "ORIGINAL");
     await tx.recipeMedia.createMany({
       data: added.map((assetId, index) => ({
         recipeId,
@@ -387,7 +403,7 @@ export function restoreRecipe(db: DatabaseClient, id: string): Promise<Recipe> {
 
 /**
  * Permanently deletes recipes that went to the trash before the given time, and returns
- * how many. Recipes outside the trash are never touched. Images are kept.
+ * how many. Recipes outside the trash are never touched. Their images are left to the cleanup.
  */
 export async function purgeTrash(db: DatabaseClient, trashedBefore: Date) {
   const { count } = await db.recipe.deleteMany({
@@ -400,9 +416,13 @@ export async function purgeTrash(db: DatabaseClient, trashedBefore: Date) {
 
 const textOf = (line: Line) => (typeof line === "string" ? line : line.text);
 
-function withoutIds(content: RecipeChange): RecipeContent {
+function textOnly(content: RecipeChange): RecipeContent {
   return {
-    ...content,
+    name: content.name,
+    personalNotes: content.personalNotes,
+    tips: content.tips,
+    categoryIds: content.categoryIds,
+    tagIds: content.tagIds,
     ingredientGroups: content.ingredientGroups.map(({ name, ingredients }) => ({
       name,
       ingredients: ingredients.map(textOf),
@@ -422,7 +442,7 @@ function comparable(content: RecipeContent): RecipeContent {
 }
 
 function assertComplete(content: RecipeChange) {
-  const result = publishedRecipeSchema.safeParse(withoutIds(content));
+  const result = publishedRecipeSchema.safeParse(textOnly(content));
   if (!result.success) throw new RecipeIncompleteError(toErrorIssues(result.error));
 }
 
@@ -491,6 +511,11 @@ async function writeContent(
   }
   await tx.preparationStep.createMany({ data: ofRecipe(content.steps) });
   await tx.recipeTip.createMany({ data: ofRecipe(content.tips) });
+  if (content.photos) {
+    const { dishPhotoId, originalPhotoIds } = content.photos;
+    await writePhotos(tx, recipeId, "DISH", dishPhotoId ? [dishPhotoId] : []);
+    await writePhotos(tx, recipeId, "ORIGINAL", originalPhotoIds);
+  }
 
   try {
     await tx.recipeCategory.createMany({
@@ -508,10 +533,28 @@ async function writeContent(
   }
 }
 
+/**
+ * Replaces the links of one role, and touches neither the other role nor any image. The
+ * cleanup deletes images that nothing uses any more after some time.
+ */
+async function writePhotos(
+  tx: Transaction,
+  recipeId: string,
+  role: PhotoRole,
+  assetIds: string[],
+) {
+  const ids = [...new Set(assetIds)];
+  await tx.recipeMedia.deleteMany({ where: { recipeId, role } });
+  await keepAssets(tx, ids, role);
+  await tx.recipeMedia.createMany({
+    data: ids.map((assetId, position) => ({ recipeId, assetId, role, position })),
+  });
+}
+
 /** Makes temporary images permanent, because a recipe is about to use them. */
-async function keepAssets(tx: Transaction, assetIds: string[]) {
+async function keepAssets(tx: Transaction, assetIds: string[], role: PhotoRole) {
   const { count } = await tx.mediaAsset.updateMany({
-    where: { id: { in: assetIds } },
+    where: { id: { in: assetIds }, role },
     data: { expiresAt: null },
   });
   if (count !== assetIds.length) throw new RecordNotFoundError("An image does not exist");

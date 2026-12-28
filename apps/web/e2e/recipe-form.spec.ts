@@ -66,14 +66,14 @@ async function problems(page: Page) {
   return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`);
 }
 
-test("offers four ways to add a recipe, and says which are not ready", async ({
+test("offers four ways to add a recipe, and says which is not ready", async ({
   page,
 }) => {
   await page.goto("/dodaj");
   const ways = page.locator("main").getByRole("listitem");
   await expect(ways).toHaveText([
-    "Zrób zdjęcieZrób zdjęcie przepisu z zeszytu lub książki.Jeszcze niegotowe",
-    "Wybierz zdjęciaWybierz jedno lub kilka zdjęć z telefonu.Jeszcze niegotowe",
+    "Zrób zdjęcieZrób zdjęcie przepisu z zeszytu lub książki.",
+    "Wybierz zdjęciaWybierz jedno lub kilka zdjęć z telefonu.",
     "Wklej tekstWklej skopiowany przepis.Jeszcze niegotowe",
     "Wpisz ręcznieDodaj przepis samodzielnie.",
   ]);
@@ -81,9 +81,9 @@ test("offers four ways to add a recipe, and says which are not ready", async ({
   for (const name of ["Zrób zdjęcie", "Wybierz zdjęcia", "Wklej tekst"]) {
     await ways.getByRole("link", { name }).click();
     await expect(title(page, name)).toBeVisible();
-    await expect(
-      page.getByText("Ta część książki nie jest jeszcze gotowa."),
-    ).toBeVisible();
+    await expect(page.getByText("Ta część książki nie jest jeszcze gotowa.")).toBeVisible(
+      { visible: name === "Wklej tekst" },
+    );
     await page.getByRole("button", { name: "Wstecz" }).click();
   }
   await ways.getByRole("link", { name: "Wpisz ręcznie" }).click();
@@ -200,7 +200,7 @@ test("a recipe is written, saved once and still there after a reload", async ({
     await expect(page.getByText("Ciasta", { exact: true })).toBeVisible();
     await expect(page.getByRole("list", { name: "Tagi" })).toHaveText(tag);
     // Nothing to see until there are photographs.
-    await expect(section(page, "Oryginalne zdjęcia")).toBeHidden();
+    await expect(section(page, "Oryginalny przepis")).toBeHidden();
   }
   await expectRecipe();
   await page.reload();

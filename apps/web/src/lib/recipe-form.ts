@@ -1,5 +1,7 @@
 import {
   normalizeName,
+  type Photo,
+  photoSchema,
   RECIPE_LIMITS,
   type RecipeDetails,
   type RecipeInput,
@@ -31,6 +33,18 @@ export const recipeFormSchema = z.object({
   tags: z.array(z.string()),
   /** Typed, but not added yet. It is saved too, because the user means it. */
   newTag: z.string(),
+  dishPhoto: photoSchema.nullable().default(null),
+  /** Photographs of the original recipe, in the order of its pages. */
+  originalPhotos: z
+    .array(
+      z.object({
+        /** The place in the list. It stays when another photograph takes this place. */
+        id: z.string(),
+        /** Null while the first photograph for this place is still on its way. */
+        photo: photoSchema.nullable(),
+      }),
+    )
+    .default([]),
 });
 
 /**
@@ -40,6 +54,7 @@ export const recipeFormSchema = z.object({
 export type Line = z.infer<typeof lineSchema>;
 export type IngredientGroup = z.infer<typeof groupSchema>;
 export type RecipeForm = z.infer<typeof recipeFormSchema>;
+export type OriginalPhoto = RecipeForm["originalPhotos"][number];
 
 export const newLine = (text = ""): Line => ({ id: crypto.randomUUID(), text });
 
@@ -59,6 +74,8 @@ export function emptyForm(): RecipeForm {
     categoryIds: [],
     tags: [],
     newTag: "",
+    dishPhoto: null,
+    originalPhotos: [],
   };
 }
 
@@ -72,6 +89,8 @@ export function formFromRecipe(recipe: RecipeDetails): RecipeForm {
     categoryIds: recipe.categoryIds,
     tags: recipe.tags,
     newTag: "",
+    dishPhoto: recipe.dishPhoto,
+    originalPhotos: recipe.originalPhotos.map((photo) => ({ id: photo.id, photo })),
   };
 }
 
@@ -98,6 +117,8 @@ export function toRecipeInput(form: RecipeForm): RecipeInput {
     personalNotes: form.personalNotes.trim() || null,
     categoryIds: form.categoryIds,
     tags: withTag(form).tags,
+    dishPhotoId: form.dishPhoto?.id ?? null,
+    originalPhotoIds: form.originalPhotos.flatMap(({ photo }) => photo?.id ?? []),
   };
 }
 
@@ -204,7 +225,11 @@ function difference(old: string, next: string) {
 export type Direction = "up" | "down";
 
 /** Swaps a line with its neighbour. Returns the same list at its ends. */
-export function moveLine(lines: Line[], id: string, direction: Direction): Line[] {
+export function moveLine<T extends { id: string }>(
+  lines: T[],
+  id: string,
+  direction: Direction,
+): T[] {
   const from = lines.findIndex((line) => line.id === id);
   const line = lines[from];
   const to = direction === "up" ? from - 1 : from + 1;
@@ -269,6 +294,51 @@ export function removeGroup(groups: IngredientGroup[], id: string): IngredientGr
     ...above,
     ingredients: [...above.ingredients, ...group.ingredients.filter(isFilled)],
   });
+}
+
+// --- Photographs of the original recipe --------------------------------------
+
+/**
+ * Puts a stored photograph into its place. The same photograph is not kept twice: the new
+ * place then disappears, and a place that had another photograph keeps that one.
+ */
+export function placePhoto(
+  photos: OriginalPhoto[],
+  id: string,
+  photo: Photo,
+): OriginalPhoto[] {
+  const isKnown = photos.some((item) => item.id !== id && item.photo?.id === photo.id);
+  if (isKnown) return photos.filter((item) => item.id !== id || item.photo !== null);
+  return photos.map((item) => (item.id === id ? { ...item, photo } : item));
+}
+
+/** Shows a photograph as it is stored now, for example after it was turned. */
+export function updatePhotos(form: RecipeForm, stored: Photo[]): RecipeForm {
+  const newest = (photo: Photo) => stored.find(({ id }) => id === photo.id) ?? photo;
+  return {
+    ...form,
+    dishPhoto: form.dishPhoto && newest(form.dishPhoto),
+    originalPhotos: form.originalPhotos.map(({ id, photo }) => ({
+      id,
+      photo: photo && newest(photo),
+    })),
+  };
+}
+
+/** The ids of all stored photographs of a form. */
+export const photoIds = (form: RecipeForm): string[] =>
+  [form.dishPhoto, ...form.originalPhotos.map((item) => item.photo)].flatMap(
+    (photo) => photo?.id ?? [],
+  );
+
+/** Takes photographs out that no longer exist. */
+export function withoutPhotos(form: RecipeForm, missing: Set<string>): RecipeForm {
+  const exists = (photo: Photo | null) => !photo || !missing.has(photo.id);
+  return {
+    ...form,
+    dishPhoto: exists(form.dishPhoto) ? form.dishPhoto : null,
+    originalPhotos: form.originalPhotos.filter(({ photo }) => exists(photo)),
+  };
 }
 
 // --- Tags -------------------------------------------------------------------

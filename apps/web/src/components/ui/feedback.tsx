@@ -38,6 +38,32 @@ export function LoadingIndicator({ children }: { children: ReactNode }) {
   );
 }
 
+/** How far something has come, from 0 to 1. Without `value`, it is only known to go on. */
+export function ProgressBar({ label, value }: { label: string; value?: number }) {
+  const percent = value === undefined ? undefined : Math.round(value * 100);
+  return (
+    <div className="flex flex-col gap-2">
+      <p aria-hidden className="text-secondary text-text-secondary">
+        {label}
+        {percent !== undefined && ` ${percent}%`}
+      </p>
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        className="h-3 overflow-hidden rounded-full border border-control bg-surface"
+      >
+        <div
+          className={`h-full bg-primary forced-colors:bg-[Highlight] ${percent === undefined ? "motion-safe:animate-pulse" : ""}`}
+          style={{ width: `${percent ?? 100}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
 const SHAPES = {
   line: "block h-5 w-full rounded-mark",
   "short-line": "block h-5 w-3/5 rounded-mark",

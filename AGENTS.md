@@ -73,7 +73,7 @@ Read these files first:
 - Setup and commands are in [README.md](README.md).
 - Installed versions can be newer than your training data. The Next.js documentation for
   the installed version is in `apps/web/node_modules/next/dist/docs/`.
-- `pnpm test:e2e` needs PostgreSQL and a `.env` file with `NODE_ENV=development`. If Playwright cannot find its browser,
+- `pnpm test:e2e` needs PostgreSQL, S3-compatible storage and a `.env` file with `NODE_ENV=development`. If Playwright cannot find its browser,
   run `pnpm --filter @przepisy/web exec playwright install chromium`, or set
   `PLAYWRIGHT_CHROMIUM_PATH` to an installed Chromium.
 - Code, comments and these documents are in English. Only what the user sees is in Polish.

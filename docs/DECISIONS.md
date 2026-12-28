@@ -90,6 +90,8 @@ versions. A change log or deletion records would add complexity without a benefi
 
 ## 013: The use of an image is a link, not a type
 
+Replaced in part by 043: whether an image is an original or a dish is now fixed.
+
 2026-12-28. An image records only where it came from: uploaded or generated. Whether it is a
 dish photograph, an original or an import page follows from what links to it. One file can
 then serve several recipes and imports without copies.
@@ -260,3 +262,51 @@ search, better matches come first, and the order decides only among equally good
 2026-12-28. Indexes on expressions can never be out of date, whoever writes a recipe. A table with
 the words of each recipe would be faster for thousands of recipes, but needs triggers. With 5,000
 recipes the slowest measured search took about 0.3 seconds.
+
+## 043: An image is an original or a dish, for good
+
+2026-12-28. Replaces a part of 013. The two kinds must never mix, and with a fixed role the database
+itself refuses it. The two also need different copies. If someone uploads one file as both, it is
+stored twice.
+
+## 044: The uploaded file is stored untouched, and turning is a number
+
+2026-12-28. Family notebooks may be lost one day, and then this file is the original. The API
+therefore never writes to it. Copies are made from it whenever they are needed.
+
+## 045: Photographs pass through the API, in both directions
+
+2026-12-28. Uploading straight to the storage with a signed address would save traffic. But the API
+would have to read each file again to check it, unfinished uploads would need more cleaning, and a
+signed address works for everyone who has it. With one user, the traffic does not matter.
+
+## 046: HEIC is decoded with libheif in WebAssembly
+
+2026-12-28. The ready-made `sharp` cannot decode HEIC from an iPhone, for reasons of patents and
+licences. Building it ourselves would make every deployment slower and more fragile. `libheif-js`
+(LGPL-3) is slower, about 3 seconds for 12 megapixels, and runs in a thread of its own so that the API
+keeps answering. Safari turns most HEIC photographs into JPEG by itself when the page asks for
+`image/*`. In the browsers that send HEIC, the user notices no difference.
+
+## 047: The cleanup knows files by name and never searches the storage
+
+2026-12-28. A job that deletes every file unknown to the database would delete all photographs after
+someone restores an old backup or sets a wrong address. The table `loose_file` names what may go.
+
+## 048: Nothing deletes a photograph at once
+
+2026-12-28. Removing a photograph from a recipe only ends the link when the recipe is saved. The file
+follows after 30 days without any recipe. That allows "Cofnij", keeps unfinished forms complete and
+needs no endpoint for deleting.
+
+## 049: Turning is saved at once
+
+2026-12-28. The form cannot show a turned original without new copies, and the copies belong to the
+photograph and not to one recipe. Turning therefore applies to every recipe with this photograph, even
+if the form is then left without saving. Three more presses bring the old state back.
+
+## 050: "Zrób zdjęcie" opens the camera of the device
+
+2026-12-28. The camera app of a phone is familiar, focuses well and needs no permission for the
+page. A camera inside the page would need all of that again. Browsers do not tell whether they
+can open a camera, so the button appears on devices with a touch screen.

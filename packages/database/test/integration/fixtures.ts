@@ -1,7 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { NewMediaAsset, RecipeContent } from "@przepisy/shared";
+import type { MediaVariantKind, NewMediaAsset, RecipeContent } from "@przepisy/shared";
 import { afterAll, beforeAll, inject } from "vitest";
-import { createDatabase, type Database } from "../../src";
+import {
+  announceFiles,
+  createDatabase,
+  type Database,
+  type DatabaseClient,
+  registerMedia,
+} from "../../src";
 
 declare module "vitest" {
   interface ProvidedContext {
@@ -72,6 +78,7 @@ export const sha256 = (value: string) => createHash("sha256").update(value).dige
 export function image(changes: Partial<NewMediaAsset> = {}): NewMediaAsset {
   const key = randomUUID();
   return {
+    role: "ORIGINAL",
     origin: "UPLOADED",
     storageKey: `test/${key}.jpg`,
     sha256: sha256(key),
@@ -82,4 +89,26 @@ export function image(changes: Partial<NewMediaAsset> = {}): NewMediaAsset {
     expiresAt: null,
     ...changes,
   };
+}
+
+export const variants = (...kinds: MediaVariantKind[]) =>
+  kinds.map((kind) => ({
+    kind,
+    storageKey: `test/${randomUUID()}.webp`,
+    mimeType: "image/webp",
+    byteSize: 10,
+    width: 4,
+    height: 3,
+  }));
+
+/** Announces and records an image, as the upload does. */
+export async function saveImage(
+  db: DatabaseClient,
+  changes: Partial<NewMediaAsset> = {},
+  kinds: MediaVariantKind[] = [],
+) {
+  const media = { ...image(changes), variants: variants(...kinds) };
+  const keys = [media, ...media.variants].map((file) => file.storageKey);
+  await announceFiles(db, keys, new Date("2100-01-01"));
+  return registerMedia(db, media);
 }

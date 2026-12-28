@@ -12,7 +12,7 @@ const recipe = (number: number): RecipeSummary => ({
   name: `Przepis ${number}`,
   isFavourite: false,
   categories: [],
-  photoUrl: null,
+  dishPhoto: null,
 });
 
 let respond: (url: URL, init: RequestInit) => Response | Promise<Response>;

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { createRecipe, inTransaction, publishRecipe, registerMedia } from "../../src";
-import { content, image, sha256, useTestDatabase } from "./fixtures";
+import { createRecipe, inTransaction, publishRecipe } from "../../src";
+import { content, image, saveImage, sha256, useTestDatabase } from "./fixtures";
 
 /*
  * These tests go around the access layer on purpose. They prove that the database itself
@@ -145,7 +145,7 @@ describe("relationships", () => {
   it("allows one dish photograph", async () => {
     const recipeId = await draft();
     const add = async (position: number) => {
-      const { asset } = await registerMedia(db.client, image());
+      const { asset } = await saveImage(db.client, { role: "DISH" });
       return db.client.recipeMedia.create({
         data: { recipeId, assetId: asset.id, role: "DISH", position },
       });
@@ -155,9 +155,23 @@ describe("relationships", () => {
     await expect(add(1)).rejects.toThrow("recipe_media_one_dish");
   });
 
+  it("never mix photographs of dishes with originals", async () => {
+    const recipeId = await draft();
+    const dish = (await saveImage(db.client, { role: "DISH" })).asset;
+    const original = (await saveImage(db.client)).asset;
+    const link = (assetId: string, role: "DISH" | "ORIGINAL") =>
+      db.client.recipeMedia.create({ data: { recipeId, assetId, role } });
+    await expect(link(dish.id, "ORIGINAL")).rejects.toMatchObject({ code: "P2003" });
+    await expect(link(original.id, "DISH")).rejects.toMatchObject({ code: "P2003" });
+    await link(original.id, "ORIGINAL");
+    await expect(
+      db.client.mediaAsset.update({ where: { id: original.id }, data: { role: "DISH" } }),
+    ).rejects.toThrow();
+  });
+
   it("keeps an image generation result when its recipe is deleted", async () => {
     const recipeId = await draft();
-    const { asset } = await registerMedia(db.client, image({ origin: "GENERATED" }));
+    const { asset } = await saveImage(db.client, { origin: "GENERATED", role: "DISH" });
     const job = { recipeId, assetId: asset.id, model: "test", prompt: "test" };
     await expect(db.client.imageGenerationJob.create({ data: job })).rejects.toThrow(
       "image_generation_job_asset_when_succeeded",
@@ -180,6 +194,9 @@ describe("images", () => {
       "media_asset_file_valid",
     );
     await expect(create({ byteSize: 0 })).rejects.toThrow("media_asset_file_valid");
+    await expect(
+      db.client.mediaAsset.create({ data: { ...image(), rotation: 45 } }),
+    ).rejects.toThrow("media_asset_rotation_valid");
   });
 });
 
