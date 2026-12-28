@@ -31,6 +31,7 @@ export function NewRecipePhotos({ title, first }: NewRecipePhotosProps) {
   const [draft, setDraft] = useState(() => readDraft("photos") ?? emptyDraft());
   const [showProblem, setShowProblem] = useState(false);
   const [isAsking, setIsAsking] = useState(false);
+  const [isFull, setIsFull] = useState(false);
   const isLeaving = useRef(false);
   const start = useStartRecognition();
   const isBusy = start.isPending || start.isSuccess;
@@ -79,7 +80,9 @@ export function NewRecipePhotos({ title, first }: NewRecipePhotosProps) {
   }
 
   function startTyping() {
-    if (writeDraft("new", draft)) leave(RESUME_PATH);
+    if (writeDraft("new", draft)) return leave(RESUME_PATH);
+    setIsAsking(false);
+    setIsFull(true);
   }
 
   return (
@@ -111,6 +114,12 @@ export function NewRecipePhotos({ title, first }: NewRecipePhotosProps) {
         <ActionBar>
           <div role="alert" className="flex flex-col gap-2 empty:hidden">
             {problem && <FieldError>{problem}</FieldError>}
+            {isFull && (
+              <FieldError>
+                Na tym urządzeniu brakuje miejsca. Usuń z niego niepotrzebne pliki i
+                spróbuj ponownie.
+              </FieldError>
+            )}
             {start.isError && <FieldError>{errorMessage(start.error)}</FieldError>}
           </div>
           <Button fullWidth pending={isBusy} onClick={handleRead}>

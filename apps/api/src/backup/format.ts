@@ -9,7 +9,7 @@ import { z } from "zod";
 import { IMAGE_TYPES } from "../photos/signature";
 
 /*
- * The shape of a backup. docs/BACKUPS.md describes it for people.
+ * The shape of a backup. docs/BACKUP.md describes it for people.
  *
  * Files that exist outside have to stay readable for many years. So never change what a version
  * means: raise FORMAT_VERSION for a new shape, and keep reading the older ones.

@@ -91,7 +91,7 @@ async function sendPartWithRetries(...request: Parameters<typeof sendPart>) {
 type Sending = { file: File; restoration: Restoration | null };
 
 /** Sends a file part by part. `sending` remembers how far it came, for another attempt. */
-export async function sendBackup(
+async function sendBackup(
   sending: Sending,
   signal: AbortSignal,
   onProgress: (progress: number) => void,

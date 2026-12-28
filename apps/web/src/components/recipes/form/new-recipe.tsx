@@ -111,7 +111,7 @@ export function UnfinishedNewRecipe({ onDiscard }: { onDiscard?: () => void }) {
 }
 
 /** The form of a recipe that is kept on this device. */
-export const keptRecipePath = ({ draft }: NamedDraft) =>
+const keptRecipePath = ({ draft }: NamedDraft) =>
   draft.base
     ? `/przepisy/${draft.recipeId}/popraw?${RESUME}`
     : `${FORM_PATH}?${WAITING}=${draft.recipeId}`;

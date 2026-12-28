@@ -31,8 +31,9 @@ import { Icon } from "../../ui/icon";
 import { BottomSheet } from "../../ui/modal";
 import { AlarmNote, TimerClock, TimerControls } from "./timer-controls";
 
+// On a phone that lies on its side it is beside the navigation, or above it when the text is large.
 const BAR =
-  "w-full max-w-lg rounded-tile surface-panel motion-safe:animate-appear forced-colors:border-2";
+  "w-full min-w-0 max-w-lg [@media(max-height:30rem)]:flex-[1_1_13rem] rounded-tile surface-panel motion-safe:animate-appear forced-colors:border-2";
 
 /** What goes on while the user cooks, above the navigation of every page. */
 export function CookingDock() {
@@ -130,11 +131,15 @@ function TimerBar() {
                   </span>
                 )}
               </span>
-              <span className="block truncate text-small text-ink-secondary">
-                {isSoundWaiting && !hasEnded
-                  ? "Dotknij, żeby włączyć dźwięk"
-                  : placeOf(first)}
-              </span>
+              {isSoundWaiting && !hasEnded ? (
+                <span className="block text-small text-ink-secondary">
+                  Dotknij, żeby włączyć dźwięk
+                </span>
+              ) : (
+                <span className="block truncate text-small text-ink-secondary">
+                  {placeOf(first)}
+                </span>
+              )}
             </span>
             {!hasEnded && <Icon name="up" size="small" />}
           </button>

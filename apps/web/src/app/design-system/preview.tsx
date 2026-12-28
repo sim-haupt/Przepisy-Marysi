@@ -12,7 +12,7 @@ import {
   LoadingIndicator,
   Skeleton,
 } from "@/components/ui/feedback";
-import { SearchInput, Select, TextArea, TextInput } from "@/components/ui/field";
+import { SearchInput, TextArea, TextInput } from "@/components/ui/field";
 import { AppTitle, PageHeading, SectionHeading } from "@/components/ui/headings";
 import { Icon } from "@/components/ui/icon";
 import { BottomSheet, ConfirmDialog, Dialog } from "@/components/ui/modal";
@@ -239,11 +239,6 @@ function Fields() {
         label="Nazwa nowego przepisu"
         error="Wpisz nazwę, na przykład „Zupa pomidorowa”."
       />
-      <Select label="Kategoria" defaultValue={categories[2]}>
-        {categories.map((category) => (
-          <option key={category}>{category}</option>
-        ))}
-      </Select>
       <TextArea
         label="Moje notatki"
         hint="Widzisz je tylko Ty."

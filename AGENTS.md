@@ -19,7 +19,7 @@ Read these files first:
 8. [docs/RECOGNITION.md](docs/RECOGNITION.md): how AI reads recipes, and what it must never do
 9. [docs/DISH_IMAGES.md](docs/DISH_IMAGES.md): photographs of dishes made by AI, only on request
 10. [docs/OFFLINE.md](docs/OFFLINE.md): what a device keeps for the time without a connection
-11. [docs/BACKUPS.md](docs/BACKUPS.md): trash, backups, restoration and the backups of the servers
+11. [docs/BACKUP.md](docs/BACKUP.md): trash, backups, restoration and the backups of the servers
 
 ## Rules
 

@@ -7,7 +7,7 @@ const LEAVES =
  * An open cookbook with two leaves. Its two colours follow the colour theme. The favicon in
  * src/app/icon.svg has the same shape.
  */
-export function BrandMark() {
+function BrandMark() {
   return (
     <svg viewBox="0 0 48 48" aria-hidden className="size-10 shrink-0">
       <path d={BOOK} className="fill-brand-book" />

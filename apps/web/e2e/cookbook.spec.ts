@@ -162,6 +162,30 @@ test("the row of categories shows one category at a time, also without swiping",
   await expect(cards(page)).toHaveCount(24);
 });
 
+test("the keyboard brings every category into view", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(() => localStorage.setItem("text-size", "extra-large"));
+  await page.goto("/");
+  const chips = page.getByRole("list", { name: "Kategorie" }).getByRole("button");
+  await expect(chips.nth(1)).toBeVisible();
+  await chips.first().focus();
+  for (const chip of (await chips.all()).slice(1)) {
+    await page.keyboard.press("Tab");
+    await expect(chip).toBeFocused();
+    // At this size, the longest names are wider than the row and fill all of it.
+    await expect
+      .poll(() =>
+        chip.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          const row = element.closest("ul")!.getBoundingClientRect();
+          const seen = Math.min(box.right, row.right) - Math.max(box.left, row.left);
+          return seen / Math.min(box.width, row.width);
+        }),
+      )
+      .toBeGreaterThan(0.75);
+  }
+});
+
 test("a favourite is saved, listed and can be brought back", async ({ page }, info) => {
   // The projects share one database.
   const name = info.project.name === "phone" ? "Mizeria" : "Krupnik";

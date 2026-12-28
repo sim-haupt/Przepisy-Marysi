@@ -48,7 +48,7 @@ const STORE_ATTEMPTS = 4;
 
 const DAY_MS = 24 * 60 * 60_000;
 /** How long an image waits for the decision of the user, for example after a closed page. */
-export const UNDECIDED_LIFETIME_MS = 7 * DAY_MS;
+const UNDECIDED_LIFETIME_MS = 7 * DAY_MS;
 /** How long jobs stay whose image is gone, to find out why something has failed. */
 const ENDED_LIFETIME_MS = 30 * DAY_MS;
 

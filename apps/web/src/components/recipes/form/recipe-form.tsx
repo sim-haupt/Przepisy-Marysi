@@ -15,6 +15,7 @@ import {
   type DraftName,
   type RecipeDraft,
   removeDraft,
+  useIsUnstored,
   waitingDraftName,
   writeDraft,
 } from "@/lib/recipe-drafts";
@@ -123,7 +124,7 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
   /** Set at once, unlike `isPending`, so that a second tap finds it. */
   const isSending = useRef(false);
   const isSaved = useRef(false);
-  const isStored = useRef(true);
+  const isUnstored = useIsUnstored(draftName);
   const undo = useUndo();
 
   function finish(message: string) {
@@ -166,7 +167,7 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
   useEffect(() => {
     if (isSaved.current) return;
     if (waitingMark && fingerprint(form) === waitingMark) {
-      isStored.current = writeDraft(draftName, initial);
+      writeDraft(draftName, initial);
       return;
     }
     const draft = { form, base, recipeId, ...(startMark && { confirmed }) };
@@ -174,17 +175,16 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
       ? reviewMark(draft) === startMark
       : fingerprint(form) === (base?.fingerprint ?? NOTHING);
     if (isUnchanged) removeDraft(draftName);
-    isStored.current = isUnchanged || writeDraft(draftName, draft);
+    else writeDraft(draftName, draft);
   }, [form, base, recipeId, draftName, confirmed, startMark, waitingMark, initial]);
 
   useEffect(() => {
-    function warn(event: BeforeUnloadEvent) {
-      // Only when the browser could not store the draft. Otherwise nothing gets lost.
-      if (!isStored.current) event.preventDefault();
-    }
+    // Only when the browser could not store the draft. Otherwise nothing gets lost.
+    if (!isUnstored) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, []);
+  }, [isUnstored]);
 
   // --- Photographs ----------------------------------------------------------
 
@@ -753,6 +753,12 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
       <ActionBar>
         <div role="alert">
           {save.isError && <FieldError>{errorMessage(save.error)}</FieldError>}
+          {isUnstored && (
+            <FieldError>
+              To urządzenie nie może zachować niedokończonego przepisu. Zapisz go, zanim
+              wyjdziesz z tej strony.
+            </FieldError>
+          )}
           {errors && <FieldError>Sprawdź zaznaczone pola.</FieldError>}
           {photosProblem && <FieldError>{photosProblem}</FieldError>}
           {showOpenDoubts && openDoubts.length > 0 && !errors && (

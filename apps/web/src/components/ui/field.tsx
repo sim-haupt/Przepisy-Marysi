@@ -174,32 +174,6 @@ export function TextArea({
   );
 }
 
-/** The browser's own list, because it is familiar and easy to use on a phone. */
-export function Select({
-  label,
-  hint,
-  error,
-  optional,
-  ...props
-}: NativeProps<"select">) {
-  return (
-    <Field {...{ label, hint, error, optional }}>
-      {(control) => (
-        <div className="relative">
-          <select
-            {...props}
-            {...control}
-            className={`${CONTROL} min-h-13 cursor-pointer appearance-none truncate rounded-control py-2 pr-14 pl-4`}
-          />
-          <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center">
-            <Icon name="expand" />
-          </span>
-        </div>
-      )}
-    </Field>
-  );
-}
-
 type SearchInputProps = Omit<
   NativeProps<"input">,
   "type" | "value" | "defaultValue" | "onChange" | "ref"

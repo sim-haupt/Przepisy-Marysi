@@ -253,7 +253,8 @@ test("after a correction, the way back does not lead to the same recipe", async 
   await page.getByRole("link", { name: "Popraw przepis" }).click();
   await step(page, 1).fill("Zagnieść.");
   await saveButton(page).click();
-  await expect(page.getByText("Zagnieść.")).toBeVisible();
+  // The text alone is also in the form, which is still there for a moment.
+  await expect(title(page, name)).toBeVisible();
   await page.getByRole("button", { name: "Wstecz" }).click();
   await expect(page).toHaveURL("/");
 });
@@ -429,6 +430,26 @@ test("a lost connection loses nothing and creates nothing twice", async ({ page 
   await expect(page.getByText("Zakwasić.")).toBeVisible();
   await page.goto(`/?szukaj=${name.split(" ")[1]}`);
   await expect(page.getByText("Znaleziono: 1")).toBeVisible();
+});
+
+test("says so when the device cannot keep an unfinished recipe", async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = (key) => {
+      if (key.startsWith("recipe-draft:")) {
+        throw new DOMException("Full", "QuotaExceededError");
+      }
+    };
+  });
+  const name = `Bigos ${word()}`;
+  await page.goto("/dodaj/recznie");
+  const warning = page.getByText("To urządzenie nie może zachować");
+  await expect(warning).toBeHidden();
+  await fillRecipe(page, name);
+  await expect(warning).toBeVisible();
+
+  // The recipe itself can still be saved.
+  await saveButton(page).click();
+  await expect(title(page, name)).toBeVisible();
 });
 
 test("text areas grow in browsers without field-sizing", async ({ page }) => {

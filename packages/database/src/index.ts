@@ -54,7 +54,8 @@ export function createDatabase({ url, onConnectionError }: DatabaseOptions): Dat
     },
     { onPoolError: (error) => onConnectionError?.(error) },
   );
-  const client = new PrismaClient({ adapter });
+  // Longer messages repeat the text of recipes, and errors are logged.
+  const client = new PrismaClient({ adapter, errorFormat: "minimal" });
 
   return {
     client,

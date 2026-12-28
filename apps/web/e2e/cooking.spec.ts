@@ -416,6 +416,31 @@ test("everything works at the same time, and an alarm stops the voice", async ({
   await expect(button(page, /^Wyłącz:/)).toBeVisible();
 });
 
+test("a timer beside the navigation leaves room for it on a phone on its side", async ({
+  page,
+}) => {
+  await openRecipe(page);
+  await button(page, "Uruchom minutnik — 1 godz. 20 min").click();
+  for (const textSize of ["standard", "large", "extra-large"]) {
+    await page.evaluate((size) => {
+      document.documentElement.dataset.textSize = size;
+    }, textSize);
+    for (const [width, height] of [
+      [568, 320],
+      [667, 375],
+      [844, 390],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      expect(await noSidewaysScrolling(page)).toBe(true);
+      const links = page.getByRole("navigation").getByRole("link");
+      await expect(links).toHaveCount(4);
+      for (const link of await links.all())
+        await expect(link).toBeInViewport({ ratio: 1 });
+      await expect(button(page, /^Minutnik:/)).toBeInViewport({ ratio: 1 });
+    }
+  }
+});
+
 test("a narrow phone with the largest text in dark mode keeps everything", async ({
   page,
 }) => {

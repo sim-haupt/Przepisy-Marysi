@@ -46,12 +46,12 @@ let next: ReturnType<typeof setTimeout> | undefined;
 
 const isStep = (part: Part | undefined) => part?.stepId !== undefined;
 
-export const isReadingSupported = () =>
+const isReadingSupported = () =>
   typeof speechSynthesis !== "undefined" &&
   typeof SpeechSynthesisUtterance !== "undefined";
 
 /** A voice on the device itself comes first: it works offline, and no text leaves the device. */
-export function findPolishVoice(): SpeechSynthesisVoice | undefined {
+function findPolishVoice(): SpeechSynthesisVoice | undefined {
   if (!isReadingSupported()) return undefined;
   const voices = speechSynthesis
     .getVoices()

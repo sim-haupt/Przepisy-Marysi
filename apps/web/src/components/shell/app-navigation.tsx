@@ -35,13 +35,20 @@ export function AppNavigation() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Główna nawigacja" className="w-full max-w-md">
+    <nav
+      aria-label="Główna nawigacja"
+      // Beside a timer, on a phone that lies on its side, the timer gives way and not the labels.
+      className="w-full max-w-md [@media(max-height:30rem)]:min-w-max [@media(max-height:30rem)]:flex-[1_1_0%]"
+    >
       <ul className="flex justify-between gap-1 rounded-full bg-navigation p-1.5 shadow-floating min-[22.5rem]:px-3 large-text:rounded-card large-text:px-1.5">
         {DESTINATIONS.map(({ href, label, icon, section }) => {
           const isHere = pathname === href;
           const isActive = isHere || Boolean(section && pathname.startsWith(section));
           return (
-            <li key={href} className="large-text:min-w-0 large-text:flex-1">
+            <li
+              key={href}
+              className="large-text:min-w-0 large-text:flex-1 [@media(max-height:30rem)]:large-text:flex-auto"
+            >
               <Link
                 href={href}
                 title={isActive ? undefined : label}

@@ -20,7 +20,7 @@ database on this computer.
 `;
 
 /** Marks what this command has created. It never touches a recipe without this note. */
-export const FIXTURE_NOTE = "[przykład] Wymyślony przepis do testów (pnpm fixtures).";
+const FIXTURE_NOTE = "[przykład] Wymyślony przepis do testów (pnpm fixtures).";
 
 /** Marks what the end-to-end tests write, in the notes of recipes and in names of labels. */
 export const TEST_MARK = "[e2e]";

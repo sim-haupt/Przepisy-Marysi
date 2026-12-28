@@ -565,3 +565,25 @@ in memory, because the disk of the API does not survive a restart either.
 
 2026-12-28. Whatever breaks the app or its account must not reach them. So they run in a service of their own, with their own
 keys, and copy the storage without ever deleting there.
+
+## 096: Production starts Node directly, and the settings stay in the dashboard
+
+2026-12-28. pnpm keeps the SIGTERM signal to itself, so `pnpm start:api` would end every deployment by force. Seen on Linux and
+described by Railway. A `railway.json` was planned and left out: Railway stops reading it on 1 January 2027, and what replaces it
+cannot be tried without an account. DEPLOYMENT.md lists the few settings instead.
+
+## 097: A content security policy with inline scripts
+
+2026-12-28. The app loads and sends nothing elsewhere, and the browser now enforces it. Next.js puts inline scripts into pages that
+are built ahead of time. A nonce for each answer would mean building every page on request, and would break the offline copy of the
+pages. The app never puts text from users into HTML, so the policy is a second line of defence.
+
+## 098: A form says when its text exists only on the screen
+
+2026-12-28. A draft that the browser could not store was noticed only when the tab closed. Now the form warns at once, above
+"Zapisz przepis". Keeping such drafts in memory was left out, because it would only move the moment of the loss.
+
+## 099: Logs contain no searches and no text of recipes
+
+2026-12-28. Addresses are logged without what follows the "?", and Prisma uses its short messages, because the long ones can repeat
+the values of a query.

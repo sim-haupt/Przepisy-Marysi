@@ -44,7 +44,7 @@ function AppearanceSetting() {
   );
 }
 
-export function TextSizeSetting() {
+function TextSizeSetting() {
   const { textSize } = useDisplayPreferences();
   return (
     <RadioGroup

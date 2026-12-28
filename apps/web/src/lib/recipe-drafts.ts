@@ -85,18 +85,27 @@ export function readDraft(name: DraftName): RecipeDraft | null {
   }
 }
 
+/** Drafts whose newest text exists only on the screen, because the browser did not store it. */
+const unstored = new Set<DraftName>();
+
 /** Returns false when the browser cannot store it, for example because storage is full. */
 export function writeDraft(name: DraftName, draft: RecipeDraft): boolean {
   try {
     localStorage.setItem(PREFIX + name, JSON.stringify({ version: VERSION, ...draft }));
+    unstored.delete(name);
     announce();
     return true;
   } catch {
+    if (!unstored.has(name)) {
+      unstored.add(name);
+      announce();
+    }
     return false;
   }
 }
 
 export function removeDraft(name: DraftName) {
+  unstored.delete(name);
   try {
     localStorage.removeItem(PREFIX + name);
     announce();
@@ -168,7 +177,7 @@ function announce() {
   listeners.forEach((listener) => listener());
 }
 
-export function subscribeToDrafts(listener: () => void) {
+function subscribeToDrafts(listener: () => void) {
   const handleStorage = (event: StorageEvent) => {
     // Another tab has written it. Null means that everything was emptied.
     if (event.key === null || event.key.startsWith(PREFIX)) announce();
@@ -191,6 +200,14 @@ export function useDrafts<T>(read: () => T, key = ""): T {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => read(), [changes, key]);
 }
+
+/** Whether the user has to be told that leaving the page loses the newest text of a form. */
+export const useIsUnstored = (name: DraftName): boolean =>
+  useSyncExternalStore(
+    subscribeToDrafts,
+    () => unstored.has(name),
+    () => false,
+  );
 
 /** For a device that has lost its access. */
 export function removeAllDrafts() {

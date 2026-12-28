@@ -289,7 +289,7 @@ The code calls both "labels", because they are created, renamed and deleted in t
 
 ### Trash, backup and restoration
 
-[BACKUPS.md](BACKUPS.md) explains the rules, the format of the file and the backups of the servers.
+[BACKUP.md](BACKUP.md) explains the rules, the format of the file and the backups of the servers.
 
 | Part                                              | Task                                                                    |
 | ------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -326,52 +326,11 @@ afterwards unless they were there before. `apps/api/test/e2e-openai.ts` stands i
 
 ## Deployment
 
-Nothing is deployed yet. These settings are the plan and have not been tried on the real
-services.
+The web app runs on Vercel, and the API with PostgreSQL and a private bucket on Railway. Nothing is deployed yet.
+[DEPLOYMENT.md](DEPLOYMENT.md) has the steps, [ENVIRONMENT.md](ENVIRONMENT.md) every variable, and
+[TROUBLESHOOTING.md](TROUBLESHOOTING.md) known problems.
 
-**Railway, API service** (root directory: the repository root)
-
-| Setting            | Value                                                                                                                                                                 |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build command      | `pnpm build:api`                                                                                                                                                      |
-| Pre-deploy command | `pnpm db:deploy`                                                                                                                                                      |
-| Start command      | `pnpm start:api`                                                                                                                                                      |
-| Health check path  | `/health`                                                                                                                                                             |
-| Variables          | `NODE_ENV=production`, `DATABASE_URL` (reference to the PostgreSQL service), `WEB_ORIGIN` (address of the web app), `OPENAI_API_KEY`, and the storage variables below |
-
-**Railway, storage bucket**
-
-Create a bucket in the same project and give the API references to its variables:
-`S3_ENDPOINT` = `ENDPOINT`, `S3_REGION` = `REGION`, `S3_BUCKET` = `BUCKET`,
-`S3_ACCESS_KEY_ID` = `ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` = `SECRET_ACCESS_KEY`. Leave
-`S3_FORCE_PATH_STYLE` at `false`. The bucket is private, and only the API has its keys. Railway
-does not back buckets up. Until the service in [BACKUPS.md](BACKUPS.md#backups-of-the-servers) runs, the bucket
-holds the only copy of each photograph, apart from backups that the user downloads.
-
-A backup that is being restored lies on the disk of the API. `MAX_BACKUP_GIGABYTES` (10) limits it. Railway gives a
-service on a paid plan 100 GB, and on the free plan 1 GB.
-
-The API has no spending limit of its own. A limit can be set in the OpenAI project of the key.
-`OPENAI_IMAGE_MODEL` and `OPENAI_IMAGE_QUALITY` change how dish photographs are made.
-
-Give the API at least 2 GB of memory: decoding a 48 megapixel HEIC file needs about 1.1 GB.
-
-**Vercel, web app** (root directory: `apps/web`)
-
-| Setting   | Value                                                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Framework | Next.js, with default commands                                                                                            |
-| Variables | `API_URL` (address of the API), `ENABLE_EXPERIMENTAL_COREPACK=1` so that Vercel uses the pnpm version from `package.json` |
-
-Changing `API_URL` requires a new build. Run one instance of the API: rate limits are counted
-in its memory.
-
-Preview deployments on Vercel have their own addresses. Activation and changes work there only
-if the address is in `WEB_ORIGIN`. Do not connect previews to the database with real recipes.
-
-Uploads pass through the rewrite of Vercel. Its documentation names a limit of 120 seconds for the
-answer and no limit for the size, so upload a large photograph over a slow connection after the
-first deployment.
-
-After the first deployment, authorize a device as described in
-[AUTHORIZATION.md](AUTHORIZATION.md).
+- One instance of the API: rate limits and the state of a restoration are in its memory. Jobs would allow several.
+- Jobs and cleanups run inside the API. There is no worker and no cron service, except for the nightly backup.
+- Vercel ends a passed-on request when the API sends nothing for 120 seconds, and Railway any request after 15 minutes.
+  Longer work has to be a job.

@@ -99,9 +99,7 @@ export function RecipeCard({
             <span className="text-accent-text">
               <Icon name={categoryIcon(categories[0]!)} size="small" />
             </span>
-            <span className={layout === "compact" ? "truncate" : "min-w-0"}>
-              {categories.join(", ")}
-            </span>
+            <span className="min-w-0 hyphens-auto">{categories.join(", ")}</span>
           </p>
         )}
         {note && <p className="text-small text-accent-text">{note}</p>}

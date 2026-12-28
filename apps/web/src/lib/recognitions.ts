@@ -32,7 +32,7 @@ export const importPath = (id: string) => `/dodaj/odczyt/${id}`;
 export const draftPath = (id: string, draftId: string) =>
   `${importPath(id)}/przepis/${draftId}`;
 
-export const RECOGNITIONS_KEY = ["recognitions"];
+const RECOGNITIONS_KEY = ["recognitions"];
 const OPEN_KEY = [...RECOGNITIONS_KEY, "open"];
 const recognitionKey = (id: string) => [...RECOGNITIONS_KEY, id];
 

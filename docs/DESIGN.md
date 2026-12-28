@@ -257,7 +257,6 @@ All are in `apps/web/src/components/ui`.
 | A control in a bar above the navigation | `BarButton`                                                                  |
 | Saving a file on the device             | `IconDownloadLink`                                                           |
 | Typing                                  | `TextInput`, `TextArea`, `SearchInput`                                       |
-| One of many                             | `Select`                                                                     |
 | One of a few                            | `RadioGroup`                                                                 |
 | An ingredient or a step                 | `TextArea`, with `compact` for one line and an X in its `corner`             |
 | A whole text to paste                   | `TextArea` with `large`                                                      |

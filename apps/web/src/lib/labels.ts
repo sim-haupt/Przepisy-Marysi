@@ -61,7 +61,7 @@ export const useCategories = ({ enabled = true } = {}) =>
 export const useTags = ({ enabled = true } = {}) => useQuery({ ...tagsQuery, enabled });
 
 /** The labels of this kind that has the same name, apart from capitals and spaces. */
-export const findLabel = <T extends { name: string }>(
+const findLabel = <T extends { name: string }>(
   labels: T[] | undefined,
   name: string,
 ): T | undefined =>

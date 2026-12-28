@@ -13,3 +13,9 @@ allowBuilds:
   "@prisma/engines": true
   esbuild: true
   prisma: true
+
+# The command line tool of Prisma brings them along, in versions with known security problems. The
+# running app uses neither. Remove these lines once Prisma asks for newer ones itself.
+overrides:
+  effect: ">=3.22.1 <4"
+  mysql2: ">=3.25.0 <4"

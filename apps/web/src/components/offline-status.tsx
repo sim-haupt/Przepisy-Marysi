@@ -19,7 +19,7 @@ const PROBLEMS: Record<NonNullable<SyncStatus["problem"]>, string> = {
 };
 
 /** One sentence that says whether the user can rely on this device. */
-export function describeStatus({ isRunning, syncedAt, recipes, problem }: SyncStatus) {
+function describeStatus({ isRunning, syncedAt, recipes, problem }: SyncStatus) {
   if (problem) return PROBLEMS[problem];
   if (syncedAt !== null && recipes.kept >= recipes.total) {
     return "Wszystkie przepisy są zapisane na tym urządzeniu.";
@@ -29,7 +29,7 @@ export function describeStatus({ isRunning, syncedAt, recipes, problem }: SyncSt
   return "Na tym urządzeniu nie ma jeszcze zapisanych przepisów.";
 }
 
-export function formatSyncTime(time: number, now = new Date()): string {
+function formatSyncTime(time: number, now = new Date()): string {
   const date = new Date(time);
   const hour = date.toLocaleTimeString("pl-PL", { hour: "numeric", minute: "2-digit" });
   if (date.toDateString() === now.toDateString()) return `dzisiaj o ${hour}`;

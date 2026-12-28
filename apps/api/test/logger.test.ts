@@ -23,3 +23,20 @@ it("removes credentials from logged request headers", async () => {
   expect(log.join("")).toContain("[Redacted]");
   expect(log.join("")).not.toMatch(/abc123|xyz789/);
 });
+
+it("does not log what the user searches for", async () => {
+  const log: string[] = [];
+  const options = loggerOptions({ NODE_ENV: "production", LOG_LEVEL: "info" });
+  const app = Fastify({
+    logger: {
+      ...(options as object),
+      stream: { write: (line: string) => void log.push(line) },
+    },
+  });
+  app.get("/recipes", () => ({}));
+  await app.inject("/recipes?search=sernik");
+  await app.close();
+
+  expect(log.join("")).toContain('"url":"/recipes"');
+  expect(log.join("")).not.toContain("sernik");
+});

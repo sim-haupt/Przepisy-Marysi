@@ -97,6 +97,8 @@ itself.
 
 ### Limits
 
+- Railway ends a request after 15 minutes. At 10 Mbit/s, a download of about 1.1 GB fits into that time. A larger cookbook
+  needs a faster connection. A file that was cut off is noticed by the browser and refused here.
 - The uploaded file lies on the disk of the API, so the disk needs that much room. The API restores one file at a time.
 - Its state is in memory. After a restart or a deployment of the API, the user chooses the file again. With more than
   one instance of the API, it would not work.

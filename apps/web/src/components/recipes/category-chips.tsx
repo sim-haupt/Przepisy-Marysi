@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type FocusEvent, useEffect, useRef, useState } from "react";
 import { useCategories } from "@/lib/labels";
 import { RoundButton } from "../ui/button";
 import { categoryIcon } from "../ui/category-icon";
@@ -68,6 +68,13 @@ export function CategoryChips({ selected, onChange }: CategoryChipsProps) {
     return data ? null : <div aria-hidden className="h-12" />;
   }
 
+  /** A browser leaves a chip where it is when its edge can be seen already. */
+  function showFocused({ target }: FocusEvent<HTMLElement>) {
+    if (target.matches(":focus-visible")) {
+      target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+  }
+
   function showMore() {
     const element = row.current!;
     const left = place.isAtEnd ? 0 : element.scrollLeft + element.clientWidth * 0.8;
@@ -79,12 +86,15 @@ export function CategoryChips({ selected, onChange }: CategoryChipsProps) {
     : "";
   return (
     <div className="flex items-center gap-1.5">
+      {/* The list itself does nothing. It only hears which of its buttons has the focus. */}
+      {/* eslint-disable-next-line jsx-a11y-x/no-noninteractive-element-interactions */}
       <ul
         ref={row}
         aria-label="Kategorie"
         onScroll={look}
+        onFocus={showFocused}
         // The space at the edges is for the shadows, which the row would cut off.
-        className={`-my-3 -ml-1 flex min-w-0 scrollbar-none gap-2.5 overflow-x-auto overscroll-x-contain scroll-smooth py-3 pl-1 ${place.isScrollable ? "grow pr-6" : ""} ${place.isAtEnd ? "" : fade}`}
+        className={`-my-3 -ml-1 flex min-w-0 scroll-px-6 scrollbar-none gap-2.5 overflow-x-auto overscroll-x-contain scroll-smooth py-3 pl-1 ${place.isScrollable ? "grow pr-6" : ""} ${place.isAtEnd ? "" : fade}`}
       >
         <li className="shrink-0">
           <TabChip

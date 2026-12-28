@@ -199,6 +199,20 @@ test("photographs that were not sent yet wait on the device", async ({ page }) =
   });
   await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
   await page.getByRole("button", { name: "Zostaw przepis" }).click();
+
+  // Without room for it, nothing is lost and the page says why it stays.
+  await page.evaluate(() => {
+    const original = Object.getOwnPropertyDescriptor(Storage.prototype, "setItem")!;
+    Storage.prototype.setItem = () => {
+      Object.defineProperty(Storage.prototype, "setItem", original);
+      throw new DOMException("Full", "QuotaExceededError");
+    };
+  });
+  await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
+  await page.getByRole("button", { name: "Usuń go i zacznij nowy" }).click();
+  await expect(page.getByText("Na tym urządzeniu brakuje miejsca.")).toBeVisible();
+  await expect(readyPages(page)).toHaveCount(1);
+
   await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
   await page.getByRole("button", { name: "Usuń go i zacznij nowy" }).click();
   await expect(

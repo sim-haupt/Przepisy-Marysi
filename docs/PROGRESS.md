@@ -4,29 +4,30 @@ Update this file at the end of every phase.
 
 ## Status
 
-| Phase | Content                                                                                        | State   |
-| ----- | ---------------------------------------------------------------------------------------------- | ------- |
-| 1     | Foundation, architecture and development infrastructure                                        | Done    |
-| 2     | Database schema, data integrity, migrations and access layer                                   | Done    |
-| 3     | Private device authorization                                                                   | Done    |
-| 4     | Design system, dark mode, text size, reusable components                                       | Done    |
-| 5     | Application shell, navigation, recipe collection, basic search, favourites                     | Done    |
-| 6     | Manual recipe creation, editing and viewing                                                    | Done    |
-| 7     | Categories, tags and favourites: managing, choosing, autocomplete                              | Done    |
-| 8     | Polish search with suggestions, filters and sorting                                            | Done    |
-| 9     | Private photo storage, preservation of original photographs                                    | Done    |
-| 10    | Recipe recognition in the API: jobs, multiple photographs and recipes, translation, evaluation | Done    |
-| 11    | Adding recipes from photographs and text: progress and review before saving                    | Done    |
-| 12    | Optional AI-generated dish photographs                                                         | Done    |
-| 13    | Redesign of the whole app from two mockups                                                     | Done    |
-| 14    | 30-day trash                                                                                   | Done    |
-| 15    | Timers, text-to-speech, wake lock, printing                                                    | Done    |
-| 16    | Offline access                                                                                 | Done    |
-| 17    | Backup and restoration                                                                         | Done    |
-| 18    | Two colour themes and a refined look from new mockups                                          | Done    |
-| 19    | Final accessibility and reliability review                                                     | Planned |
+| Phase | Content                                                                                        | State |
+| ----- | ---------------------------------------------------------------------------------------------- | ----- |
+| 1     | Foundation, architecture and development infrastructure                                        | Done  |
+| 2     | Database schema, data integrity, migrations and access layer                                   | Done  |
+| 3     | Private device authorization                                                                   | Done  |
+| 4     | Design system, dark mode, text size, reusable components                                       | Done  |
+| 5     | Application shell, navigation, recipe collection, basic search, favourites                     | Done  |
+| 6     | Manual recipe creation, editing and viewing                                                    | Done  |
+| 7     | Categories, tags and favourites: managing, choosing, autocomplete                              | Done  |
+| 8     | Polish search with suggestions, filters and sorting                                            | Done  |
+| 9     | Private photo storage, preservation of original photographs                                    | Done  |
+| 10    | Recipe recognition in the API: jobs, multiple photographs and recipes, translation, evaluation | Done  |
+| 11    | Adding recipes from photographs and text: progress and review before saving                    | Done  |
+| 12    | Optional AI-generated dish photographs                                                         | Done  |
+| 13    | Redesign of the whole app from two mockups                                                     | Done  |
+| 14    | 30-day trash                                                                                   | Done  |
+| 15    | Timers, text-to-speech, wake lock, printing                                                    | Done  |
+| 16    | Offline access                                                                                 | Done  |
+| 17    | Backup and restoration                                                                         | Done  |
+| 18    | Two colour themes and a refined look from new mockups                                          | Done  |
+| 19    | Production-readiness audit and deployment documents                                            | Done  |
 
-The order of the planned phases is a proposal. The prompt for each phase decides what is built.
+All planned phases are done. The app is not deployed. [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) says what is
+proven, what is not, and what remains.
 
 ## Phase 1: foundation (2026-12-28)
 
@@ -734,7 +735,7 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
 - "Więcej → Kopia zapasowa": one ZIP file with pages to read, JSON, all photographs and fingerprints
 - "Przywróć przepisy z kopii": upload in parts, a complete check, a report, a choice for similar recipes, and all
   recipes in one transaction. It also puts back photographs that the storage has lost
-- [BACKUPS.md](BACKUPS.md) with a strategy for backups of PostgreSQL and the storage, and tried commands
+- [BACKUP.md](BACKUP.md) with a strategy for backups of PostgreSQL and the storage, and tried commands
 
 ### Verified
 
@@ -752,7 +753,7 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
   changed, and with HTML in names
 - The pages of a backup, opened from the disk without a connection
 - Memory with a backup of 2.1 GB: 89 MB more than before
-- The commands for the servers in BACKUPS.md, from a local database and bucket into empty ones
+- The commands for the servers in BACKUP.md, from a local database and bucket into empty ones
 
 ### Not verified
 
@@ -768,3 +769,27 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
 - A restart of the API during an upload or a check means choosing the file again.
 - Backups are made only when the user asks. The app does not remind anyone.
 - Trash, backup and restoration need a connection.
+
+## Phase 19: production-readiness audit (2026-12-28)
+
+[PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) has the results, the evidence and the limits.
+
+### Fixed
+
+- A running timer pushed "Dodaj" and "Więcej" off the screen of a phone on its side
+- Names of categories were cut off on the cards of favourites
+- A form did not say when the device could not keep its draft, and "Wpisz ręcznie" did nothing when the device was full
+- With the keyboard, some categories got the focus while they were outside their row
+- "Spróbuj ponownie" on the error page did not help after a file of the app failed to load
+- The planned start command would have cut off open requests at every deployment
+- The logs contained what the user searches for
+- No content security policy, and two dependencies of the Prisma tool with known problems
+
+### Added
+
+- [DEPLOYMENT.md](DEPLOYMENT.md), [ENVIRONMENT.md](ENVIRONMENT.md) and [TROUBLESHOOTING.md](TROUBLESHOOTING.md). The document about
+  backups is now [BACKUP.md](BACKUP.md)
+
+### Removed
+
+- `Select`, which no page used, and exports that nothing imported
