@@ -9,6 +9,7 @@ import {
   getRecipe,
   listCategories,
   listTags,
+  moveRecipeToTrash,
   RecordNotFoundError,
   renameCategory,
   renameTag,
@@ -49,6 +50,25 @@ describe("names", () => {
       "żur",
     ]);
   });
+});
+
+it("counts the recipes that the user can find in a category", async () => {
+  const [, , , first, second] = await listCategories(db.client);
+  const counts = async () => {
+    const categories = await listCategories(db.client);
+    return [first, second].map(
+      (wanted) => categories.find(({ id }) => id === wanted!.id)!.recipeCount,
+    );
+  };
+  expect(await counts()).toEqual([0, 0]);
+
+  const both = content({ categoryIds: [first!.id, second!.id] });
+  const trashed = await createRecipe(db.client, both, "PUBLISHED");
+  await createRecipe(db.client, content({ categoryIds: [first!.id] }), "PUBLISHED");
+  await createRecipe(db.client, both, "DRAFT");
+  expect(await counts()).toEqual([2, 1]);
+  await moveRecipeToTrash(db.client, trashed.id);
+  expect(await counts()).toEqual([1, 0]);
 });
 
 describe("deleting", () => {

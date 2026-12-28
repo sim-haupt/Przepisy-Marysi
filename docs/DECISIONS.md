@@ -217,3 +217,20 @@ something to lose.
 
 2026-12-28. The form sends names, and the API creates missing tags in the same transaction. A form
 that is never saved leaves no unused tags behind.
+
+## 036: A category is created at once, also from the recipe form
+
+2026-12-28. Unlike a tag (035), a category is created in a dialog that has its own button, so the
+user has clearly asked for it. The recipe then refers to it by id like to any other. If the recipe
+is never saved, the category stays, and can be deleted in "Więcej".
+
+## 037: A renamed or deleted label also changes unfinished forms
+
+2026-12-28. Drafts hold the names of tags. Without this, saving an old draft would bring a deleted
+tag back, and an unfinished edit would ask about a change that the user made herself. It reaches
+only the drafts of the same device.
+
+## 038: Suggestions for tags are buttons on the page, not a floating list
+
+2026-12-28. A list that opens over the page and closes by itself is hard to use with little
+experience. Buttons below the field stay where they are and are as large as all others.

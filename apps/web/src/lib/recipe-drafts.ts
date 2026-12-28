@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { recipeFormSchema } from "./recipe-form";
+import { changeFingerprint, type RecipeLabels, recipeFormSchema } from "./recipe-form";
 
 /*
  * Unfinished forms, kept in this browser until they are saved. localStorage and not
@@ -49,13 +49,35 @@ export function removeDraft(name: DraftName) {
   }
 }
 
-/** For a device that has lost its access. */
-export function removeAllDrafts() {
+function draftNames(): DraftName[] {
   try {
-    Object.keys(localStorage)
+    return Object.keys(localStorage)
       .filter((key) => key.startsWith(PREFIX))
-      .forEach((key) => localStorage.removeItem(key));
+      .map((key) => key.slice(PREFIX.length));
   } catch {
     // Without storage there are no drafts either.
+    return [];
+  }
+}
+
+/** For a device that has lost its access. */
+export function removeAllDrafts() {
+  draftNames().forEach(removeDraft);
+}
+
+/**
+ * Applies a renamed or deleted category or tag to all unfinished recipes. Saving one would
+ * otherwise bring a deleted tag back, or ask about a change that the user made here.
+ */
+export function changeLabelsInDrafts(change: (labels: RecipeLabels) => RecipeLabels) {
+  for (const name of draftNames()) {
+    const draft = readDraft(name);
+    if (!draft) continue;
+    const { form, base } = draft;
+    writeDraft(name, {
+      ...draft,
+      form: { ...form, ...change(form) },
+      base: base && { ...base, fingerprint: changeFingerprint(base.fingerprint, change) },
+    });
   }
 }

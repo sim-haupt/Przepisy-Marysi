@@ -28,7 +28,8 @@ import {
   toRecipeInput,
   withRequiredFields,
 } from "@/lib/recipe-form";
-import { useCategories, useSaveRecipe } from "@/lib/recipes";
+import { useCategories } from "@/lib/labels";
+import { useSaveRecipe } from "@/lib/recipes";
 import { returnToPage } from "@/lib/return-to-page";
 import { Button } from "../../ui/button";
 import { ExpandableSection } from "../../ui/expandable-section";
@@ -54,7 +55,7 @@ type RecipeFormProps = {
 export function RecipeForm({ draftName, initial }: RecipeFormProps) {
   const router = useRouter();
   const showToast = useToast();
-  const categories = useCategories().data?.categories;
+  const categories = useCategories().data;
 
   const [form, setForm] = useState(initial.form);
   const [base, setBase] = useState(initial.base);

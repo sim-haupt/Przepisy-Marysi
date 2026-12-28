@@ -12,15 +12,16 @@ Update this file at the end of every phase.
 | 4     | Design system, dark mode, text size, reusable components                                | Done    |
 | 5     | Application shell, navigation, recipe collection, basic search, favourites              | Done    |
 | 6     | Manual recipe creation, editing and viewing                                             | Done    |
-| 7     | Private photo storage, preservation of original photographs                             | Planned |
-| 8     | Recipe recognition, multiple photographs and recipes, translation, review before saving | Planned |
-| 9     | Managing categories and tags, 30-day trash, filter by tag, autocomplete, misspelling    | Planned |
-| 10    | Ingredient checklists, timers, text-to-speech, wake lock, printing                      | Planned |
-| 11    | Offline access                                                                          | Planned |
-| 12    | Optional AI-generated dish photographs                                                  | Planned |
-| 13    | Backup and restoration, final accessibility and reliability review                      | Planned |
+| 7     | Categories, tags and favourites: managing, choosing, autocomplete                       | Done    |
+| 8     | Private photo storage, preservation of original photographs                             | Planned |
+| 9     | Recipe recognition, multiple photographs and recipes, translation, review before saving | Planned |
+| 10    | 30-day trash, filter by tag, autocomplete of the search, misspelling                    | Planned |
+| 11    | Ingredient checklists, timers, text-to-speech, wake lock, printing                      | Planned |
+| 12    | Offline access                                                                          | Planned |
+| 13    | Optional AI-generated dish photographs                                                  | Planned |
+| 14    | Backup and restoration, final accessibility and reliability review                      | Planned |
 
-The order of phases 5 to 12 is a proposal. The prompt for each phase decides what is built.
+The order of phases 8 to 14 is a proposal. The prompt for each phase decides what is built.
 
 ## Phase 1: foundation (2026-12-28)
 
@@ -260,3 +261,46 @@ Run on Linux with Node.js 24 and PostgreSQL 16:
 - There is no drag and drop. Buttons change the order.
 - Ingredient groups cannot be moved as a whole.
 - Drafts stay on the device where they were typed. Losing access to the cookbook deletes them.
+
+## Phase 7: categories, tags and favourites (2026-12-28)
+
+### Built
+
+- "Kategorie" and "Tagi" in "Więcej": add, rename and delete, with the number of recipes in each
+  category and a way to them
+- A new category inside the recipe form, without leaving it
+- Tags as chips in the form, with suggestions from existing tags
+- `POST`, `PUT` and `DELETE` for `/categories` and `/tags`, with protection against repeated names
+- Changes appear at once in loaded recipes, filters and unfinished forms
+- The heart and "Ulubione" exist since phase 5. New are the words of the empty page, and the right
+  state after several quick presses that fail
+- The first page names the chosen categories, and ignores one that has been deleted
+
+### Verified
+
+Run on Linux with Node.js 24 and PostgreSQL 16:
+
+- Formatting, lint, type checking and both production builds
+- 92 unit tests, 141 integration tests and 97 end-to-end tests in Chromium, through the real
+  pages, API and database
+- In these: deleting a category and a tag leaves every recipe with its text, heart and other
+  categories, equal names with other capitals or spaces, simultaneous requests, lost connections in
+  the dialogs, and a favourite after a reload
+- The two new pages at 320, 390, 768 and 1280 px, in light with standard text and in dark with the
+  largest: nothing wider than the screen, no target below 48 px, no automatically detectable
+  accessibility problem
+- By eye: the new pages, dialogs and form sections at 390 px in both of these looks, and the list of
+  categories at 820 px
+
+### Not verified
+
+- Safari, Firefox, real phones and tablets, and their keyboards over the new dialogs
+- Screen readers with a person listening
+
+### Known limitations
+
+- Deleting a category or a tag cannot be undone. The recipes stay, but no longer belong to it.
+- The collection cannot be filtered by tag yet.
+- Categories cannot be put into another order. A new one comes last.
+- A device that is open elsewhere sees changes when it loads its lists again, after a minute at the
+  earliest.

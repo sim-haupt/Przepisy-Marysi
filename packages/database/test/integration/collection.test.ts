@@ -3,7 +3,6 @@ import {
   createRecipe,
   findRecipes,
   listCategories,
-  listUsedCategoryIds,
   moveRecipeToTrash,
   type RecipeSelection,
   setFavourite,
@@ -90,9 +89,6 @@ it("narrows by categories and favourites", async () => {
     soups!.name,
     mains!.name,
   ]);
-  expect((await listUsedCategoryIds(db.client)).sort()).toEqual(
-    [breakfast!.id, soups!.id, mains!.id].sort(),
-  );
 });
 
 it("returns the collection in parts without gaps, also for equal names", async () => {

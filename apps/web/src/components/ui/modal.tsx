@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useEffectEvent, useId, useRef } from "react";
 import { Button } from "./button";
+import { FieldError } from "./field";
 
 type ModalProps = {
   open: boolean;
@@ -42,9 +43,9 @@ function Modal({
 
     element.showModal();
     // Start at the title, so that a screen reader reads from the top. A dialog can choose
-    // another place, such as the button that changes nothing.
+    // another place: the button that changes nothing, or its only field.
     const start =
-      element.querySelector<HTMLElement>("[data-initial-focus] button") ??
+      element.querySelector<HTMLElement>("[data-initial-focus] :is(input, button)") ??
       element.querySelector<HTMLElement>("[data-dialog-title]");
     start?.focus();
 
@@ -158,6 +159,8 @@ type ConfirmDialogProps = Omit<ModalProps, "children"> & {
   onConfirm: () => void;
   destructive?: boolean;
   pending?: boolean;
+  /** Why the action has failed. The question stays open. */
+  error?: string;
 };
 
 /** Asks before something important. The focus starts on the button that changes nothing. */
@@ -168,11 +171,15 @@ export function ConfirmDialog({
   onConfirm,
   destructive = false,
   pending = false,
+  error,
   ...props
 }: ConfirmDialogProps) {
   return (
     <Modal {...props} role="alertdialog" describedByContent className={CENTERED}>
       <p>{children}</p>
+      <div role="alert" className="empty:hidden">
+        {error && <FieldError>{error}</FieldError>}
+      </div>
       <Actions>
         <Button
           variant={destructive ? "destructive" : "primary"}

@@ -86,3 +86,48 @@ it("fills the heart at once and turns it back when saving fails", async () => {
   expect(await screen.findByRole("alert")).toHaveTextContent("Brak połączenia.");
   expect(heart).toHaveAccessibleName("Do ulubionych: Przepis 1");
 });
+
+it("shows what is really saved when several quick presses fail", async () => {
+  const waiting: (() => void)[] = [];
+  let saved = false;
+  let isOnline = false;
+  show((_url, init) => {
+    if (init.method !== "PUT") {
+      return Response.json({ recipes: [{ ...recipe(1), isFavourite: saved }], total: 1 });
+    }
+    const { isFavourite } = JSON.parse(init.body as string) as { isFavourite: boolean };
+    return new Promise((resolve, reject) => {
+      waiting.push(() => {
+        if (!isOnline) return reject(new TypeError("offline"));
+        saved = isFavourite;
+        resolve(Response.json({ ...recipe(1), isFavourite }));
+      });
+    });
+  });
+  const heart = await screen.findByRole("button", { name: "Do ulubionych: Przepis 1" });
+  const pressAndExpect = async (label: string) => {
+    await userEvent.click(heart);
+    await waitFor(() => expect(heart).toHaveAccessibleName(`${label}: Przepis 1`));
+  };
+  const answer = async (number: number) => {
+    await waitFor(() => expect(waiting).toHaveLength(number));
+    waiting[number - 1]!();
+  };
+
+  await pressAndExpect("Ulubiony");
+  await pressAndExpect("Do ulubionych");
+  await answer(1);
+  await answer(2);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Brak połączenia.");
+  expect(heart).toHaveAccessibleName("Do ulubionych: Przepis 1");
+
+  // The first press is saved, and only the second one fails.
+  isOnline = true;
+  await pressAndExpect("Ulubiony");
+  await pressAndExpect("Do ulubionych");
+  await answer(3);
+  await waitFor(() => expect(waiting).toHaveLength(4));
+  isOnline = false;
+  await answer(4);
+  await waitFor(() => expect(heart).toHaveAccessibleName("Ulubiony: Przepis 1"));
+});

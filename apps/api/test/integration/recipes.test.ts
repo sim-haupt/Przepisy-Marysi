@@ -126,7 +126,9 @@ it("combines search, categories, order and parts of the list", async () => {
   expect((await list(`${both}&search=zupa%2007`)).recipes).toHaveLength(1);
 
   const answer = categoriesEndpoint.response.parse((await get("/categories")).json());
-  expect(answer.categories.filter(({ isUsed }) => isUsed)).toHaveLength(2);
+  expect(answer.categories.filter(({ recipeCount }) => recipeCount === 13)).toHaveLength(
+    2,
+  );
   expect(answer.categories).toHaveLength(categories.length);
 });
 

@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
-import { type RecipeSelection, useCategories } from "@/lib/recipes";
+import { useCategories } from "@/lib/labels";
+import type { RecipeSelection } from "@/lib/recipes";
 import { Button } from "../ui/button";
 import { ChipList, FilterChip, ListControl } from "../ui/chips";
 import { RadioGroup } from "../ui/choice";
@@ -66,8 +67,8 @@ function CategoryFilter({
   }
 
   // A category without recipes would only lead to an empty list.
-  const useful = data.categories.filter(
-    ({ id, isUsed }) => isUsed || selected.includes(id),
+  const useful = data.filter(
+    ({ id, recipeCount }) => recipeCount > 0 || selected.includes(id),
   );
   if (useful.length === 0) {
     return <p>Żaden przepis nie ma jeszcze kategorii.</p>;

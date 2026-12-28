@@ -37,10 +37,12 @@ it("an icon button always has a name", () => {
     <>
       <IconButton icon="edit" label="Popraw" />
       <IconButton icon="close" label="Wyczyść" labelHidden />
+      <IconButton icon="delete" label="Usuń" about="Zupy" />
     </>,
   );
   expect(screen.getByRole("button", { name: "Popraw" })).toHaveTextContent("Popraw");
   expect(screen.getByRole("button", { name: "Wyczyść" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Usuń: Zupy" })).toHaveTextContent("Usuń");
 });
 
 it("a field connects its label, hint and error", () => {
@@ -94,7 +96,7 @@ it("choices report their state", async () => {
 
   await userEvent.click(screen.getByRole("button", { name: "Zupy", pressed: true }));
   expect(onToggle).toHaveBeenCalledOnce();
-  await userEvent.click(screen.getByRole("button", { name: "Usuń etykietę Wigilia" }));
+  await userEvent.click(screen.getByRole("button", { name: "Usuń tag Wigilia" }));
   expect(onRemove).toHaveBeenCalledOnce();
 });
 

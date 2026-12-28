@@ -123,24 +123,3 @@ export const favouriteEndpoint = defineEndpoint({
   body: z.object({ isFavourite: z.boolean() }),
   response: recipeSummarySchema,
 });
-
-export const categoriesEndpoint = defineEndpoint({
-  method: "GET",
-  path: "/categories",
-  response: z.object({
-    categories: z.array(
-      z.object({
-        id: z.uuid(),
-        name: z.string(),
-        /** False while choosing the category would lead to an empty list. */
-        isUsed: z.boolean(),
-      }),
-    ),
-  }),
-});
-
-export const tagsEndpoint = defineEndpoint({
-  method: "GET",
-  path: "/tags",
-  response: z.object({ tags: z.array(z.object({ id: z.uuid(), name: z.string() })) }),
-});

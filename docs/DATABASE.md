@@ -93,6 +93,7 @@ and is meant for offline copies.
 
 - `publishNewRecipe` saves a new recipe once under an id from the caller. `updateRecipe` keeps the
   ids of groups, ingredients and steps that already belong to the recipe.
+- `listCategories` also counts the published recipes outside the trash in each category.
 - `ensureTags` returns the ids of tags by name and creates missing ones.
 - `findSimilarRecipes` finds published recipes that may be the same as a new one: the same words
   in the name, a similar name with mostly the same ingredients, or a long list of the same

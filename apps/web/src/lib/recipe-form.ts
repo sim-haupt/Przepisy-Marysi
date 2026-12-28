@@ -102,7 +102,26 @@ export function toRecipeInput(form: RecipeForm): RecipeInput {
 }
 
 /** Two forms with the same fingerprint save the same recipe. */
-export const fingerprint = (form: RecipeForm) => JSON.stringify(toRecipeInput(form));
+export const fingerprint = (form: RecipeForm) => write(toRecipeInput(form));
+
+/** Categories and tags have no order of their own. */
+const write = (recipe: RecipeInput) =>
+  JSON.stringify({
+    ...recipe,
+    categoryIds: recipe.categoryIds.toSorted(),
+    tags: recipe.tags.toSorted(),
+  });
+
+export type RecipeLabels = Pick<RecipeInput, "categoryIds" | "tags">;
+
+/** The fingerprint of the same recipe after a category or a tag was renamed or deleted. */
+export function changeFingerprint(
+  fingerprint: string,
+  change: (labels: RecipeLabels) => RecipeLabels,
+): string {
+  const recipe = JSON.parse(fingerprint) as RecipeInput;
+  return write({ ...recipe, ...change(recipe) });
+}
 
 // --- Lists of lines ---------------------------------------------------------
 
@@ -263,6 +282,29 @@ export function withTag(form: RecipeForm, known: string[] = []): RecipeForm {
     ? form.tags
     : [...form.tags, known.find(isSame) ?? tag];
   return { ...form, tags, newTag: "" };
+}
+
+/** Small letters without accents, because "swieta" should find "Święta". */
+const plain = (text: string) =>
+  normalizeName(text).normalize("NFD").replace(/\p{M}/gu, "").replaceAll("ł", "l");
+
+const MAX_SUGGESTIONS = 8;
+
+/**
+ * Existing tags that fit what is typed and are not chosen yet. Tags with a word that starts
+ * like this come first. Without any text, the first tags of the alphabet.
+ */
+export function suggestTags({ newTag, tags }: RecipeForm, known: string[]): string[] {
+  const chosen = new Set(tags.map(normalizeName));
+  const typed = plain(newTag);
+  const startsAWord = (tag: string) => ` ${plain(tag)}`.includes(` ${typed}`);
+  const fitting = known.filter(
+    (tag) => !chosen.has(normalizeName(tag)) && plain(tag).includes(typed),
+  );
+  return [
+    ...fitting.filter(startsAWord),
+    ...fitting.filter((tag) => !startsAWord(tag)),
+  ].slice(0, MAX_SUGGESTIONS);
 }
 
 // --- Checks -----------------------------------------------------------------
