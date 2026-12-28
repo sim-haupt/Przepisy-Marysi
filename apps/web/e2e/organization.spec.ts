@@ -111,7 +111,8 @@ test("a category is created in the form, renamed and deleted, and its recipe sta
   await openFromMore(page, "Kategorie");
   await expect(row(page, category)).toContainText("1 przepis");
   await row(page, category).getByRole("link").click();
-  await expect(page.getByText(`Kategoria: ${category}. Znaleziono: 1`)).toBeVisible();
+  await expect(button(page, `Usuń filtr ${category}`)).toBeVisible();
+  await expect(page.getByText("Znaleziono: 1 przepis")).toBeVisible();
   await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
 
   // The new name is on pages that were loaded before.

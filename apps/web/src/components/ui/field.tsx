@@ -1,7 +1,6 @@
 "use client";
 
 import { type ComponentProps, type ReactNode, useEffect, useId, useRef } from "react";
-import { IconButton } from "./button";
 import { Icon } from "./icon";
 
 type FieldTexts = {
@@ -202,6 +201,7 @@ type SearchInputProps = Omit<
   onChange: (value: string) => void;
 };
 
+/** With `role="combobox"` and its attributes, the field can offer suggestions. */
 export function SearchInput({
   label,
   labelHidden,
@@ -227,22 +227,24 @@ export function SearchInput({
             {...props}
             {...control}
             ref={input}
-            type="search"
+            type={props.role === "combobox" ? "text" : "search"}
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            className={`${CONTROL} min-h-16 appearance-none py-2 pl-12 text-ellipsis ${value ? "pr-14" : "pr-3"}`}
+            className={`${CONTROL} min-h-16 appearance-none py-2 pl-12 text-ellipsis ${value ? "pr-17" : "pr-3"}`}
           />
           {value && (
             <span className="absolute inset-y-0 right-1 flex items-center">
-              <IconButton
-                icon="close"
-                label="Wyczyść wyszukiwanie"
-                labelHidden
+              <button
+                type="button"
+                aria-label="Wyczyść wyszukiwanie"
                 onClick={() => {
                   onChange("");
                   input.current?.focus();
                 }}
-              />
+                className="inline-flex size-14 cursor-pointer items-center justify-center rounded-control text-primary transition-colors hover:bg-soft focus-visible:-outline-offset-3"
+              >
+                <Icon name="close" size="large" />
+              </button>
             </span>
           )}
         </div>

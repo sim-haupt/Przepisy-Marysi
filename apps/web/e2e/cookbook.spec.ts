@@ -9,7 +9,7 @@ const cards = (page: Page) =>
   page.getByRole("list", { name: "Przepisy" }).locator("article");
 const recipe = (page: Page, name: string) =>
   page.getByRole("link", { name, exact: true });
-const search = (page: Page) => page.getByRole("searchbox");
+const search = (page: Page) => page.getByRole("combobox");
 
 async function openBook(page: Page, path = "/") {
   await page.goto(path);
@@ -44,9 +44,12 @@ test("the first page shows the recipes at once", async ({ page }) => {
 test("the way back leads to the same search, filter and place", async ({ page }) => {
   await openBook(page);
   await page.getByRole("button", { name: "Sortowanie" }).click();
-  await page.getByText("Według nazwy").click();
+  const sheet = page.getByRole("dialog", { name: "Sortowanie" });
+  await expect(sheet.getByRole("radio")).toHaveCount(4);
+  await expect(sheet.getByRole("radio", { name: "Ostatnio dodane" })).toBeChecked();
+  await sheet.getByText("Alfabetycznie Z–A").click();
+  await sheet.getByText("Alfabetycznie A–Z").click();
   await page.getByRole("button", { name: "Zamknij" }).click();
-  await expect(page).toHaveURL("/?kolejnosc=nazwa");
 
   const more = page.getByRole("button", { name: "Pokaż więcej" });
   await more.click();
@@ -66,11 +69,18 @@ test("the way back leads to the same search, filter and place", async ({ page })
   await expect(back, "the start of the page is visible").toBeInViewport({ ratio: 1 });
   await back.click();
 
-  await expect(page).toHaveURL("/?kolejnosc=nazwa");
+  await expect(page).toHaveURL("/");
   await expect(cards(page)).toHaveCount(count);
   await expect
     .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - place))
     .toBeLessThan(5);
+
+  // The order is remembered on the device.
+  const first = await cards(page).first().getByRole("link").innerText();
+  await page.reload();
+  await expect(cards(page).first().getByRole("link")).toHaveText(first);
+  await page.getByRole("button", { name: "Sortowanie" }).click();
+  await expect(page.getByRole("radio", { name: "Alfabetycznie A–Z" })).toBeChecked();
 });
 
 test("a recipe opened directly leads back to the collection", async ({ page }) => {
@@ -89,7 +99,7 @@ test("search finds names and ingredients, and can be undone", async ({ page }) =
   await expect(recipe(page, "Żurek na domowym zakwasie")).toBeVisible();
   await expect(recipe(page, "Bigos")).toBeHidden();
   await expect(page).toHaveURL("/?szukaj=zurek");
-  await expect(page.locator("main").getByRole("status")).toContainText("Znaleziono:");
+  await expect(page.locator("main").getByText(/^Znaleziono: \d+ przepis/)).toBeVisible();
 
   await search(page).fill("rodzynek 1 kg twarogu");
   await expect(recipe(page, "Sernik z rodzynkami")).toBeVisible();
@@ -99,9 +109,12 @@ test("search finds names and ingredients, and can be undone", async ({ page }) =
 
   await search(page).fill("qqqq");
   await expect(
-    page.getByRole("heading", { name: "Nie ma takiego przepisu" }),
+    page.getByRole("heading", { name: "Nie znaleziono przepisów." }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Pokaż wszystkie przepisy" }).click();
+  await expect(page.getByText("Spróbuj wpisać inną nazwę lub składnik.")).toBeVisible();
+  expect(await problems(page)).toEqual([]);
+  // The one in the field has the same name and does the same.
+  await page.getByRole("button", { name: "Wyczyść wyszukiwanie" }).last().click();
   await expect(search(page)).toHaveValue("");
   await expect(cards(page)).toHaveCount(24);
   await expect(page).toHaveURL("/");
@@ -112,7 +125,7 @@ test("filters narrow the list and stay visible in the button", async ({ page }) 
   await page.getByRole("button", { name: "Filtry" }).click();
   const sheet = page.getByRole("dialog", { name: "Filtry" });
   await sheet.getByRole("button", { name: "Dania rybne" }).click();
-  await sheet.getByRole("button", { name: "Pokaż przepisy" }).click();
+  await sheet.getByRole("button", { name: /^Pokaż \d+ przepis/ }).click();
   await expect(page.getByRole("button", { name: "Filtry (1)" })).toBeVisible();
   await expect(recipe(page, "Ryba po grecku")).toBeVisible();
   await expect(recipe(page, "Bigos")).toBeHidden();

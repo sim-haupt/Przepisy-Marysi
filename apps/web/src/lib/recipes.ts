@@ -8,6 +8,7 @@ import {
   type RecipeOrder,
   recipesEndpoint,
   type RecipeSummary,
+  suggestionsEndpoint,
   updateRecipeEndpoint,
 } from "@przepisy/shared";
 import {
@@ -26,7 +27,10 @@ import { fingerprint, formFromRecipe } from "./recipe-form";
 
 export type RecipeSelection = {
   search: string;
+  /** Recipes in any of these categories. */
   categoryIds: string[];
+  /** And with any of these tags. */
+  tagIds: string[];
   order: RecipeOrder;
   onlyFavourites: boolean;
 };
@@ -34,7 +38,8 @@ export type RecipeSelection = {
 export const ALL_RECIPES: RecipeSelection = {
   search: "",
   categoryIds: [],
-  order: "edited",
+  tagIds: [],
+  order: "newest",
   onlyFavourites: false,
 };
 
@@ -67,6 +72,7 @@ export function useRecipes(selection: RecipeSelection) {
         query: {
           search: selection.search || undefined,
           category: selection.categoryIds,
+          tag: selection.tagIds,
           favourites: selection.onlyFavourites ? "true" : undefined,
           order: selection.order,
           offset: pageParam,
@@ -89,6 +95,30 @@ export function useRecipes(selection: RecipeSelection) {
     recipes: query.data && [...unique.values()],
     total: query.data?.pages.at(-1)?.total,
   };
+}
+
+/**
+ * Suggestions for what has been typed. A newer text cancels the request for the older one, whose
+ * suggestions stay until the new ones arrive. A failure stays silent: the list below reports it.
+ */
+export function useSearchSuggestions(text: string, { enabled }: { enabled: boolean }) {
+  return useQuery({
+    queryKey: ["search-suggestions", text],
+    queryFn: ({ signal }) =>
+      api.request(suggestionsEndpoint, { signal, query: { text } }),
+    enabled: enabled && text !== "",
+    networkMode: "always",
+    staleTime: 10_000,
+    gcTime: 60_000,
+    retry: false,
+    placeholderData: (previous, query) => {
+      const before = query?.queryKey[1];
+      // For a new word, the old suggestions would be wrong.
+      return before && (text.startsWith(before) || before.startsWith(text))
+        ? previous
+        : undefined;
+    },
+  });
 }
 
 /** Changes recipes wherever they are loaded, so that every page shows it at once. */

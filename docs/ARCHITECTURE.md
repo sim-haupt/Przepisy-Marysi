@@ -114,11 +114,12 @@ Pages outside it use `StandalonePage`.
 
 ### The recipe collection
 
-`GET /recipes` returns 24 recipes at a time, with search, categories, favourites and order in its
-query. `src/lib/recipes.ts` holds every request of the web app for recipes.
+`GET /recipes` returns 24 recipes at a time, with search, categories, tags, favourites and order in
+its query. `src/lib/recipes.ts` holds every request of the web app for recipes.
 
-- Search, filters and order are in the address of the first page (`/?szukaj=…`), so the back
+- Search and filters are in the address of the first page (`/?szukaj=…`), so the back
   button and a reload find them again. Typing replaces the entry in the browser history.
+- The order is remembered on the device (`src/lib/recipe-order.ts`), not in the address.
 - Loaded lists stay in memory for a day. On the way back from a recipe the list is complete at
   once, and the browser returns to the old place on the page. A reload starts with the first 24.
 - The heart answers before the API does. If saving fails, it returns to what the API said last and
@@ -130,6 +131,22 @@ query. `src/lib/recipes.ts` holds every request of the web app for recipes.
 exactly those out again. `clean` removes what the end-to-end tests have written. The command refuses any other database, and builds do not contain it.
 
 Files named `page.dev.tsx` are pages only in `next dev`. The design system preview is one.
+
+### Search
+
+`packages/shared/src/search.ts` decides which words are the same: accents, small words, forms and
+misspellings. It needs neither a server nor a database, so an offline search can use `searchTerms`,
+`matchesTerm` and `correctTerm`. [DATABASE.md](DATABASE.md) describes the part in PostgreSQL.
+
+- Names, ingredients and tags are searched, and every word has to be found. Words are combined with
+  "and". Filters of one kind are combined with "or", different kinds with "and".
+- Better matches come first: the exact name, its beginning, a part of it, then ingredients and tags.
+  The chosen order decides among equally good ones.
+- `GET /search-suggestions` returns a few recipes, ingredients and tags. `ingredientName` turns
+  "1,5 kg kwaśnych jabłek" into "Kwaśne jabłka" with a list of common ingredients. Others are shown
+  as they were written.
+- `RecipeSearch` waits 200 ms before it asks for suggestions and 300 ms before it searches. A newer
+  text cancels the request for the older one.
 
 ### Adding and editing a recipe
 

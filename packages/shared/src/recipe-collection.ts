@@ -5,9 +5,9 @@ import { recipeInputSchema } from "./recipe";
 /** How many recipes one request returns. Fills complete rows of two, three or four. */
 export const RECIPES_PER_PAGE = 24;
 
-export const recipeOrderSchema = z.enum(["edited", "name"]);
+export const recipeOrderSchema = z.enum(["newest", "oldest", "name", "name-reversed"]);
 
-/** "edited" puts the last edited recipe first, "name" follows the Polish alphabet. */
+/** By the date when a recipe was added, or by its name in the Polish alphabet. */
 export type RecipeOrder = z.infer<typeof recipeOrderSchema>;
 
 /** What a list shows of a recipe. */
@@ -58,19 +58,30 @@ export type SimilarRecipe = z.infer<typeof similarRecipeSchema>;
 
 const recipeIdSchema = z.object({ id: z.uuid() });
 
+/** Ids in a query. A single one arrives without a list. */
+const idListSchema = z
+  .union([z.uuid().transform((id) => [id]), z.array(z.uuid()).max(100)])
+  .default([]);
+
+const searchTextSchema = z.string().trim().max(200);
+
 /** Published recipes outside the trash. */
 export const recipesEndpoint = defineEndpoint({
   method: "GET",
   path: "/recipes",
   query: z.object({
-    /** Every word has to occur in the name or in an ingredient. */
-    search: z.string().trim().max(200).default(""),
-    /** Recipes in any of these categories. A single one arrives without a list. */
-    category: z
-      .union([z.uuid().transform((id) => [id]), z.array(z.uuid()).max(100)])
-      .default([]),
+    /**
+     * Every word has to occur in the name, an ingredient or a tag. Other forms of a word and
+     * missing accents are found too, and misspelled words if nothing else is.
+     */
+    search: searchTextSchema.default(""),
+    /** Recipes in any of these categories. */
+    category: idListSchema,
+    /** Recipes with any of these tags. */
+    tag: idListSchema,
     favourites: z.literal("true").optional(),
-    order: recipeOrderSchema.default("edited"),
+    /** In a search, better matches still come first. */
+    order: recipeOrderSchema.default("newest"),
     offset: z.coerce.number<string | number>().int().min(0).max(1_000_000).default(0),
   }),
   response: z.object({
@@ -79,6 +90,23 @@ export const recipesEndpoint = defineEndpoint({
     total: z.int().min(0),
   }),
 });
+
+const namedSchema = z.object({ id: z.uuid(), name: z.string() });
+
+/** A few recipes, ingredients and tags that fit what has been typed so far. */
+export const suggestionsEndpoint = defineEndpoint({
+  method: "GET",
+  path: "/search-suggestions",
+  query: z.object({ text: searchTextSchema }),
+  response: z.object({
+    recipes: z.array(namedSchema),
+    /** Short names, such as "Sok jabłkowy". Searching for one finds its recipes. */
+    ingredients: z.array(z.string()),
+    tags: z.array(namedSchema),
+  }),
+});
+
+export type SearchSuggestions = z.infer<typeof suggestionsEndpoint.response>;
 
 export const recipeEndpoint = defineEndpoint({
   method: "GET",
