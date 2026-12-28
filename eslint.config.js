@@ -34,6 +34,10 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
   {
+    files: ["apps/web/public/service-worker.js"],
+    languageOptions: { globals: globals.serviceworker },
+  },
+  {
     files: ["apps/web/**/*.{ts,tsx}"],
     extends: [
       next.configs["core-web-vitals"],

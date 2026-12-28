@@ -1,3 +1,4 @@
+export * from "./collection-search";
 export * from "./contract";
 export * from "./device-session";
 export * from "./dish-images";
@@ -8,6 +9,7 @@ export * from "./ingredient-names";
 export * from "./labels";
 export * from "./media";
 export * from "./names";
+export * from "./offline-copy";
 export * from "./photos";
 export * from "./recipe";
 export * from "./recognition";

@@ -3,14 +3,15 @@
 import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
-import { readDraft, removeDraft } from "@/lib/recipe-drafts";
+import { readDraft, removeDraft, useDrafts, waitingDraftName } from "@/lib/recipe-drafts";
 import { fingerprint, formFromRecipe } from "@/lib/recipe-form";
 import { useRecipeToEdit } from "@/lib/recipes";
 import { TopBar } from "../../shell/top-bar";
-import { Button, ButtonLink } from "../../ui/button";
+import { Button } from "../../ui/button";
 import { ErrorMessage, LoadingIndicator } from "../../ui/feedback";
 import { PageHeading } from "../../ui/headings";
 import { ReadingColumn } from "../../ui/page";
+import { KeptRecipe } from "./new-recipe";
 import { RecipeForm } from "./recipe-form";
 import { UnfinishedRecipe } from "./unfinished-recipe";
 
@@ -40,6 +41,7 @@ export function EditRecipe() {
         <div className="mt-6">
           <UnfinishedRecipe
             isEdit
+            waiting={draft.waiting}
             name={draft.form.name}
             resume={
               <Button icon="edit" onClick={() => setIsResumed(true)}>
@@ -84,23 +86,14 @@ function SavedRecipeForm({ id }: { id: string }) {
   );
 }
 
-/** The unfinished edit of a recipe on the page of this recipe, if there is one. */
+/** What this device has of a recipe and the cookbook does not, on the page of this recipe. */
 export function UnfinishedEdit({ id }: { id: string }) {
-  const [draft, setDraft] = useState(() => readDraft(id));
-  if (!draft) return null;
-  return (
-    <UnfinishedRecipe
-      isEdit
-      name={draft.form.name}
-      resume={
-        <ButtonLink icon="edit" href={`${formPath(id)}?${RESUME}`}>
-          Wróć do przepisu
-        </ButtonLink>
-      }
-      onDiscard={() => {
-        removeDraft(id);
-        setDraft(null);
-      }}
-    />
-  );
+  const kept = useDrafts(() => {
+    const names = [id, waitingDraftName({ base: null, recipeId: id })];
+    return names
+      .map((name) => ({ name, draft: readDraft(name) }))
+      .find((one) => one.draft !== null);
+  }, id);
+  if (!kept?.draft) return null;
+  return <KeptRecipe kept={{ name: kept.name, draft: kept.draft }} />;
 }

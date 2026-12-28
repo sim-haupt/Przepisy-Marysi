@@ -1,10 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
 import {
+  parseSearch,
   publishedRecipeSchema,
   type PhotoRole,
   type RecipeContent,
   type RecipeOrder,
   type RecipeStatus,
+  type Search,
   toErrorIssues,
 } from "@przepisy/shared";
 import {
@@ -14,13 +16,7 @@ import {
   VersionConflictError,
 } from "./errors";
 import { Prisma } from "./generated/client";
-import {
-  correctSearch,
-  IN_COLLECTION,
-  parseSearch,
-  rankedRecipes,
-  type Search,
-} from "./search";
+import { correctSearch, IN_COLLECTION, rankedRecipes } from "./search";
 import { type DatabaseClient, inTransaction, type Transaction } from "./transaction";
 
 const byPosition = { orderBy: { position: "asc" } } as const;
@@ -90,6 +86,18 @@ export async function getRecipe(db: DatabaseClient, id: string): Promise<Recipe>
   const recipe = await db.recipe.findUnique({ where: { id }, include: recipeInclude });
   if (!recipe) throw new RecordNotFoundError(`Recipe ${id} does not exist`);
   return toRecipe(recipe);
+}
+
+/** Published recipes outside the trash. Ids that are not among them are left out. */
+export async function getCollectionRecipes(
+  db: DatabaseClient,
+  ids: string[],
+): Promise<Recipe[]> {
+  const recipes = await db.recipe.findMany({
+    where: { id: { in: ids }, status: "PUBLISHED", deletedAt: null },
+    include: recipeInclude,
+  });
+  return recipes.map(toRecipe);
 }
 
 /** Lists recipes without their text, newest edit first. */
@@ -226,7 +234,8 @@ export async function createRecipe(
 /**
  * Publishes a new recipe under an id chosen by the caller, once. A repeated call returns the
  * recipe that the first one saved. If the user has changed the text in between, because the
- * first answer got lost, the recipe gets the new text.
+ * first answer got lost, the recipe gets the new text. A recipe that was moved to the trash in
+ * between stays there.
  */
 export function publishNewRecipe(
   db: DatabaseClient,
@@ -240,6 +249,7 @@ export function publishNewRecipe(
       return createRecipe(tx, content, "PUBLISHED", id);
     }
     const saved = await getRecipe(tx, id);
+    if (saved.deletedAt) throw new RecordNotFoundError(`Recipe ${id} is in the trash`);
     const isSame =
       isDeepStrictEqual(
         comparable(recipeContent(saved)),

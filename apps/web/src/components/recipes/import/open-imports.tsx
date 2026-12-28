@@ -4,6 +4,7 @@ import type { Recognition } from "@przepisy/shared";
 import { useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import { draftName } from "@/lib/import-review";
+import { useConnection } from "@/lib/offline/connection";
 import { removeReviewDrafts } from "@/lib/recipe-drafts";
 import {
   importPath,
@@ -19,8 +20,10 @@ import { ConfirmDialog } from "../../ui/modal";
 /** Imports that the user has started and not finished. */
 export function OpenImports() {
   const { data, error, isFetching, refetch } = useOpenRecognitions();
+  const isOnline = useConnection() === "online";
   if (!data) {
-    if (!error) return null;
+    // Without a connection, the page says so already.
+    if (!error || !isOnline) return null;
     return (
       <div className="flex flex-wrap items-center gap-x-4">
         <FieldError>Nie wiadomo, czy są tu niedokończone odczyty.</FieldError>

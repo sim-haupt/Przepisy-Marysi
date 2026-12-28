@@ -2,7 +2,9 @@ import { beforeEach, expect, it } from "vitest";
 import {
   changeLabelsInDrafts,
   readDraft,
+  readKeptRecipes,
   type RecipeDraft,
+  waitingDraftName,
   writeDraft,
 } from "./recipe-drafts";
 import { emptyForm, fingerprint } from "./recipe-form";
@@ -60,4 +62,26 @@ it("reads drafts from before there were photographs", () => {
     JSON.stringify({ form, base: null, recipeId: id(1) }),
   );
   expect(readDraft("new")!.form).toMatchObject({ dishPhoto: null, originalPhotos: [] });
+});
+
+it("keeps apart what is unfinished and what waits for a connection", () => {
+  const draft = { form: { ...emptyForm(), name: "Sernik" }, base: null, recipeId: id(1) };
+  const waiting = { problem: null, allowSimilar: false };
+  writeDraft("new", draft);
+  writeDraft(waitingDraftName(draft), { ...draft, waiting });
+  writeDraft(id(2), {
+    ...draft,
+    recipeId: id(2),
+    base: { version: 1, fingerprint: "" },
+  });
+  expect(readKeptRecipes()).toEqual([
+    { name: `new:${id(1)}`, draft: { ...draft, waiting } },
+  ]);
+});
+
+it("does not touch a draft from a newer version of the app", () => {
+  const stored = JSON.stringify({ version: 99, something: "else" });
+  localStorage.setItem("recipe-draft:new", stored);
+  expect(readDraft("new")).toBeNull();
+  expect(localStorage.getItem("recipe-draft:new")).toBe(stored);
 });

@@ -494,3 +494,34 @@ replaces a few tokens for its content. Panels are still opaque, and nothing is b
 2026-12-28. Ingredients are free text. `splitIngredient` cuts it into three parts that together are always
 what was written, and marks a known amount at the start, or a single one with a unit later on. "Mąka typ 500"
 and "śmietana 18%" stay as they are. A missing mark is better than a wrong one. Nothing is stored.
+
+## 082: With a connection, the copy on the device is not used
+
+2026-12-28. Showing the copy first would be faster, but could show an old recipe, and hide that access has ended.
+The API decides whenever it answers. The copy is for the time when it does not.
+
+## 083: The service worker is written by hand and knows no recipes
+
+2026-12-28. It is one short file without a library. It keeps the pages, which are the same for everyone. The recipes
+are loaded and stored by the page, which already knows about versions, access and full storage. So no answer
+of the API can slip into a cache by a general rule.
+
+## 084: Deleted recipes are found by comparing all ids
+
+2026-12-28. A list of deletions could be incomplete on a device that was away for months. A few hundred ids and versions
+are small enough to be sent each time, and what is missing there is gone.
+
+## 085: Offline, only the text of recipes can be written
+
+2026-12-28. The brief asks for drafts of recipes. Queues for favourites, categories and photographs would each need their own
+conflicts and explanations. They say instead that they need the internet.
+
+## 086: Unsent recipes stay in `localStorage`
+
+2026-12-28. It writes at once, also when the page closes in the same moment, and IndexedDB does not. Texts are small. The
+copy of the collection, which is large and can be loaded again, is in IndexedDB.
+
+## 087: The copy has no expiry date
+
+2026-12-28. It could limit how long a revoked device stays readable, but it would also take the recipes from the owner on a long
+stay without the internet. Reliability ranks higher, and the limit is documented.

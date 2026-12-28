@@ -25,6 +25,7 @@ const MESSAGES: Record<ApiErrorCode, string> = {
   STORAGE_UNAVAILABLE: "Zdjęcia są chwilowo niedostępne. Spróbuj za chwilę.",
   INTERNAL_ERROR: "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
   NETWORK_ERROR: "Brak połączenia. Sprawdź internet i spróbuj ponownie.",
+  NEEDS_CONNECTION: "Ta funkcja wymaga połączenia z internetem.",
   INVALID_RESPONSE: "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
 };
 

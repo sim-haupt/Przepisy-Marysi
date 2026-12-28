@@ -106,13 +106,14 @@ and is meant for offline copies.
   has changed since.
 - `updatedAt` changes only when the user edits the recipe. Favourites, the trash and changes
   to categories leave it alone.
-- An offline copy can compare the ids and versions of `listRecipes` with its own. A recipe
+- An offline copy compares the ids and versions of `listRecipes` with its own ([OFFLINE.md](OFFLINE.md)). A recipe
   missing from the list was deleted, so no separate record of deletions is needed.
 
 ### Saving
 
 - `publishNewRecipe` saves a new recipe once under an id from the caller. `updateRecipe` keeps the
-  ids of groups, ingredients and steps that already belong to the recipe.
+  ids of groups, ingredients and steps that already belong to the recipe. Neither brings a recipe back
+  from the trash: only `restoreRecipe` does.
 - `listCategories` also counts the published recipes outside the trash in each category.
 - `ensureTags` returns the ids of tags by name and creates missing ones.
 - `findSimilarRecipes` finds published recipes that may be the same as a new one: the same words

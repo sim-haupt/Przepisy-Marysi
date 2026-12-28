@@ -3,6 +3,7 @@ import {
   type DatabaseClient,
   inTransaction,
   listCategories,
+  moveRecipeToTrash,
 } from "@przepisy/database";
 import type { Env } from "../env";
 import { fixtureRecipes } from "./fixture-recipes";
@@ -13,6 +14,9 @@ database on this computer.
   pnpm fixtures add      Add the example recipes that are missing
   pnpm fixtures remove   Remove them again, and nothing else
   pnpm fixtures clean    Remove what the end-to-end tests have written
+  pnpm fixtures trash <id>
+                         Move a recipe of the end-to-end tests to the trash, which the app
+                         cannot do yet
 `;
 
 /** Marks what this command has created. It never touches a recipe without this note. */
@@ -68,6 +72,18 @@ export async function runFixtures(
     await db.tag.deleteMany({ where: { name: { startsWith: TEST_MARK } } });
     await db.category.deleteMany({ where: { name: { startsWith: TEST_MARK } } });
     write(`Removed ${count} recipes of the end-to-end tests.\n`);
+    return 0;
+  }
+  if (rest.length === 1 && command === "trash") {
+    const recipe = await db.recipe.findFirst({
+      where: { id: rest[0], personalNotes: { startsWith: TEST_MARK } },
+    });
+    if (!recipe) {
+      write("There is no such recipe of the end-to-end tests.\n");
+      return 1;
+    }
+    await moveRecipeToTrash(db, recipe.id);
+    write("Moved the recipe to the trash.\n");
     return 0;
   }
   write(USAGE);

@@ -15,6 +15,7 @@ import { deviceSessionRoutes } from "./routes/device-session";
 import { dishImageRoutes } from "./routes/dish-images";
 import { healthRoutes } from "./routes/health";
 import { labelRoutes } from "./routes/labels";
+import { offlineCopyRoutes } from "./routes/offline-copy";
 import { photoRoutes } from "./routes/photos";
 import { recipeRoutes } from "./routes/recipes";
 import { recognitionRoutes } from "./routes/recognitions";
@@ -68,6 +69,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   deviceSessionRoutes(app, options);
   recipeRoutes(app, options.database);
   labelRoutes(app, options.database);
+  offlineCopyRoutes(app, options.database);
   recognitionRoutes(app, {
     client: options.database.client,
     recognition: options.recognition,

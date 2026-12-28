@@ -279,6 +279,7 @@ All are in `apps/web/src/components/ui`.
 | A question before something big         | `ConfirmDialog`                                                              |
 | Good news                               | `useToast()`                                                                 |
 | A problem                               | `ErrorMessage`                                                               |
+| No connection                           | `ConnectionNotice` in the shell, `OnlineOnlyNote` beside what needs it       |
 | Waiting                                 | `LoadingIndicator`, with `Skeleton` below it                                 |
 | Progress that can be measured           | `ProgressBar`                                                                |
 | Nothing there yet                       | `EmptyState`                                                                 |

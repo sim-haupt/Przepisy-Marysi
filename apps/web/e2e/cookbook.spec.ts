@@ -237,6 +237,8 @@ test("a photograph fills the picture of the card", async ({ page }) => {
 });
 
 test("a lost connection is explained in Polish and can be retried", async ({ page }) => {
+  // This device has no copy of the recipes yet, which would be shown instead.
+  await page.route("**/api/offline-copy", (route) => route.abort());
   await page.route("**/api/recipes?*", (route) => route.abort());
   await page.goto("/");
   const retry = page.getByRole("button", { name: "Spróbuj ponownie" });

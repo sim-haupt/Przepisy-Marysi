@@ -9,15 +9,26 @@ import {
 import { api } from "./api";
 import { ApiError } from "./api/client";
 import { removeAllTimers } from "./cooking/timers";
+import { hasCopy } from "./offline/collection-copy";
+import { onlineFirst } from "./offline/online-first";
+import { forgetCopy } from "./offline/synchronize";
 import { removeAllDrafts } from "./recipe-drafts";
 
 export const DEVICE_SESSION_KEY = ["device-session"];
 
-/** Asks the API whether this device is authorized. Asked again when the user returns. */
+/**
+ * Asks the API whether this device is authorized. Asked again when the user returns. Without a
+ * connection, a device that has a copy of the recipes was authorized the last time, and the
+ * cookbook opens with this copy. The next answer of the API decides again.
+ */
 export function useDeviceSession() {
   return useQuery({
     queryKey: DEVICE_SESSION_KEY,
-    queryFn: ({ signal }) => api.request(deviceSessionEndpoint, { signal }),
+    queryFn: ({ signal }) =>
+      onlineFirst(
+        () => api.request(deviceSessionEndpoint, { signal }),
+        async () => ((await hasCopy()) ? { status: "authorized" as const } : null),
+      ),
     // Fail at once without a connection, instead of waiting for one without a word.
     networkMode: "always",
   });
@@ -44,11 +55,11 @@ export function createQueryClient(): QueryClient {
   function handleError(error: Error, key?: QueryKey) {
     if (!isNotAuthorized(error)) return;
     if (key && isSessionKey(key)) {
-      // Access has ended: forget what this device has loaded. Offline access will delete
-      // its stored recipes here too.
+      // Access has ended: forget what this device has loaded and stored.
       queryClient.removeQueries({ predicate: (query) => !isSessionKey(query.queryKey) });
       removeAllDrafts();
       removeAllTimers();
+      void forgetCopy();
     } else {
       void queryClient.invalidateQueries({ queryKey: DEVICE_SESSION_KEY });
     }

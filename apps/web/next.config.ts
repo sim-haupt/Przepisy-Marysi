@@ -14,7 +14,12 @@ function apiUrl(): string {
   return value;
 }
 
+/** Names this build, so that devices notice a new one and keep it for the time offline. */
+const buildVersion =
+  process.env.VERCEL_GIT_COMMIT_SHA ?? new Date().toISOString().replace(/\D/g, "");
+
 const nextConfig: NextConfig = {
+  env: { BUILD_VERSION: buildVersion },
   poweredByHeader: false,
   // Instructions for coding agents live in the AGENTS.md at the repository root.
   agentRules: false,
@@ -37,6 +42,10 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "no-referrer" },
         ],
+      },
+      {
+        source: "/service-worker.js",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
       },
     ]),
 };

@@ -2,8 +2,9 @@ import type { RecipeSummary } from "@przepisy/shared";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { createQueryClient } from "@/lib/device-session";
+import { checkConnection } from "@/lib/offline/connection";
 import { ALL_RECIPES } from "@/lib/recipes";
 import { RecipeList } from "./recipe-list";
 
@@ -33,6 +34,12 @@ function show(firstAnswer: typeof respond) {
     </QueryClientProvider>,
   );
 }
+
+beforeEach(async () => {
+  // Forgets that the connection was lost in the test before.
+  vi.stubGlobal("fetch", () => Promise.resolve(Response.json({})));
+  await checkConnection();
+});
 
 const offline = () => {
   throw new TypeError("Failed to fetch");

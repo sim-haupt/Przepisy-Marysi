@@ -15,7 +15,9 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { api } from "./api";
-import { ApiError } from "./api/client";
+import { isRefusedWith } from "./api/client";
+import { copyOfCategories, copyOfTags } from "./offline/collection-copy";
+import { onlineFirst } from "./offline/online-first";
 import { changeLabelsInDrafts } from "./recipe-drafts";
 import type { RecipeLabels } from "./recipe-form";
 import {
@@ -36,14 +38,21 @@ const KEYS = { category: CATEGORIES_KEY, tag: TAGS_KEY };
 const categoriesQuery = queryOptions({
   ...OPTIONS,
   queryKey: CATEGORIES_KEY,
-  queryFn: async ({ signal }) =>
-    (await api.request(categoriesEndpoint, { signal })).categories,
+  queryFn: ({ signal }) =>
+    onlineFirst(
+      async () => (await api.request(categoriesEndpoint, { signal })).categories,
+      copyOfCategories,
+    ),
 });
 
 const tagsQuery = queryOptions({
   ...OPTIONS,
   queryKey: TAGS_KEY,
-  queryFn: async ({ signal }) => (await api.request(tagsEndpoint, { signal })).tags,
+  queryFn: ({ signal }) =>
+    onlineFirst(
+      async () => (await api.request(tagsEndpoint, { signal })).tags,
+      copyOfTags,
+    ),
 });
 
 export const useCategories = ({ enabled = true } = {}) =>
@@ -61,9 +70,6 @@ export const findLabel = <T extends { name: string }>(
 /** What the API has said last, without waiting for the next drawing of the screen. */
 const loadedLabels = (queryClient: QueryClient, kind: LabelKind) =>
   queryClient.getQueryData<Label[]>(KEYS[kind]);
-
-const isRefusedWith = (error: unknown, code: ApiError["code"]) =>
-  error instanceof ApiError && error.code === code;
 
 /** Creates a label, or renames `label`. */
 export function useSaveLabel(kind: LabelKind) {

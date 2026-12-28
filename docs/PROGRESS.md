@@ -21,7 +21,7 @@ Update this file at the end of every phase.
 | 13    | Redesign of the whole app from two mockups                                                     | Done    |
 | 14    | 30-day trash                                                                                   | Planned |
 | 15    | Timers, text-to-speech, wake lock, printing                                                    | Done    |
-| 16    | Offline access                                                                                 | Planned |
+| 16    | Offline access                                                                                 | Done    |
 | 17    | Backup and restoration, final accessibility and reliability review                             | Planned |
 | 18    | Two colour themes and a refined look from new mockups                                          | Done    |
 
@@ -638,6 +638,46 @@ These need a real phone, best an iPhone and one with Android:
 - Without words for its unit, a time is not found. Neither are "kilka minut", days, or "całą noc".
 - The voice still says some forms wrongly, such as cases that depend on the whole sentence.
 - Where four words do not fit side by side, the controls of the voice are pictures without words.
+
+## Phase 16: offline access (2026-12-28)
+
+### Built
+
+- A service worker that opens every page without a connection. No manifest and no installation
+- A copy of all recipes, categories, tags and photographs on each authorized device, kept up to date by version
+- Reading, search with suggestions, filters, favourites, timers, reading aloud and printing without a connection
+- Recipes written or edited without a connection, sent later, with a decision of the user after a conflict
+- A quiet notice without a connection, and "Więcej → Przepisy bez internetu" with the state of the copy
+- `pnpm fixtures trash <id>` for the tests, because the app cannot delete recipes yet
+- [OFFLINE.md](OFFLINE.md)
+
+Not built: the checklist of ingredients from the brief. Ingredients stay plain text, as the owner has decided.
+
+### Verified
+
+Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Gateway:
+
+- Formatting, lint, type checking and both production builds
+- 531 unit tests, 292 integration tests and 208 end-to-end tests in Chromium at desktop and phone size, with the two colour themes
+- Without a connection (`offline.spec.ts`, `cooking.spec.ts`): reloading, navigation, search, suggestions, filters,
+  favourites, photographs, drafts, timers, reading aloud with a stand-in for the voice, printing
+- Reconnecting, changes and deletions from elsewhere, full storage (simulated), and a revoked device
+- By hand: a second real build replaced the first while a page was open. The open page went on, and the new
+  build then opened without a connection
+- The search without a connection finds the same as PostgreSQL, in an integration test
+
+### Not verified
+
+- Safari and Firefox, real phones, and storage that is really full
+- Service worker, cache headers and a real deployment on Vercel
+- A Polish voice that works without the internet
+
+### Known limitations
+
+- Favourites, categories, tags and photographs cannot be changed without a connection.
+- A new photograph that has not arrived yet has to be removed before a recipe can be saved offline.
+- A device that stays offline keeps its recipes after access was revoked. [OFFLINE.md](OFFLINE.md) lists all limits
+  of browser storage.
 
 ## Phase 18: colour themes and a refined look (2026-12-28)
 

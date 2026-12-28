@@ -6,6 +6,8 @@ import { useMeasuredHeight } from "@/lib/use-measured-height";
 import { CookingDock } from "../recipes/cooking/cooking-dock";
 import { AppHeader } from "./app-header";
 import { AppNavigation } from "./app-navigation";
+import { ConnectionNotice } from "./connection-notice";
+import { OfflineSupport } from "./offline-support";
 
 /** Surrounds every page of the cookbook. Its widest content is four recipe cards. */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -15,7 +17,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="mx-auto w-full max-w-[80rem] grow pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-8 pl-[max(1rem,env(safe-area-inset-left))] md:px-8 md:pt-6">
+        <OfflineSupport />
         <AppHeader />
+        <ConnectionNotice />
         <main>{children}</main>
       </div>
       {/* Only what lies in it can be pressed. The page stays usable beside it. */}

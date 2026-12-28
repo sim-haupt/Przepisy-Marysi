@@ -85,3 +85,35 @@ export function ChangedRecipeDialog({
     </Dialog>
   );
 }
+
+/** Leaves it to the user whether a deleted recipe comes back, as a new one. */
+export function DeletedRecipeDialog({
+  open,
+  onSaveAsNew,
+  onClose,
+}: {
+  open: boolean;
+  onSaveAsNew: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Ten przepis został usunięty"
+      actions={
+        <>
+          <Button onClick={onSaveAsNew}>Zapisz jako nowy przepis</Button>
+          <Button variant="secondary" onClick={onClose}>
+            Wróć do pisania
+          </Button>
+        </>
+      }
+    >
+      <p>
+        Ktoś usunął go z książki na innym urządzeniu albo w innym oknie. To, co tu jest
+        wpisane, nie jest zapisane w książce, ale nie zginie.
+      </p>
+    </Dialog>
+  );
+}

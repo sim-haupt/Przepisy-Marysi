@@ -51,6 +51,8 @@ beforeEach(() => {
   sent = 0;
   vi.useFakeTimers();
   vi.stubGlobal("XMLHttpRequest", FakeRequest);
+  // Only the uploads fail. The cookbook can be reached.
+  vi.stubGlobal("fetch", () => Promise.resolve(Response.json({})));
 });
 afterEach(() => {
   vi.useRealTimers();

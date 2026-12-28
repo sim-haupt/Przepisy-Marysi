@@ -74,6 +74,7 @@ they start their own servers, on ports 3000, 3001 and 4000.
 - [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md): device access and how to manage it
 - [docs/RECOGNITION.md](docs/RECOGNITION.md): reading recipes with AI, jobs, evaluation
 - [docs/DISH_IMAGES.md](docs/DISH_IMAGES.md): photographs of dishes made by AI
+- [docs/OFFLINE.md](docs/OFFLINE.md): offline access
 - [docs/DESIGN.md](docs/DESIGN.md): visual identity, tokens, components, accessibility
 - [docs/PROGRESS.md](docs/PROGRESS.md): status and phases
 - [docs/DECISIONS.md](docs/DECISIONS.md): decisions and their reasons

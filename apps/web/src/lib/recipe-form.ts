@@ -150,6 +150,15 @@ const write = (recipe: RecipeInput) =>
     tags: recipe.tags.toSorted(),
   });
 
+/** True when two recipes say the same. The API gives new lines other ids when it saves them. */
+export function isSameText(a: RecipeInput, b: RecipeInput): boolean {
+  const words = (recipe: RecipeInput) =>
+    JSON.stringify(JSON.parse(write(recipe)), (key, value: unknown) =>
+      key === "id" ? undefined : value,
+    );
+  return words(a) === words(b);
+}
+
 export type RecipeLabels = Pick<RecipeInput, "categoryIds" | "tags">;
 
 /** The fingerprint of the same recipe after a category or a tag was renamed or deleted. */

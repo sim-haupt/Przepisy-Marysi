@@ -315,6 +315,18 @@ describe("saving a new recipe", () => {
       publishNewRecipe(db.client, id, content({ name: "Jeszcze inna" })),
     ).rejects.toThrow(VersionConflictError);
   });
+
+  it("does not bring back a recipe that was deleted in between", async () => {
+    const id = randomUUID();
+    await publishNewRecipe(db.client, id, content());
+    await moveRecipeToTrash(db.client, id);
+    for (const again of [content(), content({ name: "Nowsza" })]) {
+      await expect(publishNewRecipe(db.client, id, again)).rejects.toThrow(
+        RecordNotFoundError,
+      );
+    }
+    expect((await getRecipe(db.client, id)).deletedAt).not.toBeNull();
+  });
 });
 
 it("creates missing tags once and finds the others by their normalized names", async () => {

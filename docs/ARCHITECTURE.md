@@ -137,8 +137,8 @@ Files named `page.dev.tsx` are pages only in `next dev`. The design system previ
 ### Search
 
 `packages/shared/src/search.ts` decides which words are the same: accents, small words, forms and
-misspellings. It needs neither a server nor a database, so an offline search can use `searchTerms`,
-`matchesTerm` and `correctTerm`. [DATABASE.md](DATABASE.md) describes the part in PostgreSQL.
+misspellings. It needs neither a server nor a database, so `collection-search.ts` beside it uses the same rules
+for the search without a connection. [DATABASE.md](DATABASE.md) describes the part in PostgreSQL.
 
 - Names, ingredients and tags are searched, and every word has to be found. Words are combined with
   "and". Filters of one kind are combined with "or", different kinds with "and".
@@ -163,6 +163,12 @@ The components are in `src/components/recipes/form`, and `useSaveRecipe` sends t
   the newest text and ask, unless only the version has changed.
 - Validation happens twice: `findErrors` explains problems in Polish, and the API checks
   `recipeInputSchema`.
+
+### Offline access
+
+A device keeps a copy of all recipes and uses it when the API cannot be reached. The API always decides
+otherwise. A small service worker in `apps/web/public` keeps the pages, and `src/lib/offline` the
+recipes and photographs. [OFFLINE.md](OFFLINE.md) explains storage, synchronization and its limits.
 
 ### Cooking tools
 

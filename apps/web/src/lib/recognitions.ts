@@ -23,7 +23,7 @@ import {
 } from "@tanstack/react-query";
 import { api } from "./api";
 import { ApiError } from "./api/client";
-import { formFromRecipe, toRecipeInput } from "./recipe-form";
+import { formFromRecipe, isSameText, toRecipeInput } from "./recipe-form";
 import { OPTIONS, showSavedRecipe } from "./recipes";
 
 /* Every request of the web app for reading recipes and reviewing the result. */
@@ -141,17 +141,6 @@ const publish = (id: string, draftIds: string[], allowSimilar: boolean) =>
     body: { draftIds, allowSimilar },
   });
 
-/** The text of a recipe without the ids of its lines, which change when it is saved. */
-const words = (recipe: RecipeInput) =>
-  JSON.stringify(
-    {
-      ...recipe,
-      categoryIds: recipe.categoryIds.toSorted(),
-      tags: recipe.tags.toSorted(),
-    },
-    (key, value: unknown) => (key === "id" ? undefined : value),
-  );
-
 async function saveReview(input: SaveReview): Promise<SaveReviewResult> {
   const { recognitionId: id, draftId, recipe, settled } = input;
   try {
@@ -168,7 +157,7 @@ async function saveReview(input: SaveReview): Promise<SaveReviewResult> {
     // An earlier request has saved it, and only its answer got lost.
     const answer = await publish(id, [draftId], true);
     const saved = answer.status === "saved" ? answer.recipes[0] : undefined;
-    return saved && words(toRecipeInput(formFromRecipe(saved))) === words(recipe)
+    return saved && isSameText(toRecipeInput(formFromRecipe(saved)), recipe)
       ? answer
       : { status: "taken", recognition, recipeId: draft.recipeId };
   }

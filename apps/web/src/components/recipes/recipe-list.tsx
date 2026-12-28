@@ -4,6 +4,7 @@ import type { RecipeSummary } from "@przepisy/shared";
 import { type ReactNode, useEffect, useRef } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import { photoSources } from "@/lib/photos";
+import { readKeptRecipes, useDrafts } from "@/lib/recipe-drafts";
 import { type RecipeSelection, useFavourite, useRecipes } from "@/lib/recipes";
 import { Button } from "../ui/button";
 import { ErrorMessage, LoadingIndicator } from "../ui/feedback";
@@ -33,6 +34,7 @@ export function RecipeList({
   const query = useRecipes(selection);
   const { recipes, total, error, fetchNextPage } = query;
   const favourite = useFavourite(onFavouriteSaved);
+  const kept = useDrafts(readKeptRecipes);
   const list = useRef<HTMLUListElement>(null);
   const continueAt = useRef<number>(null);
 
@@ -79,6 +81,10 @@ export function RecipeList({
 
   if (recipes.length === 0) return empty;
 
+  const waitingIds = new Set(
+    kept.flatMap(({ draft }) => (draft.waiting ? draft.recipeId : [])),
+  );
+
   return (
     <>
       <ul ref={list} aria-label="Przepisy" className={RECIPE_GRID[layout]}>
@@ -101,6 +107,9 @@ export function RecipeList({
                     isFavourite={recipe.isFavourite}
                     onToggle={() => favourite.toggle(recipe)}
                   />
+                }
+                note={
+                  waitingIds.has(recipe.id) ? "Zapisano na tym urządzeniu" : undefined
                 }
                 error={
                   favourite.failedId === recipe.id && (

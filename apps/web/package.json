@@ -14,6 +14,7 @@
   "dependencies": {
     "@przepisy/shared": "workspace:*",
     "@tanstack/react-query": "5.108.9",
+    "idb": "8.0.4",
     "lucide-react": "1.96.0",
     "next": "16.5.3",
     "react": "19.3.1",
@@ -32,6 +33,7 @@
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
+    "fake-indexeddb": "6.2.9",
     "jsdom": "31.3.0",
     "tailwindcss": "4.3.5",
     "typescript": "catalog:",

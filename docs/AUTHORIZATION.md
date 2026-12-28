@@ -137,24 +137,22 @@ The pages contain no private data. They are the same for everyone, and everythin
 comes from the API. `DeviceGate` surrounds the pages in `src/app/(private)` and only decides
 what to show:
 
-| Answer to `GET /device-session`  | On screen                                                                     |
-| -------------------------------- | ----------------------------------------------------------------------------- |
-| 200                              | The cookbook                                                                  |
-| 401                              | The private notice. Loaded data and drafts are removed                        |
-| No connection, or a server error | An open cookbook stays open. Otherwise, an explanation and "Spróbuj ponownie" |
+| Answer to `GET /device-session`  | On screen                                                                              |
+| -------------------------------- | -------------------------------------------------------------------------------------- |
+| 200                              | The cookbook                                                                           |
+| 401                              | The private notice. Loaded data, the offline copy and drafts are removed               |
+| No connection, or a server error | The cookbook with the offline copy. Without one, an explanation and "Spróbuj ponownie" |
 
 Only 401 means "not authorized". An outage never looks like a revoked device.
 
-## Offline access later
+## Offline access
 
-Offline access is not built yet. This design prepares for it:
+An authorized device keeps a copy of the recipes. [OFFLINE.md](OFFLINE.md) describes it.
 
-- The pages can be stored on the device, because they contain nothing private.
-- Without a connection there is no 401, so stored recipes can be shown.
-- After a 401, the app must delete its stored recipes and photographs. The place for this is
-  `handleError` in `apps/web/src/lib/device-session.ts`.
-- The device must be authorized online first. The cookie cannot be read by scripts, so an
-  offline page cannot check it and must not pretend to.
+- Without a connection there is no 401, so a device with a copy opens it. The copy exists only where the
+  device was authorized before.
+- After a 401, `handleError` in `apps/web/src/lib/device-session.ts` deletes the copy, the photographs, the
+  drafts and the timers.
 
 **Revoking cannot reach a device that is offline.** A revoked device loses access to the
 server at once, but recipes it has already stored stay readable until it connects again and

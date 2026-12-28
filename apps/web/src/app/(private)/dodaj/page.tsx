@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { UnfinishedNewRecipe } from "@/components/recipes/form/new-recipe";
+import { KeptRecipes, UnfinishedNewRecipe } from "@/components/recipes/form/new-recipe";
 import { OpenImports } from "@/components/recipes/import/open-imports";
 import { WaitingNote } from "@/components/recipes/import/waiting-note";
+import { OnlineOnlyNote } from "@/components/shell/connection-notice";
 import { PageHeading } from "@/components/ui/headings";
 import { Icon, type IconName } from "@/components/ui/icon";
 
@@ -15,12 +16,15 @@ const WAYS: {
   icon: IconName;
   /** Material that was not sent yet waits on this page. */
   waiting?: "photos" | "text";
+  /** The AI reads it, on the server. */
+  isOnlineOnly?: boolean;
 }[] = [
   {
     href: "/dodaj/zdjecie",
     label: "Zrób zdjęcie",
     description: "Zrób zdjęcie przepisu z zeszytu lub książki.",
     icon: "camera",
+    isOnlineOnly: true,
   },
   {
     href: "/dodaj/zdjecia",
@@ -28,6 +32,7 @@ const WAYS: {
     description: "Wybierz jedno lub kilka zdjęć z telefonu.",
     icon: "photos",
     waiting: "photos",
+    isOnlineOnly: true,
   },
   {
     href: "/dodaj/tekst",
@@ -35,6 +40,7 @@ const WAYS: {
     description: "Wklej skopiowany przepis.",
     icon: "paste",
     waiting: "text",
+    isOnlineOnly: true,
   },
   {
     href: "/dodaj/recznie",
@@ -51,8 +57,9 @@ export default function AddRecipePage() {
       <div className="mt-5 flex flex-col gap-4">
         <OpenImports />
         <UnfinishedNewRecipe />
+        <KeptRecipes />
         <ul className="grid grid-cols-1 gap-3 @min-[40rem]:grid-cols-2 @min-[40rem]:gap-4">
-          {WAYS.map(({ href, label, description, icon, waiting }) => (
+          {WAYS.map(({ href, label, description, icon, waiting, isOnlineOnly }) => (
             <li key={href}>
               <Link
                 href={href}
@@ -67,6 +74,7 @@ export default function AddRecipePage() {
                     {description}
                   </span>
                   {waiting && <WaitingNote kind={waiting} />}
+                  {isOnlineOnly && <OnlineOnlyNote />}
                 </span>
                 <span className="text-ink-muted @max-[15rem]:hidden @min-[40rem]:hidden">
                   <Icon name="open" />

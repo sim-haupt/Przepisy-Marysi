@@ -2,6 +2,7 @@
 
 import type { Photo } from "@przepisy/shared";
 import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
+import { useConnection } from "@/lib/offline/connection";
 import { photoAddress } from "@/lib/photos";
 import {
   fit,
@@ -82,6 +83,7 @@ export function OnePhoto({
   const [view, setView] = useState<View>(WHOLE);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const [attempt, setAttempt] = useState(0);
+  const isOnline = useConnection() === "online";
 
   function change(apply: (view: View, ...sizes: Parameters<typeof fit>) => View) {
     const box = frame.current!.getBoundingClientRect();
@@ -220,12 +222,19 @@ export function OnePhoto({
             label="Powiększ"
             onClick={view.scale < MAX_SCALE ? () => zoomBy(ZOOM_STEP) : undefined}
           />
-          <IconDownloadLink
-            href={photoAddress(photo.originalUrl)}
-            label="Pobierz"
-            name="Pobierz oryginał"
-          />
+          {isOnline && (
+            <IconDownloadLink
+              href={photoAddress(photo.originalUrl)}
+              label="Pobierz"
+              name="Pobierz oryginał"
+            />
+          )}
         </div>
+        {!isOnline && (
+          <p className="text-small">
+            Pobranie dużego zdjęcia wymaga połączenia z internetem.
+          </p>
+        )}
       </div>
     </>
   );

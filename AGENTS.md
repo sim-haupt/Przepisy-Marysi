@@ -18,6 +18,7 @@ Read these files first:
 7. [docs/DESIGN.md](docs/DESIGN.md): colours, type, components and how to use them
 8. [docs/RECOGNITION.md](docs/RECOGNITION.md): how AI reads recipes, and what it must never do
 9. [docs/DISH_IMAGES.md](docs/DISH_IMAGES.md): photographs of dishes made by AI, only on request
+10. [docs/OFFLINE.md](docs/OFFLINE.md): what a device keeps for the time without a connection
 
 ## Rules
 

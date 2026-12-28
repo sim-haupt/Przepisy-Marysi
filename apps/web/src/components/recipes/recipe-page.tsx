@@ -96,7 +96,13 @@ export function RecipePage() {
             <UnfinishedEdit key={id} id={id} />
           </header>
         )}
-        {!summary && <h1 className="sr-only">Przepis</h1>}
+        {!summary && (
+          <>
+            <h1 className="sr-only">Przepis</h1>
+            {/* The cookbook may have lost a recipe that this device still has. */}
+            <UnfinishedEdit key={id} id={id} />
+          </>
+        )}
         {recipe ? (
           <>
             <RecipeText recipe={recipe} />

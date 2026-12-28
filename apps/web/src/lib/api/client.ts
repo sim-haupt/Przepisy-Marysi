@@ -9,23 +9,40 @@ import {
 import type { z } from "zod";
 
 /** Failures that happen before a usable API response exists. */
-export type ApiErrorCode = ErrorCode | "NETWORK_ERROR" | "INVALID_RESPONSE";
+export type ApiErrorCode =
+  | ErrorCode
+  | "NETWORK_ERROR"
+  /** A change was asked for while the device has no connection. */
+  | "NEEDS_CONNECTION"
+  | "INVALID_RESPONSE";
 
 export class ApiError extends Error {
   override name = "ApiError";
 
   constructor(
     readonly code: ApiErrorCode,
-    readonly details: { status?: number; requestId?: string; cause?: unknown } = {},
+    readonly details: {
+      status?: number;
+      requestId?: string;
+      cause?: unknown;
+      /** The answer did not come from the API, such as the sign-in page of a hotel's Wi-Fi. */
+      isForeign?: boolean;
+    } = {},
   ) {
     super(`API request failed: ${code}`, { cause: details.cause });
   }
 }
 
+/** True when the API has answered with this code. */
+export const isRefusedWith = (error: unknown, code: ApiErrorCode): boolean =>
+  error instanceof ApiError && error.code === code;
+
 export interface ApiClientOptions {
   /** Put in front of every path. */
   baseUrl: string;
   timeoutMs?: number;
+  /** Learns about every request that failed. True when it is known that nothing can work now. */
+  onNetworkError?: () => boolean;
 }
 
 type Signal = { signal?: AbortSignal };
@@ -57,7 +74,11 @@ function address(path: string, { params = {}, query = {} }: RequestOptions): str
   return search ? `${filled}?${search}` : filled;
 }
 
-export function createApiClient({ baseUrl, timeoutMs = 20_000 }: ApiClientOptions) {
+export function createApiClient({
+  baseUrl,
+  timeoutMs = 20_000,
+  onNetworkError,
+}: ApiClientOptions) {
   return {
     /** Calls an endpoint and returns its validated body. Every failure is an ApiError. */
     async request<T extends EndpointContract>(
@@ -83,7 +104,11 @@ export function createApiClient({ baseUrl, timeoutMs = 20_000 }: ApiClientOption
       } catch (cause) {
         // Cancelled by the caller, for example because the page was closed: not a failure.
         if (signal?.aborted) throw cause;
-        throw new ApiError("NETWORK_ERROR", { cause });
+        const isOffline = onNetworkError?.() ?? false;
+        const isChange = endpoint.method !== "GET";
+        throw new ApiError(isOffline && isChange ? "NEEDS_CONNECTION" : "NETWORK_ERROR", {
+          cause,
+        });
       }
 
       return readAnswer(endpoint.response, response.status, body) as EndpointResponse<T>;
@@ -98,15 +123,16 @@ export function readAnswer<T extends z.ZodType>(
   text: string,
 ): z.output<T> {
   const body = parseJson(text);
+  const isForeign = body === undefined;
   if (status < 200 || status > 299) {
     const failure = errorResponseSchema.safeParse(body);
-    if (!failure.success) throw new ApiError("INVALID_RESPONSE", { status });
+    if (!failure.success) throw new ApiError("INVALID_RESPONSE", { status, isForeign });
     const { code, requestId } = failure.data.error;
     throw new ApiError(code, { status, requestId });
   }
   const result = schema.safeParse(body);
   if (!result.success) {
-    throw new ApiError("INVALID_RESPONSE", { status, cause: result.error });
+    throw new ApiError("INVALID_RESPONSE", { status, isForeign, cause: result.error });
   }
   return result.data;
 }

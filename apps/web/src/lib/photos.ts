@@ -9,7 +9,7 @@ import {
   rotatePhotoEndpoint,
 } from "@przepisy/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, API_PATH } from "./api";
+import { api, API_PATH, noteNetworkError } from "./api";
 import { ApiError, readAnswer } from "./api/client";
 import { changeLoadedRecipes, refreshRecipes } from "./recipes";
 
@@ -48,6 +48,8 @@ export async function uploadPhoto(
       return await sendFile(file, role, options);
     } catch (error) {
       if (options.signal.aborted || !canRetryUpload(error)) throw error;
+      // Without any connection, waiting for the next attempt only delays the reason.
+      if (error instanceof ApiError && error.code === "NEEDS_CONNECTION") throw error;
       options.onProgress(0);
       await new Promise((resolve) => setTimeout(resolve, pause));
       options.signal.throwIfAborted();
@@ -74,7 +76,10 @@ function sendFile(
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
     const abort = () => request.abort();
-    const fail = () => reject(new ApiError("NETWORK_ERROR"));
+    const fail = () => {
+      const isOffline = !signal.aborted && noteNetworkError();
+      reject(new ApiError(isOffline ? "NEEDS_CONNECTION" : "NETWORK_ERROR"));
+    };
     request.open("POST", `${photoAddress(photoUpload.path)}?role=${role}`);
     // Browsers without support for HEIC do not know the type of the file.
     request.setRequestHeader("content-type", file.type || "application/octet-stream");

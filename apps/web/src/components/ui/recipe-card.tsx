@@ -54,6 +54,8 @@ type RecipeCardProps = {
   imageSrcSet?: string;
   /** A round control in the upper right corner. It does not open the recipe. */
   action?: ReactNode;
+  /** A short remark about this recipe. */
+  note?: string;
   /** Why the action has failed. */
   error?: ReactNode;
   headingLevel?: 2 | 3;
@@ -68,6 +70,7 @@ export function RecipeCard({
   imageSrc,
   imageSrcSet,
   action,
+  note,
   error,
   headingLevel = 3,
 }: RecipeCardProps) {
@@ -101,6 +104,7 @@ export function RecipeCard({
             </span>
           </p>
         )}
+        {note && <p className="text-small text-accent-text">{note}</p>}
         {error}
       </div>
       {action && <div className="absolute top-2 right-2 z-1">{action}</div>}

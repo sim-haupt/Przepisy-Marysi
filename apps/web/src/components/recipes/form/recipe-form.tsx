@@ -15,6 +15,7 @@ import {
   type DraftName,
   type RecipeDraft,
   removeDraft,
+  waitingDraftName,
   writeDraft,
 } from "@/lib/recipe-drafts";
 import {
@@ -47,6 +48,7 @@ import {
   settledIds,
 } from "@/lib/import-review";
 import { importPath, useSaveReview } from "@/lib/recognitions";
+import { holdWaiting } from "@/lib/offline/waiting-recipes";
 import { useSaveRecipe } from "@/lib/recipes";
 import { returnToPage } from "@/lib/return-to-page";
 import { uploadProblem, usePhotoUploads } from "@/lib/use-photo-uploads";
@@ -66,7 +68,11 @@ import { ReviewIntro } from "../import/review-intro";
 import { SourceButton, SourcePanel, SourceViewer } from "../import/source-view";
 import { CategoryField, TagField } from "./label-fields";
 import { LineList } from "./line-list";
-import { ChangedRecipeDialog, SimilarRecipesDialog } from "./save-dialogs";
+import {
+  ChangedRecipeDialog,
+  DeletedRecipeDialog,
+  SimilarRecipesDialog,
+} from "./save-dialogs";
 
 /** A form in which nothing is written yet. */
 const NOTHING = fingerprint(emptyForm());
@@ -101,6 +107,9 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
   const [announcement, setAnnouncement] = useState("");
   const [similar, setSimilar] = useState<SimilarRecipe[] | null>(null);
   const [newest, setNewest] = useState<RecipeDetails | null>(null);
+  const [isDeleted, setIsDeleted] = useState(false);
+  /** It waits on this device now, and the page is about to change. */
+  const [isKept, setIsKept] = useState(false);
   /** The user wanted to save while photographs were still on their way. */
   const [showUploadProblem, setShowUploadProblem] = useState(false);
   /** The user wanted to save while something uncertain was not settled. */
@@ -123,7 +132,20 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
     removeDraft(draftName);
     showToast({ message });
   }
-  const saveRecipe = useSaveRecipe(() => finish("Przepis został zapisany."));
+  const saveRecipe = useSaveRecipe(
+    () => finish("Przepis został zapisany."),
+    // The recipe waits on this device, and is sent once there is a connection.
+    ({ id, base, allowSimilar }) => {
+      const waiting = { problem: null, allowSimilar };
+      const name = waitingDraftName({ base, recipeId: id });
+      // When there is no room for it, the form stays open and reports the failure.
+      if (!writeDraft(name, { form, base, recipeId: id, waiting })) return;
+      isSaved.current = true;
+      undo.forget();
+      if (name !== draftName) removeDraft(draftName);
+      showToast({ message: "Zapisano na tym urządzeniu." });
+    },
+  );
   const saveReview = useSaveReview((recipe) => {
     finish(recipe ? "Przepis został zapisany." : "Przepis jest sprawdzony.");
     const list = review && isOneOfSeveral ? importPath(review.recognition.id) : "/";
@@ -135,17 +157,25 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
 
   // --- Keeping the draft ----------------------------------------------------
 
-  const { recipeId } = initial;
+  /** Another one when a deleted recipe is saved as a new one. */
+  const [recipeId, setRecipeId] = useState(initial.recipeId);
+  /** What was saved without a connection stays that way until something is changed. */
+  const [waitingMark] = useState(() => initial.waiting && fingerprint(initial.form));
+  useEffect(() => holdWaiting(draftName), [draftName]);
   const [startMark] = useState(() => review && reviewMark(review.start));
   useEffect(() => {
     if (isSaved.current) return;
+    if (waitingMark && fingerprint(form) === waitingMark) {
+      isStored.current = writeDraft(draftName, initial);
+      return;
+    }
     const draft = { form, base, recipeId, ...(startMark && { confirmed }) };
     const isUnchanged = startMark
       ? reviewMark(draft) === startMark
       : fingerprint(form) === (base?.fingerprint ?? NOTHING);
     if (isUnchanged) removeDraft(draftName);
     isStored.current = isUnchanged || writeDraft(draftName, draft);
-  }, [form, base, recipeId, draftName, confirmed, startMark]);
+  }, [form, base, recipeId, draftName, confirmed, startMark, waitingMark, initial]);
 
   useEffect(() => {
     function warn(event: BeforeUnloadEvent) {
@@ -323,11 +353,17 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
   function send({
     publish = true,
     ...options
-  }: { base?: RecipeDraft["base"]; allowSimilar?: boolean; publish?: boolean } = {}) {
+  }: {
+    /** Instead of the present ones, which change only with the next drawing. */
+    as?: Pick<RecipeDraft, "base" | "recipeId">;
+    allowSimilar?: boolean;
+    publish?: boolean;
+  } = {}) {
     if (isSending.current) return;
     isSending.current = true;
     setSimilar(null);
     setNewest(null);
+    setIsDeleted(false);
     const recipe = toRecipeInput(form);
     if (review) {
       return saveReview.mutate(
@@ -350,10 +386,11 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
         },
       );
     }
+    const as = options.as ?? { base, recipeId };
     saveRecipe.mutate(
       {
-        id: recipeId,
-        base: options.base ?? base,
+        id: as.recipeId,
+        base: as.base,
         allowSimilar: options.allowSimilar ?? false,
         recipe: {
           ...recipe,
@@ -367,13 +404,19 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
         onSuccess: (result) => {
           if (result.status === "similar") setSimilar(result.similar);
           if (result.status === "changed") setNewest(result.newest);
+          if (result.status === "deleted") setIsDeleted(true);
           if (result.status === "saved") {
             returnToPage(router, `/przepisy/${result.recipe.id}`);
           }
         },
+        onError: () => {
+          if (!isSaved.current) return;
+          setIsKept(true);
+          returnToPage(router, `/przepisy/${as.recipeId}`);
+        },
         onSettled: (result) => {
           // Once saved, the button stays closed until the page has changed.
-          isSending.current = result?.status === "saved";
+          isSending.current = result?.status === "saved" || isSaved.current;
         },
       },
     );
@@ -404,13 +447,23 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
       fingerprint: fingerprint(formFromRecipe(newest)),
     };
     setBase(next);
-    send({ base: next });
+    send({ as: { base: next, recipeId } });
+  }
+
+  function saveAsNew() {
+    const next = { base: null, recipeId: crypto.randomUUID() };
+    setBase(next.base);
+    setRecipeId(next.recipeId);
+    send({ as: next });
   }
 
   const showRotated = (photo: Photo) => setForm((form) => updatePhotos(form, [photo]));
 
   const isBusy =
-    save.isPending || save.data?.status === "saved" || save.data?.status === "reviewed";
+    isKept ||
+    save.isPending ||
+    save.data?.status === "saved" ||
+    save.data?.status === "reviewed";
   const taken = saveReview.data?.status === "taken" ? saveReview.data : null;
   const allIngredients = form.groups.flatMap((group) => group.ingredients);
 
@@ -756,6 +809,11 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
         recipeId={recipeId}
         onOverwrite={overwrite}
         onClose={() => setNewest(null)}
+      />
+      <DeletedRecipeDialog
+        open={isDeleted}
+        onSaveAsNew={saveAsNew}
+        onClose={() => setIsDeleted(false)}
       />
     </form>
   );

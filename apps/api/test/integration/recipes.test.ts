@@ -333,7 +333,7 @@ it("rejects invalid requests", async () => {
 
 it("adds and removes example recipes only in a local development database", async () => {
   const run = (command: string, env = {}) =>
-    runFixtures([command], {
+    runFixtures(command.split(" "), {
       db: db.client,
       env: { NODE_ENV: "development", DATABASE_URL: db.url, ...env },
       write: () => undefined,
@@ -348,6 +348,10 @@ it("adds and removes example recipes only in a local development database", asyn
   expect(await run("add")).toBe(0);
   expect((await list()).total).toBe(fixtureRecipes.length + 1);
   await createRecipe(db.client, content({ personalNotes: "[e2e]" }), "PUBLISHED");
+  const [test, real] = (await list()).recipes;
+  expect(await run(`trash ${real!.id}`)).toBe(1);
+  expect(await run(`trash ${test!.id}`)).toBe(0);
+  expect((await list()).total).toBe(fixtureRecipes.length + 1);
   expect(await run("clean")).toBe(0);
   expect((await list()).total).toBe(fixtureRecipes.length + 1);
   expect(await run("remove")).toBe(0);

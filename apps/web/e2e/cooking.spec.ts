@@ -494,6 +494,47 @@ test("a recipe is printed on white paper, with or without its photograph", async
   await expect(page.getByRole("button")).toHaveCount(0);
 });
 
+test("everything for cooking works without a connection", async ({ page }) => {
+  await addVoice(page, 600_000);
+  await page.addInitScript(() => {
+    const printer = window as unknown as { printed: boolean[] };
+    printer.printed = [];
+    window.print = () => {
+      const image = document.querySelector<HTMLImageElement>("[data-print] img");
+      printer.printed.push(image !== null && image.naturalWidth > 0);
+    };
+  });
+  const { id, name } = await openRecipe(page, { photo: true });
+  await page.goto("/wiecej/bez-internetu");
+  await expect(
+    page.getByText("Wszystkie przepisy są zapisane na tym urządzeniu."),
+  ).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("dt", { hasText: "Zdjęcia" }).locator("+ dd")).toHaveText(
+    /^(\d+) z \1$/,
+    { timeout: 20_000 },
+  );
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.context().setOffline(true);
+
+  await page.goto(`/przepisy/${id}`);
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await button(page, "Uruchom minutnik — 30 s").click();
+  await expect(page.getByRole("timer").first()).toHaveText(/^0:[12]\d$/);
+  await page.getByRole("button", { name: "Czytaj na głos" }).click();
+  await button(page, "Odtwórz").click();
+  await expect(page.getByRole("region", { name: "Czytanie na głos" })).toContainText(
+    "Czytam",
+  );
+  await button(page, "Drukuj przepis").click();
+  const sheet = page.getByRole("dialog", { name: "Drukuj przepis" });
+  await sheet.getByRole("button", { name: "Drukuj", exact: true }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { printed: boolean[] }).printed),
+    )
+    .toEqual([true]);
+});
+
 test("a photograph that does not load can be left out", async ({ page }) => {
   await page.addInitScript(() => {
     window.print = () => Object.assign(window, { wasPrinted: true });

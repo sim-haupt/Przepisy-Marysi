@@ -1,4 +1,6 @@
 import {
+  type Category,
+  categoriesEndpoint,
   createRecipeEndpoint,
   type EndpointResponse,
   favouriteEndpoint,
@@ -7,6 +9,7 @@ import {
   type RecipeInput,
   type RecipeOrder,
   recipesEndpoint,
+  renewPhotosEndpoint,
   type RecipeSummary,
   suggestionsEndpoint,
   updateRecipeEndpoint,
@@ -21,9 +24,23 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { api } from "./api";
-import { ApiError } from "./api/client";
-import type { RecipeDraft } from "./recipe-drafts";
-import { fingerprint, formFromRecipe } from "./recipe-form";
+import { isRefusedWith } from "./api/client";
+import {
+  copyOfRecipe,
+  copyOfRecipes,
+  copyOfSuggestions,
+  isShown,
+  waitingRecipe,
+} from "./offline/collection-copy";
+import { checkConnection, getConnection } from "./offline/connection";
+import { isUnreachable, onlineFirst } from "./offline/online-first";
+import {
+  readDraft,
+  type RecipeDraft,
+  useDrafts,
+  waitingDraftName,
+} from "./recipe-drafts";
+import { fingerprint, formFromRecipe, isSameText, toRecipeInput } from "./recipe-form";
 
 export type RecipeSelection = {
   search: string;
@@ -53,7 +70,8 @@ const RECIPE_KEY = ["recipe"];
 const recipeKey = (id: string) => [...RECIPE_KEY, id];
 
 /*
- * Fails at once without a connection, instead of waiting for one without a word. Lists stay
+ * Every request here works without a connection as well, from the copy on this device, or fails at
+ * once instead of waiting without a word. Lists stay
  * in memory for a day: after an hour of cooking, the way back leads to the same place.
  */
 export const OPTIONS = {
@@ -67,17 +85,21 @@ export function useRecipes(selection: RecipeSelection) {
     ...OPTIONS,
     queryKey: listKey(selection),
     queryFn: ({ signal, pageParam }) =>
-      api.request(recipesEndpoint, {
-        signal,
-        query: {
-          search: selection.search || undefined,
-          category: selection.categoryIds,
-          tag: selection.tagIds,
-          favourites: selection.onlyFavourites ? "true" : undefined,
-          order: selection.order,
-          offset: pageParam,
-        },
-      }),
+      onlineFirst(
+        () =>
+          api.request(recipesEndpoint, {
+            signal,
+            query: {
+              search: selection.search || undefined,
+              category: selection.categoryIds,
+              tag: selection.tagIds,
+              favourites: selection.onlyFavourites ? "true" : undefined,
+              order: selection.order,
+              offset: pageParam,
+            },
+          }),
+        () => copyOfRecipes(selection, pageParam),
+      ),
     initialPageParam: 0,
     getNextPageParam: (last, pages) => {
       const loaded = pages.reduce((sum, page) => sum + page.recipes.length, 0);
@@ -105,7 +127,10 @@ export function useSearchSuggestions(text: string, { enabled }: { enabled: boole
   return useQuery({
     queryKey: ["search-suggestions", text],
     queryFn: ({ signal }) =>
-      api.request(suggestionsEndpoint, { signal, query: { text } }),
+      onlineFirst(
+        () => api.request(suggestionsEndpoint, { signal, query: { text } }),
+        () => copyOfSuggestions(text),
+      ),
     enabled: enabled && text !== "",
     networkMode: "always",
     staleTime: 10_000,
@@ -149,22 +174,52 @@ export function refreshRecipes(queryClient: QueryClient) {
 const requestRecipe = (id: string, signal?: AbortSignal) =>
   api.request(recipeEndpoint, { signal, params: { id } });
 
-/** One recipe. `summary` is what a list has already loaded, and appears at once. */
+const readRecipe = (id: string, signal: AbortSignal) =>
+  onlineFirst(
+    () => requestRecipe(id, signal),
+    () => copyOfRecipe(id),
+  );
+
+/** What the user has saved of this recipe without a connection, a new one or an edit. */
+const readWaiting = (id: string): RecipeDraft | null => {
+  const names = [id, waitingDraftName({ base: null, recipeId: id })];
+  return names.map(readDraft).find((draft) => draft?.waiting) ?? null;
+};
+
+/**
+ * One recipe. `summary` is what a list has already loaded, and appears at once. A recipe that was
+ * saved without a connection is shown as the user has written it.
+ */
 export function useRecipe(id: string) {
   const queryClient = useQueryClient();
+  const waiting = useDrafts(() => readWaiting(id), id);
   const query = useQuery({
     ...OPTIONS,
     queryKey: recipeKey(id),
-    queryFn: ({ signal }) => requestRecipe(id, signal),
+    queryFn: ({ signal }) => readRecipe(id, signal),
   });
+  const { data: categories = [] } = useQuery<Category[]>({
+    queryKey: CATEGORIES_KEY,
+    // Only names for a waiting recipe. Whoever shows categories loads them.
+    enabled: false,
+  });
+  if (waiting && isShown(waiting)) {
+    const data = waitingRecipe(waiting, categories, query.data);
+    return { ...query, data, summary: data as RecipeSummary };
+  }
+  // It was deleted while this page was open, or since the list was loaded.
+  if (isRefusedWith(query.error, "NOT_FOUND")) {
+    return { ...query, data: undefined, summary: undefined };
+  }
+  const { data } = query;
   const summary: RecipeSummary | undefined =
-    query.data ??
+    data ??
     queryClient
       .getQueriesData<RecipePages>({ queryKey: LISTS_KEY })
       .flatMap(([, data]) => data?.pages ?? [])
       .flatMap((page) => page.recipes)
       .find((recipe) => recipe.id === id);
-  return { ...query, summary };
+  return { ...query, data, summary };
 }
 
 /**
@@ -174,14 +229,14 @@ export function useRecipe(id: string) {
 export function useRecipeToEdit(id: string) {
   return useQuery({
     queryKey: ["recipe-to-edit", id],
-    queryFn: ({ signal }) => requestRecipe(id, signal),
+    queryFn: ({ signal }) => readRecipe(id, signal),
     networkMode: "always",
     staleTime: Infinity,
     gcTime: 0,
   });
 }
 
-type SaveRequest = {
+export type SaveRequest = {
   id: string;
   recipe: RecipeInput;
   /** What the form started with. Null for a new recipe. */
@@ -193,9 +248,26 @@ type SaveRequest = {
 export type SaveResult =
   | EndpointResponse<typeof createRecipeEndpoint>
   /** Nothing was saved, because someone has changed the recipe since the form opened. */
-  | { status: "changed"; newest: RecipeDetails };
+  | { status: "changed"; newest: RecipeDetails }
+  /** Nothing was saved, because someone has deleted the recipe since. */
+  | { status: "deleted" };
 
-async function saveRecipe({
+/** Whether a photograph or a category of this recipe does not exist any more. */
+async function lacksSomething(recipe: RecipeInput): Promise<boolean> {
+  const { dishPhotoId, originalPhotoIds } = recipe;
+  const ids = [...new Set([...(dishPhotoId ? [dishPhotoId] : []), ...originalPhotoIds])];
+  const [{ photos }, { categories }] = await Promise.all([
+    api.request(renewPhotosEndpoint, { body: { ids } }),
+    api.request(categoriesEndpoint),
+  ]);
+  return (
+    photos.length < ids.length ||
+    recipe.categoryIds.some((id) => !categories.some((category) => category.id === id))
+  );
+}
+
+/** Never overwrites or brings back anything without the user. */
+export async function saveRecipe({
   id,
   recipe,
   base,
@@ -214,8 +286,21 @@ async function saveRecipe({
       body: { id, recipe, allowSimilar },
     });
   } catch (error) {
-    if (!(error instanceof ApiError && error.code === "VERSION_CONFLICT")) throw error;
-    const newest = await requestRecipe(id);
+    const isMissing = isRefusedWith(error, "NOT_FOUND");
+    if (!isMissing && !isRefusedWith(error, "VERSION_CONFLICT")) throw error;
+    if (isMissing && (await lacksSomething(recipe))) throw error;
+    let newest: RecipeDetails;
+    try {
+      newest = await requestRecipe(id);
+    } catch (reason) {
+      if (isRefusedWith(reason, "NOT_FOUND")) return { status: "deleted" };
+      throw reason;
+    }
+    if (isMissing) throw error;
+    // An earlier request has saved it, and only its answer got lost.
+    if (isSameText(toRecipeInput(formFromRecipe(newest)), recipe)) {
+      return { status: "saved", recipe: newest };
+    }
     // A new favourite or a renamed category also raises the version. The text is the same,
     // so there is nothing to ask.
     if (base?.fingerprint === fingerprint(formFromRecipe(newest))) {
@@ -233,8 +318,14 @@ export function showSavedRecipe(queryClient: QueryClient, recipe: RecipeDetails)
   }
 }
 
-/** Saves the form of a recipe. `onSaved` also runs when the user has left the form. */
-export function useSaveRecipe(onSaved: (recipe: RecipeDetails) => void) {
+/**
+ * Saves the form of a recipe. `onSaved` also runs when the user has left the form, and so does
+ * `onUnreachable`, when the recipe has to wait for a connection.
+ */
+export function useSaveRecipe(
+  onSaved: (recipe: RecipeDetails) => void,
+  onUnreachable: (request: SaveRequest) => void,
+) {
   const queryClient = useQueryClient();
   return useMutation({
     networkMode: "always",
@@ -243,6 +334,12 @@ export function useSaveRecipe(onSaved: (recipe: RecipeDetails) => void) {
       if (result.status !== "saved") return;
       onSaved(result.recipe);
       showSavedRecipe(queryClient, result.recipe);
+    },
+    onError: async (error, request) => {
+      if (!isUnreachable(error)) return;
+      // When only this answer got lost, the form stays open and the user can try again.
+      await checkConnection();
+      if (getConnection() !== "online") onUnreachable(request);
     },
   });
 }

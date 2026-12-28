@@ -1,13 +1,15 @@
 import {
+  applyCorrections,
   correctTerm,
-  ingredientKey,
-  ingredientName,
-  matchesTerm,
   MIN_INSIDE_LENGTH,
   MIN_STEM_PREFIX_LENGTH,
+  parseSearch,
+  type Search,
   searchStem,
-  searchTerms,
-  searchWords,
+  type SearchSuggestions,
+  suggestIngredients,
+  SUGGESTION_TEXTS,
+  SUGGESTIONS_SHOWN,
 } from "@przepisy/shared";
 import { Prisma } from "./generated/client";
 import { type DatabaseClient, inTransaction } from "./transaction";
@@ -15,20 +17,10 @@ import { type DatabaseClient, inTransaction } from "./transaction";
 /*
  * The search in recipe names, ingredients and tags. packages/shared/src/search.ts decides
  * which words are the same, and the indexes of the migration "polish_search" find them.
+ *
+ * packages/shared/src/collection-search.ts does the same for a device without a connection. A
+ * test compares both. Change them together.
  */
-
-export interface Search {
-  /** The whole text as `search_words` writes it: " zupa z dyni ". */
-  phrase: string;
-  /** Words that a recipe has to contain. A misspelled one has several possible meanings. */
-  terms: string[][];
-}
-
-/** Null when there is nothing to look for, such as in "?!". */
-export function parseSearch(text: string): Search | null {
-  const terms = searchTerms(text).map((term) => [term]);
-  return terms.length > 0 ? { phrase: ` ${searchWords(text).join(" ")} `, terms } : null;
-}
 
 /** What the user can find: published recipes outside the trash. */
 export const IN_COLLECTION = Prisma.sql`recipe.status = 'PUBLISHED' AND recipe.deleted_at IS NULL`;
@@ -144,20 +136,12 @@ export async function correctSearch(
   const isKnown = await Promise.all(search.terms.map((term) => occurs(db, term)));
   if (isKnown.every(Boolean)) return null;
 
-  const terms: string[][] = [];
-  let { phrase } = search;
-  for (const [index, term] of search.terms.entries()) {
-    const [word = ""] = term;
-    if (isKnown[index]) {
-      terms.push(term);
-      continue;
-    }
-    const meanings = correctTerm(word, await similarWords(db, word));
-    if (!meanings[0]) return null;
-    terms.push(meanings);
-    phrase = phrase.replaceAll(` ${word} `, ` ${meanings[0]} `);
-  }
-  return { phrase, terms };
+  const meanings = await Promise.all(
+    search.terms.map(async ([word = ""], index) =>
+      isKnown[index] ? null : correctTerm(word, await similarWords(db, word)),
+    ),
+  );
+  return applyCorrections(search, meanings);
 }
 
 async function occurs(db: DatabaseClient, term: string[]): Promise<boolean> {
@@ -200,19 +184,11 @@ function similarWords(db: DatabaseClient, word: string): Promise<string[]> {
 
 // --- Suggestions ------------------------------------------------------------
 
-export interface Suggestions {
-  recipes: { id: string; name: string }[];
-  /** Short names, such as "Sok jabłkowy". Searching for one finds its recipes. */
-  ingredients: string[];
-  tags: { id: string; name: string }[];
-}
-
-const SHOWN = { recipes: 4, ingredients: 4, tags: 3 };
-/** Different texts read for the names of ingredients, the most frequent first. */
-const INGREDIENT_TEXTS = 300;
-
 /** What the user may mean while typing, each kind with its best few. */
-export async function suggest(db: DatabaseClient, text: string): Promise<Suggestions> {
+export async function suggest(
+  db: DatabaseClient,
+  text: string,
+): Promise<SearchSuggestions> {
   const search = parseSearch(text);
   if (!search) return { recipes: [], ingredients: [], tags: [] };
 
@@ -222,57 +198,33 @@ export async function suggest(db: DatabaseClient, text: string): Promise<Suggest
   return corrected ? suggestExactly(db, corrected) : found;
 }
 
-async function suggestExactly(db: DatabaseClient, search: Search): Promise<Suggestions> {
+async function suggestExactly(
+  db: DatabaseClient,
+  search: Search,
+): Promise<SearchSuggestions> {
   const beginsWithPhrase = (name: Prisma.Sql) =>
     wordsLike(name, `${search.phrase.trimEnd()}%`);
   const [recipes, texts, tags] = await Promise.all([
-    db.$queryRaw<Suggestions["recipes"]>`
+    db.$queryRaw<SearchSuggestions["recipes"]>`
       SELECT id, name FROM recipe
       WHERE ${IN_COLLECTION} AND ${containsAll(RECIPE_NAME, search)}
       ORDER BY search_words(name) = ${search.phrase} DESC,
         ${beginsWithPhrase(RECIPE_NAME)} DESC, length(name), name COLLATE "pl-x-icu", id
-      LIMIT ${SHOWN.recipes}`,
+      LIMIT ${SUGGESTIONS_SHOWN.recipes}`,
     db.$queryRaw<{ text: string; count: number }[]>`
       SELECT ingredient.text, count(*)::int AS count FROM ingredient
       JOIN ingredient_group ON ingredient_group.id = ingredient.group_id
       JOIN recipe ON recipe.id = ingredient_group.recipe_id
       WHERE ${IN_COLLECTION} AND ${containsAll(INGREDIENT, search)}
       GROUP BY ingredient.text ORDER BY count DESC, ingredient.text
-      LIMIT ${INGREDIENT_TEXTS}`,
-    db.$queryRaw<Suggestions["tags"]>`
+      LIMIT ${SUGGESTION_TEXTS}`,
+    db.$queryRaw<SearchSuggestions["tags"]>`
       SELECT id, name FROM tag
       WHERE ${containsAll(TAG, search)} AND EXISTS (
         SELECT FROM recipe_tag JOIN recipe ON recipe.id = recipe_tag.recipe_id
         WHERE recipe_tag.tag_id = tag.id AND ${IN_COLLECTION})
       ORDER BY ${beginsWithPhrase(TAG)} DESC, name COLLATE "pl-x-icu"
-      LIMIT ${SHOWN.tags}`,
+      LIMIT ${SUGGESTIONS_SHOWN.tags}`,
   ]);
-  return { recipes, ingredients: ingredientNames(texts, search), tags };
-}
-
-/** The names behind the texts: those that begin with the search, then the most frequent. */
-function ingredientNames(
-  texts: { text: string; count: number }[],
-  { phrase, terms }: Search,
-): string[] {
-  const byKey = new Map<string, { name: string; count: number; begins: boolean }>();
-  for (const { text, count } of texts) {
-    const name = ingredientName(text);
-    if (!name) continue;
-    const words = searchWords(name);
-    // The term can stand in a part that the name leaves out: "do smaku".
-    if (!terms.every((term) => term.some((word) => matchesTerm(words, word)))) continue;
-    const key = ingredientKey(name);
-    const known = byKey.get(key);
-    // The texts come in the order of their frequency, so the first form of a name stays.
-    if (known) known.count += count;
-    else {
-      const begins = ` ${words.join(" ")}`.startsWith(phrase.trimEnd());
-      byKey.set(key, { name, count, begins });
-    }
-  }
-  return [...byKey.values()]
-    .sort((a, b) => Number(b.begins) - Number(a.begins) || b.count - a.count)
-    .slice(0, SHOWN.ingredients)
-    .map(({ name }) => name);
+  return { recipes, ingredients: suggestIngredients(texts, search), tags };
 }
