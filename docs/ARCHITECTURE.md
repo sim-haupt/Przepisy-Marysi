@@ -49,8 +49,8 @@ export const healthEndpoint = defineEndpoint({
 - The web app calls `api.request(healthEndpoint)`. The result is typed and validated again
   on arrival. TanStack Query handles caching, loading states and retries.
 
-Contracts cover `GET`, and `POST` with a body. The first phase that needs path parameters or
-other methods extends `EndpointContract` and the client together.
+Contracts cover `GET`, `POST` and `PUT`, with path parameters, a query and a body. A phase that
+needs another method extends `EndpointContract` and the client together.
 
 ### Validation
 
@@ -109,6 +109,25 @@ page (`src/lib/apply-display-preferences.ts`) applies them before the first draw
 never flashes in the wrong colours. If a Content Security Policy is added, it has to allow this
 script.
 
+`src/components/shell` surrounds every page in `(private)` with the header and the navigation.
+Pages outside it use `StandalonePage`.
+
+### The recipe collection
+
+`GET /recipes` returns 24 recipes at a time, with search, categories, favourites and order in its
+query. `src/lib/recipes.ts` holds every request of the web app for recipes.
+
+- Search, filters and order are in the address of the first page (`/?szukaj=…`), so the back
+  button and a reload find them again. Typing replaces the entry in the browser history.
+- Loaded lists stay in memory for a day. On the way back from a recipe the list is complete at
+  once, and the browser returns to the old place on the page. A reload starts with the first 24.
+- The heart answers before the API does, and turns back with an explanation if saving fails.
+- `photoUrl` is null until photo storage exists. The cards can already show photographs.
+- Later parts have their address and an `UnfinishedPage`, which says so plainly.
+
+`pnpm fixtures add` puts invented recipes into a local development database, and `remove` takes
+exactly those out again. The command refuses any other database, and builds do not contain it.
+
 Files named `page.dev.tsx` are pages only in `next dev`. The design system preview is one.
 
 ### Health
@@ -127,7 +146,8 @@ Files named `page.dev.tsx` are pages only in `next dev`. The design system previ
 End-to-end tests run against the production builds at desktop and phone size in Chromium.
 The tests of the design system use `next dev` on port 3001, where the preview page exists.
 They include an automated accessibility check with axe. `e2e/fixtures.ts` provides a browser
-that is already authorized. Tests that need a new visitor import from Playwright directly.
+that is already authorized. The tests add the example recipes of `pnpm fixtures`, and remove them
+afterwards unless they were there before. Tests that need a new visitor import from Playwright directly.
 
 ## Deployment
 

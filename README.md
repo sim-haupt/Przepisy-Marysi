@@ -32,6 +32,9 @@ open it in your browser:
 pnpm devices link --name "My computer"
 ```
 
+To see the cookbook filled, add invented recipes to your local database with `pnpm fixtures add`.
+`pnpm fixtures remove` takes them out again.
+
 While `pnpm dev` runs, http://localhost:3000/design-system shows every component of the
 interface. A production build does not contain this page.
 
@@ -51,6 +54,7 @@ interface. A production build does not contain this page.
 | `pnpm test:e2e`         | Builds, then runs Playwright against a real PostgreSQL                          |
 | `pnpm check`            | Formatting, lint, types, unit tests and build                                   |
 | `pnpm devices`          | Authorizes, lists and revokes devices                                           |
+| `pnpm fixtures`         | Adds or removes example recipes, only in a local development database           |
 | `pnpm db:migrate`       | Creates and applies a migration during development                              |
 | `pnpm db:deploy`        | Applies existing migrations, for production                                     |
 | `pnpm db:generate`      | Regenerates the Prisma client (runs on install)                                 |

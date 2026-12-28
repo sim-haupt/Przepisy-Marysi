@@ -1,9 +1,10 @@
 import {
-  type EndpointBody,
   type EndpointContract,
+  type EndpointInput,
   type EndpointResponse,
   type ErrorCode,
   errorResponseSchema,
+  type QueryValues,
 } from "@przepisy/shared";
 
 /** Failures that happen before a usable API response exists. */
@@ -26,25 +27,49 @@ export interface ApiClientOptions {
   timeoutMs?: number;
 }
 
-/** An endpoint with a body cannot be called without one. */
-type RequestArguments<T extends EndpointContract> =
-  EndpointBody<T> extends undefined
-    ? [options?: { signal?: AbortSignal; body?: undefined }]
-    : [options: { signal?: AbortSignal; body: EndpointBody<T> }];
+type Signal = { signal?: AbortSignal };
+
+/** An endpoint with parameters, a query or a body cannot be called without them. */
+type RequestArguments<T extends EndpointContract> = keyof EndpointInput<T> extends never
+  ? [options?: Signal]
+  : [options: Signal & EndpointInput<T>];
+
+type RequestOptions = Signal & {
+  params?: Record<string, string>;
+  query?: QueryValues;
+  body?: unknown;
+};
+
+/** Puts the parameters into a path such as "/recipes/:id" and adds the query. */
+function address(path: string, { params = {}, query = {} }: RequestOptions): string {
+  const filled = path.replace(/:(\w+)/g, (_, name: string) =>
+    encodeURIComponent(params[name] ?? ""),
+  );
+  const search = new URLSearchParams(
+    Object.entries(query).flatMap(([name, value]) =>
+      (Array.isArray(value) ? value : value === undefined ? [] : [value]).map((item) => [
+        name,
+        String(item),
+      ]),
+    ),
+  ).toString();
+  return search ? `${filled}?${search}` : filled;
+}
 
 export function createApiClient({ baseUrl, timeoutMs = 20_000 }: ApiClientOptions) {
   return {
     /** Calls an endpoint and returns its validated body. Every failure is an ApiError. */
     async request<T extends EndpointContract>(
       endpoint: T,
-      ...[options]: RequestArguments<T>
+      ...[input]: RequestArguments<T>
     ): Promise<EndpointResponse<T>> {
-      const { signal, body: requestBody } = options ?? {};
+      const options: RequestOptions = input ?? {};
+      const { signal, body: requestBody } = options;
       const timeout = AbortSignal.timeout(timeoutMs);
       let response: Response;
       let body: unknown;
       try {
-        response = await fetch(`${baseUrl}${endpoint.path}`, {
+        response = await fetch(`${baseUrl}${address(endpoint.path, options)}`, {
           method: endpoint.method,
           headers: {
             accept: "application/json",

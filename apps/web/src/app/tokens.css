@@ -23,6 +23,7 @@
   --destructive-soft: #f9e9e6;
   --paper: #fbfcf7;
   --paper-line: #dbe6da;
+  --linen: #eee5d5;
   --overlay: rgb(23 29 25 / 60%);
 }
 
@@ -46,6 +47,7 @@
   --destructive-soft: #452a28;
   --paper: #28322b;
   --paper-line: #37443b;
+  --linen: #302c25;
   --overlay: rgb(5 8 6 / 72%);
 }
 

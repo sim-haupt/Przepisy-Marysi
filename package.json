@@ -29,6 +29,7 @@
     "db:migrate": "pnpm --filter @przepisy/database run migrate:dev",
     "db:deploy": "pnpm --filter @przepisy/database run migrate:deploy",
     "devices": "pnpm --silent --filter @przepisy/api run devices",
+    "fixtures": "pnpm --silent --filter @przepisy/api run fixtures",
     "postinstall": "pnpm run db:generate"
   },
   "devDependencies": {

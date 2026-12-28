@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { IconButton } from "./button";
-import { Icon } from "./icon";
+import { Icon, type IconName } from "./icon";
 
 /** Keeps chips in a list, so that screen readers announce how many there are. */
 export function ChipList({ label, children }: { label: string; children: ReactNode[] }) {
@@ -32,6 +32,29 @@ export function FilterChip({ children, selected, onToggle }: FilterChipProps) {
     >
       {selected && <Icon name="check" size="small" />}
       <span className="min-w-0">{children}</span>
+    </button>
+  );
+}
+
+type ListControlProps = {
+  icon: IconName;
+  children: ReactNode;
+  /** Something other than the usual is chosen. Say so in the label too: "Filtry (2)". */
+  active?: boolean;
+  onClick: () => void;
+};
+
+/** Opens the choices that belong to a list. Quieter than a button. */
+export function ListControl({ icon, children, active, onClick }: ListControlProps) {
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={onClick}
+      className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 px-4 py-2 text-label font-bold transition-colors hover:bg-soft ${active ? "border-primary bg-soft text-primary" : "border-control bg-surface"}`}
+    >
+      <Icon name={icon} />
+      {children}
     </button>
   );
 }

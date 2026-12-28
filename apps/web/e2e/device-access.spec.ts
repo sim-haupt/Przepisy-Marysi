@@ -52,11 +52,11 @@ test("a setup link authorizes one device until it is revoked", async ({ page, br
 
   // Later visits open the cookbook at once, also through the old link.
   await page.goto("/");
-  await expect(page.getByText("Tu powstaje Twoja książka kucharska.")).toBeVisible();
+  await expect(page.getByRole("searchbox")).toBeVisible();
   await page.goto("about:blank");
   await page.goto(link);
   await expect(page).toHaveURL("/");
-  await expect(page.getByText("Tu powstaje Twoja książka kucharska.")).toBeVisible();
+  await expect(page.getByRole("searchbox")).toBeVisible();
 
   // The same link on another device.
   const stranger = await browser.newPage();

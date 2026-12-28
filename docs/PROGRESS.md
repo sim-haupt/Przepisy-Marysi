@@ -10,14 +10,15 @@ Update this file at the end of every phase.
 | 2     | Database schema, data integrity, migrations and access layer                            | Done    |
 | 3     | Private device authorization                                                            | Done    |
 | 4     | Design system, dark mode, text size, reusable components                                | Done    |
-| 5     | Manual recipe creation and editing, 30-day trash                                        | Planned |
-| 6     | Private photo storage, preservation of original photographs                             | Planned |
-| 7     | Recipe recognition, multiple photographs and recipes, translation, review before saving | Planned |
-| 8     | Categories, tags, favourites, search, filters and sorting                               | Planned |
-| 9     | Ingredient checklists, timers, text-to-speech, wake lock, printing                      | Planned |
-| 10    | Offline access                                                                          | Planned |
-| 11    | Optional AI-generated dish photographs                                                  | Planned |
-| 12    | Backup and restoration, final accessibility and reliability review                      | Planned |
+| 5     | Application shell, navigation, recipe collection, basic search, favourites              | Done    |
+| 6     | Manual recipe creation and editing, 30-day trash                                        | Planned |
+| 7     | Private photo storage, preservation of original photographs                             | Planned |
+| 8     | Recipe recognition, multiple photographs and recipes, translation, review before saving | Planned |
+| 9     | Managing categories and tags, filter by tag, autocomplete and spelling tolerance        | Planned |
+| 10    | Ingredient checklists, timers, text-to-speech, wake lock, printing                      | Planned |
+| 11    | Offline access                                                                          | Planned |
+| 12    | Optional AI-generated dish photographs                                                  | Planned |
+| 13    | Backup and restoration, final accessibility and reliability review                      | Planned |
 
 The order of phases 5 to 12 is a proposal. The prompt for each phase decides what is built.
 
@@ -173,3 +174,44 @@ Run on Linux with Node.js 24 and PostgreSQL 16:
 - No page of the app shows `DisplaySettings` yet, because there is no settings screen. Until then
   the app follows the device and uses the standard text size.
 - `ErrorMessage`, `EmptyState` and the forms have no real data behind them yet.
+
+## Phase 5: application shell and recipe collection (2026-12-28)
+
+### Built
+
+- Header with brand mark and text size, and a navigation with four destinations
+- The first page with search, filter by category, two orders, recipe cards and "Pokaż więcej"
+- `GET /recipes`, `GET /recipes/:id`, `GET /categories` and `PUT /recipes/:id/favourite`
+- The page "Ulubione", with an undo for a removed heart
+- "Więcej" with the working settings for appearance and text size
+- Addresses for adding a recipe, categories, tags, trash and backup, which say that they are not
+  ready, and a recipe page that shows only what the card shows
+- `pnpm fixtures`, example recipes for local development
+- The temporary start page is gone
+
+### Verified
+
+Run on Linux with Node.js 24 and PostgreSQL 16:
+
+- Formatting, lint, type checking and both production builds
+- 68 unit tests, 120 integration tests and 55 end-to-end tests in Chromium
+- The first page in both themes and all text sizes at 320, 390, 768, 1024 and 1440 px: nothing
+  wider than the screen, no cut label, no target below 48 px, no automatically detectable
+  accessibility problem
+- The way back from a recipe, with order, loaded recipes and scroll position
+- By eye: the first page at 390, 820 and 1440 px in both themes and all text sizes, and the other
+  pages, sheets and states in single combinations
+
+### Not verified
+
+- Safari, Firefox, real phones and tablets, and the safe areas of a phone with rounded corners
+- Screen readers with a person listening
+- Real photographs: the cards were checked with drawings put into the answer of the API
+- Speed with a large number of recipes
+
+### Known limitations
+
+- Recipes cannot be added or read in the app yet.
+- Search finds parts of words without accents, but no misspelled words, and has no suggestions.
+- Filters cover categories. Tags follow when they can be created.
+- After a reload, the list starts with the first 24 recipes again.

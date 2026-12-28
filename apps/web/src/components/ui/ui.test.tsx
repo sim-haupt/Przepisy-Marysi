@@ -6,6 +6,7 @@ import { Button, IconButton } from "./button";
 import { FilterChip, TagChip } from "./chips";
 import { RadioGroup, Switch } from "./choice";
 import { ExpandableSection } from "./expandable-section";
+import { FavouriteButton } from "./favourite-button";
 import { SearchInput, TextInput } from "./field";
 import { RecipeCard } from "./recipe-card";
 import { RecipeImage } from "./recipe-image";
@@ -106,11 +107,26 @@ it("a section opens and closes", async () => {
   expect(screen.getByText("Kwaśne jabłka")).toBeVisible();
 });
 
-it("a recipe card is one link named after the recipe", () => {
-  render(<RecipeCard title="Sernik wiedeński" href="/x" category="Ciasta" isFavourite />);
+it("a recipe card is one link named after the recipe, with a separate heart", async () => {
+  const onToggle = vi.fn();
+  const card = (isFavourite: boolean) => (
+    <RecipeCard
+      title="Sernik wiedeński"
+      href="/x"
+      categories={["Ciasta", "Desery"]}
+      action={<FavouriteButton title="Sernik wiedeński" {...{ isFavourite, onToggle }} />}
+    />
+  );
+  const { rerender } = render(card(false));
   expect(screen.getAllByRole("link")).toHaveLength(1);
-  expect(screen.getByRole("link", { name: "Sernik wiedeński" })).toBeInTheDocument();
-  expect(screen.getByText("Ulubiony")).toBeInTheDocument();
+  const link = screen.getByRole("link", { name: "Sernik wiedeński" });
+  expect(screen.getByText("Ciasta, Desery")).toBeInTheDocument();
+  const heart = screen.getByRole("button", { name: "Do ulubionych: Sernik wiedeński" });
+  expect(link).not.toContainElement(heart);
+  await userEvent.click(heart);
+  expect(onToggle).toHaveBeenCalledOnce();
+  rerender(card(true));
+  expect(heart).toHaveAccessibleName("Ulubiony: Sernik wiedeński");
 });
 
 it("a photograph that cannot be loaded gives way to the first letter", () => {

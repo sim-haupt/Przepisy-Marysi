@@ -7,6 +7,7 @@ import { OpeningMessage } from "./opening-message";
 import { PrivateNotice } from "./private-notice";
 import { Button } from "./ui/button";
 import { ErrorMessage } from "./ui/feedback";
+import { StandalonePage } from "./ui/page";
 
 /**
  * Shows the cookbook on an authorized device and a short notice on any other. This is only
@@ -15,20 +16,32 @@ import { ErrorMessage } from "./ui/feedback";
 export function DeviceGate({ children }: { children: ReactNode }) {
   const { data, error, isFetching, refetch } = useDeviceSession();
 
-  if (isNotAuthorized(error)) return <PrivateNotice />;
+  if (isNotAuthorized(error))
+    return (
+      <StandalonePage>
+        <PrivateNotice />
+      </StandalonePage>
+    );
   // Once open, the cookbook stays open while the connection is lost.
   if (data) return children;
-  if (!error) return <OpeningMessage />;
+  if (!error)
+    return (
+      <StandalonePage>
+        <OpeningMessage />
+      </StandalonePage>
+    );
 
   return (
-    <ErrorMessage
-      action={
-        <Button icon="retry" pending={isFetching} onClick={() => void refetch()}>
-          Spróbuj ponownie
-        </Button>
-      }
-    >
-      {errorMessage(error)}
-    </ErrorMessage>
+    <StandalonePage>
+      <ErrorMessage
+        action={
+          <Button icon="retry" pending={isFetching} onClick={() => void refetch()}>
+            Spróbuj ponownie
+          </Button>
+        }
+      >
+        {errorMessage(error)}
+      </ErrorMessage>
+    </StandalonePage>
   );
 }

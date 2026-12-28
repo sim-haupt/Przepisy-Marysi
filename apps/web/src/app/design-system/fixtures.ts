@@ -28,12 +28,12 @@ const dumplings = picture(`
 `);
 
 export const recipes = [
-  { title: "Sernik wiedeński", category: "Ciasta i desery", isFavourite: true },
-  { title: "Szarlotka babci", category: "Ciasta i desery" },
-  { title: "Zupa pomidorowa", category: "Zupy", imageSrc: soup },
+  { title: "Sernik wiedeński", categories: ["Ciasta i desery"], isFavourite: true },
+  { title: "Szarlotka babci", categories: ["Ciasta i desery"] },
+  { title: "Zupa pomidorowa", categories: ["Zupy"], imageSrc: soup },
   {
     title: "Pierogi z kapustą i grzybami",
-    category: "Dania główne",
+    categories: ["Dania główne"],
     imageSrc: dumplings,
     isFavourite: true,
   },

@@ -24,6 +24,9 @@
   --color-on-destructive: var(--on-destructive);
   --color-destructive-soft: var(--destructive-soft);
   --color-overlay: var(--overlay);
+  --color-paper: var(--paper);
+  --color-paper-line: var(--paper-line);
+  --color-linen: var(--linen);
 
   --font-*: initial;
   --font-heading: var(--font-lora), Georgia, serif;
@@ -48,8 +51,6 @@
   --text-label--line-height: 1.4;
   --text-secondary: 1.0625rem;
   --text-secondary--line-height: 1.5;
-  --text-initial: 3.5rem;
-  --text-initial--line-height: 1;
 
   --radius-*: initial;
   --radius-mark: 0.5rem;
@@ -91,9 +92,16 @@
     overflow: hidden;
   }
 
-  /* A focused control must not end up under a notification. */
+  /*
+   * A focused control must not end up under the navigation or a notification. The
+   * navigation measures itself, because its labels can take a second line.
+   */
+  html {
+    scroll-padding-bottom: calc(var(--navigation-height, 0px) + 1rem);
+  }
+
   html:has([data-toast]) {
-    scroll-padding-bottom: 12rem;
+    scroll-padding-bottom: calc(var(--navigation-height, 0px) + 12rem);
   }
 
   input[type="search"]::-webkit-search-cancel-button {

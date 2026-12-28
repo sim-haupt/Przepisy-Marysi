@@ -1,4 +1,9 @@
-import { activateDeviceEndpoint, healthEndpoint } from "@przepisy/shared";
+import {
+  activateDeviceEndpoint,
+  favouriteEndpoint,
+  healthEndpoint,
+  recipesEndpoint,
+} from "@przepisy/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createApiClient } from "./client";
 
@@ -36,6 +41,40 @@ describe("api client", () => {
         }) as unknown,
       }),
     );
+  });
+
+  it("puts parameters and a query into the address", async () => {
+    const recipe = {
+      id: "0198f1f4-0000-7000-8000-000000000001",
+      name: "Żurek",
+      isFavourite: true,
+      categories: [],
+      photoUrl: null,
+    };
+    let answer: object = recipe;
+    const fetchMock = stubFetch(() => Promise.resolve(Response.json(answer)));
+    const lastAddress = () => (fetchMock.mock.lastCall as unknown[])[0];
+
+    await client.request(favouriteEndpoint, {
+      params: { id: "a/b" },
+      body: { isFavourite: true },
+    });
+    expect(lastAddress()).toBe("http://api.test/recipes/a%2Fb/favourite");
+
+    answer = { recipes: [recipe], total: 1 };
+    await client.request(recipesEndpoint, {
+      query: {
+        search: "żur & sól",
+        category: ["1", "2"],
+        favourites: undefined,
+        offset: 24,
+      },
+    });
+    expect(lastAddress()).toBe(
+      "http://api.test/recipes?search=%C5%BCur+%26+s%C3%B3l&category=1&category=2&offset=24",
+    );
+    await client.request(recipesEndpoint, { query: {} });
+    expect(lastAddress()).toBe("http://api.test/recipes");
   });
 
   it("keeps the code, status and request id of an API error", async () => {
