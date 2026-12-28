@@ -60,3 +60,42 @@ need addresses under one domain, because browsers block cookies from other sites
 
 2026-12-28. Phase 1 documents these integrations but installs no packages for them. Code that
 nothing uses cannot be verified. The planned library for IndexedDB is `idb`.
+
+## 009: Categories are seeded by a migration
+
+2026-12-28. A seed script that runs with each deployment would need a list of deleted
+categories to avoid creating them again. A migration runs once per database, so no such list
+is needed.
+
+## 010: PostgreSQL enforces that published recipes are complete
+
+2026-12-28. The access layer checks this first and explains what is missing. Triggers check it
+again at commit, because family recipes must survive a bug in later code. The cost is
+handwritten SQL that Prisma does not show in its schema.
+
+## 011: Saving a recipe replaces its lists
+
+2026-12-28. An update deletes and rewrites ingredients, steps and tips in one transaction. It
+is simple and cannot leave a wrong order. Their ids change with every save, so nothing may
+refer to them for long. An ingredient checklist, for example, must expect that.
+
+## 012: A version number per recipe for offline synchronization
+
+2026-12-28. One user with some hundreds of recipes can compare the full list of ids and
+versions. A change log or deletion records would add complexity without a benefit.
+
+## 013: The use of an image is a link, not a type
+
+2026-12-28. An image records only where it came from: uploaded or generated. Whether it is a
+dish photograph, an original or an import page follows from what links to it. One file can
+then serve several recipes and imports without copies.
+
+## 014: Recipe names may repeat
+
+2026-12-28. Normalized names prevent duplicate categories and tags. Recipes are exempt,
+because a family can have two recipes for "Sernik".
+
+## 015: `packages/database` may import `packages/shared`
+
+2026-12-28. The access layer uses the shared recipe types, the rule for complete recipes and
+the normalization of names. A second copy of these could drift apart.

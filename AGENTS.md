@@ -13,6 +13,7 @@ Read these files first:
 2. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the code is organized
 3. [docs/PROGRESS.md](docs/PROGRESS.md): what exists, what is verified, what comes next
 4. [docs/DECISIONS.md](docs/DECISIONS.md): why things are the way they are
+5. [docs/DATABASE.md](docs/DATABASE.md): tables, data rules and the access layer
 
 ## Rules
 
@@ -32,6 +33,12 @@ Read these files first:
   comes first.
 - Never change or delete an original photograph as a side effect of another action.
 
+**Data**
+
+- Never reset or empty a database that can hold real recipes.
+- Never edit a merged migration. Add a new one.
+- Write recipes, categories, tags and images through the functions in `packages/database`.
+
 **Security and integrations**
 
 - Never expose secrets to the frontend. `apps/web` may read only `NEXT_PUBLIC_*` variables,
@@ -49,7 +56,7 @@ Read these files first:
 
 ## At the end of a phase
 
-1. Run `pnpm check` and `pnpm test:e2e`.
+1. Run `pnpm check`, `pnpm test:integration` and `pnpm test:e2e`.
 2. Update `docs/PROGRESS.md`.
 3. Record important architectural decisions in `docs/DECISIONS.md`.
 4. Update `docs/ARCHITECTURE.md` and the `.env.example` files if they changed.
