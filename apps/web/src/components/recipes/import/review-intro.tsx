@@ -33,7 +33,7 @@ export function ReviewIntro({
   return (
     <div className="flex flex-col gap-4">
       {!isTyped(draft) && <p>Sprawdź, czy wszystko zostało dobrze odczytane.</p>}
-      <p role="status" className="font-bold empty:hidden">
+      <p role="status" className="font-medium empty:hidden">
         {openCount > 0 && `Miejsca do sprawdzenia: ${openCount}.`}
       </p>
       {remarks.length > 0 && <Remarks remarks={remarks} />}
@@ -45,7 +45,7 @@ export function Remarks({ remarks }: { remarks: string[] }) {
   return (
     <div className={`flex items-start gap-3 ${DOUBT_AREA}`}>
       <span className="mt-0.5 text-warning">
-        <Icon name="warning" size="large" />
+        <Icon name="warning" size="medium" />
       </span>
       <div className="flex min-w-0 flex-col gap-2">
         {remarks.map((remark, index) => (

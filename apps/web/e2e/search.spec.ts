@@ -98,7 +98,7 @@ test("suggests recipes and ingredients while typing", async ({ page }) => {
 
   const clear = button(page, "Wyczyść wyszukiwanie");
   const size = (await clear.boundingBox())!;
-  expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(56);
+  expect(Math.min(size.width, size.height)).toBeGreaterThanOrEqual(48);
   await clear.click();
   await expect(field(page)).toHaveValue("");
   await expect(field(page)).toBeFocused();
@@ -214,7 +214,7 @@ test("a suggested tag becomes a filter", async ({ page }) => {
 test("search, filters, order and place are kept on the way back", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 600 });
   await open(page, "/?szukaj=maka");
-  await button(page, "Sortowanie").click();
+  await button(page, "Filtry").click();
   await page.getByText("Najstarsze").click();
   await button(page, "Zamknij").click();
   const card = page.locator("article").nth(5);
@@ -230,7 +230,7 @@ test("search, filters, order and place are kept on the way back", async ({ page 
   await expect
     .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - place))
     .toBeLessThan(5);
-  await button(page, "Sortowanie").click();
+  await button(page, "Filtry").click();
   await expect(page.getByRole("radio", { name: "Najstarsze" })).toBeChecked();
 });
 
@@ -259,7 +259,9 @@ for (const [appearance, textSize] of [
             if (target.closest("label") !== target && target.closest("label"))
               return false;
             if (target.matches("label.sr-only")) return false;
-            return box.width > 0 && (box.width < 48 || box.height < 48);
+            // While something moves, a browser can answer 47.99.
+            const [width, height] = [Math.round(box.width), Math.round(box.height)];
+            return width > 0 && (width < 48 || height < 48);
           })
           .map(({ target }) => target.outerHTML),
       }));

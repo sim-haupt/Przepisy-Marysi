@@ -9,19 +9,13 @@ import { NO_FILTERS } from "./recipe-choices";
 
 type ChosenFiltersProps = {
   selection: RecipeSelection;
-  /** The chosen ones, once their names are known. */
-  categories: Label[];
+  /** The chosen ones, once their names are known. Categories have their own row. */
   tags: Label[];
   onChange: (change: Partial<RecipeSelection>) => void;
 };
 
-/** The chosen filters above the list, each with an X that takes it away. */
-export function ChosenFilters({
-  selection,
-  categories,
-  tags,
-  onChange,
-}: ChosenFiltersProps) {
+/** The chosen tags and "Tylko ulubione" above the list, each with an X that takes it away. */
+export function ChosenFilters({ selection, tags, onChange }: ChosenFiltersProps) {
   const area = useRef<HTMLDivElement>(null);
 
   function remove(change: Partial<RecipeSelection>) {
@@ -30,20 +24,14 @@ export function ChosenFilters({
     area.current?.focus({ preventScroll: true });
   }
 
-  const without = (ids: string[], id: string) => ids.filter((other) => other !== id);
   const chips = [
     ...(selection.onlyFavourites
       ? [{ id: "favourites", name: "Tylko ulubione", change: { onlyFavourites: false } }]
       : []),
-    ...categories.map(({ id, name }) => ({
-      id,
-      name,
-      change: { categoryIds: without(selection.categoryIds, id) },
-    })),
     ...tags.map(({ id, name }) => ({
       id,
       name,
-      change: { tagIds: without(selection.tagIds, id) },
+      change: { tagIds: selection.tagIds.filter((other) => other !== id) },
     })),
   ];
 
@@ -56,7 +44,7 @@ export function ChosenFilters({
       className="outline-none"
     >
       {chips.length > 0 && (
-        <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="mb-5 flex flex-wrap items-center gap-3">
           <ChipList label="Wybrane filtry">
             {chips.map(({ id, name, change }) => (
               <TagChip

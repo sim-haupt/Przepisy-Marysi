@@ -45,7 +45,7 @@ export function DoubtNote({
         data-doubt={doubt.id}
         // The button that was pressed has disappeared, so the focus moves here.
         tabIndex={-1}
-        className="flex items-center gap-2 text-secondary font-bold text-primary outline-none"
+        className="flex items-center gap-2 text-small font-medium text-accent-text outline-none"
       >
         <Icon name="success" />
         {SETTLED[doubt.state]}
@@ -57,10 +57,10 @@ export function DoubtNote({
     <div data-doubt={doubt.id} data-open-doubt className="flex flex-col gap-3">
       <div className="flex items-start gap-3">
         <span className="mt-0.5 text-warning">
-          <Icon name="warning" size="large" />
+          <Icon name="warning" size="medium" />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="font-bold">{question(doubt, source)}</p>
+          <p className="font-medium">{question(doubt, source)}</p>
           {reason && <p>{reason}</p>}
           {originalFragment && <p>Widać: „{originalFragment}”</p>}
           {suggestedReading && <p>Może to być: „{suggestedReading}”</p>}
@@ -83,4 +83,4 @@ export function DoubtNote({
 }
 
 /** The amber background of a field with an open doubt. */
-export const DOUBT_AREA = "rounded-control bg-warning-soft p-4 forced-colors:border-2";
+export const DOUBT_AREA = "rounded-tile bg-warning-soft p-4 forced-colors:border-2";

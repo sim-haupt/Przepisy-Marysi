@@ -7,7 +7,7 @@ import { errorMessage } from "@/lib/api/error-messages";
 import { type LabelKind, useCategories, useDeleteLabel, useTags } from "@/lib/labels";
 import { selectionAddress } from "@/lib/recipe-address";
 import { ALL_RECIPES } from "@/lib/recipes";
-import { BackButton } from "../shell/back-button";
+import { TopBar } from "../shell/top-bar";
 import { Button, IconButton } from "../ui/button";
 import { EmptyState, ErrorMessage, LoadingIndicator } from "../ui/feedback";
 import { PageHeading } from "../ui/headings";
@@ -61,7 +61,7 @@ export function LabelManager({ kind }: { kind: LabelKind }) {
 
   return (
     <ReadingColumn>
-      <BackButton fallback="/wiecej" />
+      <TopBar back="/wiecej" title="Więcej" />
       <div ref={heading} tabIndex={-1} className="outline-none">
         <PageHeading>{texts.heading}</PageHeading>
       </div>
@@ -170,14 +170,14 @@ function Labels({ kind, query, addedId, onTask }: LabelsProps) {
     <ul
       ref={list}
       aria-label={texts.heading}
-      className="divide-y divide-border overflow-hidden rounded-control border border-border bg-surface"
+      className="divide-y divide-divider overflow-hidden rounded-card surface-default"
     >
       {query.data.map((label) => (
         // With larger text, the buttons go below the name.
         <li
           key={label.id}
           data-label={label.id}
-          className="flex flex-wrap items-center justify-end gap-x-2 p-2"
+          className="flex flex-wrap items-center justify-end gap-x-2 px-3 py-2"
         >
           <div className="min-w-0 grow basis-40">
             <LabelName {...label} />
@@ -205,14 +205,14 @@ function Labels({ kind, query, addedId, onTask }: LabelsProps) {
 /** Leads to the recipes of a category, unless there are none. */
 function LabelName({ id, name, recipeCount }: Label & { recipeCount?: number }) {
   const count = recipeCount !== undefined && (
-    <span className="block text-secondary text-text-secondary">
+    <span className="block text-small text-ink-secondary">
       {recipeCountText(recipeCount)}
     </span>
   );
   if (!recipeCount) {
     return (
       <p className="px-3 py-2">
-        <span className="font-bold">{name}</span>
+        <span>{name}</span>
         {count}
       </p>
     );
@@ -220,10 +220,10 @@ function LabelName({ id, name, recipeCount }: Label & { recipeCount?: number }) 
   return (
     <Link
       href={selectionAddress({ ...ALL_RECIPES, categoryIds: [id] })}
-      className="flex min-h-14 items-center rounded-control px-3 py-2 transition-colors hover:bg-soft focus-visible:-outline-offset-3"
+      className="flex min-h-14 items-center rounded-control px-3 py-2 transition-colors hover:bg-surface focus-visible:-outline-offset-3"
     >
       <span className="min-w-0">
-        <span className="font-bold text-primary underline decoration-2 underline-offset-4">
+        <span className="text-accent-text underline decoration-1 underline-offset-4">
           {name}
         </span>{" "}
         {count}

@@ -54,7 +54,7 @@ export function SuggestionList({
             <div
               id={`${id}-${kind}`}
               role="presentation"
-              className="px-3 pt-2 pb-1 text-secondary font-bold text-text-secondary"
+              className="px-3 pt-2 pb-1 text-small text-ink-secondary"
             >
               {title}
             </div>
@@ -69,9 +69,9 @@ export function SuggestionList({
                 // Keeps the focus, so that the list does not close before the press counts.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onChoose(suggestion)}
-                className="flex min-h-13 w-full cursor-pointer items-center gap-3 rounded-[0.75rem] px-3 py-2 text-left hover:bg-soft aria-selected:bg-soft aria-selected:outline-3 aria-selected:-outline-offset-3 aria-selected:outline-primary"
+                className="flex min-h-13 w-full cursor-pointer items-center gap-3 rounded-small px-3 py-2 text-left hover:bg-surface aria-selected:bg-surface aria-selected:outline-3 aria-selected:-outline-offset-3 aria-selected:outline-accent"
               >
-                <span className="text-primary">
+                <span className="text-ink-muted">
                   <Icon name={icon} />
                 </span>
                 <span className="min-w-0">{suggestion.name}</span>

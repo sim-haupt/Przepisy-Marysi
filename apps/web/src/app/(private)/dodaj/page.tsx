@@ -5,7 +5,6 @@ import { OpenImports } from "@/components/recipes/import/open-imports";
 import { WaitingNote } from "@/components/recipes/import/waiting-note";
 import { PageHeading } from "@/components/ui/headings";
 import { Icon, type IconName } from "@/components/ui/icon";
-import { ReadingColumn } from "@/components/ui/page";
 
 export const metadata: Metadata = { title: "Dodaj przepis" };
 
@@ -47,34 +46,36 @@ const WAYS: {
 
 export default function AddRecipePage() {
   return (
-    <ReadingColumn>
+    <div className="@container mx-auto max-w-3xl">
       <PageHeading>Dodaj przepis</PageHeading>
-      <div className="mt-6 flex flex-col gap-6">
+      <div className="mt-5 flex flex-col gap-4">
         <OpenImports />
         <UnfinishedNewRecipe />
-        <ul className="flex flex-col gap-4">
+        <ul className="grid grid-cols-1 gap-3 @min-[40rem]:grid-cols-2 @min-[40rem]:gap-4">
           {WAYS.map(({ href, label, description, icon, waiting }) => (
             <li key={href}>
               <Link
                 href={href}
-                className="flex min-h-24 items-center gap-5 rounded-control border border-border bg-surface p-5 transition-colors hover:bg-soft"
+                className="flex h-full items-center gap-4 rounded-card surface-default p-4 transition-colors hover:bg-surface-elevated active:bg-surface-strong @min-[40rem]:flex-col @min-[40rem]:items-start @min-[40rem]:p-6"
               >
-                <span className="text-primary">
+                <span className="flex size-13 shrink-0 items-center justify-center rounded-full bg-surface-strong text-accent-text">
                   <Icon name={icon} size="large" />
                 </span>
                 <span className="min-w-0 grow">
-                  <span className="block font-heading text-recipe font-semibold">
-                    {label}
+                  <span className="block text-card font-medium">{label}</span>
+                  <span className="block text-small text-ink-secondary">
+                    {description}
                   </span>
-                  <span className="block">{description}</span>
                   {waiting && <WaitingNote kind={waiting} />}
                 </span>
-                <Icon name="open" />
+                <span className="text-ink-muted @max-[15rem]:hidden @min-[40rem]:hidden">
+                  <Icon name="open" />
+                </span>
               </Link>
             </li>
           ))}
         </ul>
       </div>
-    </ReadingColumn>
+    </div>
   );
 }

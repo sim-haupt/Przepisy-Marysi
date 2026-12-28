@@ -1,8 +1,9 @@
 "use client";
 
 import { type ReactNode, useEffect, useEffectEvent, useId, useRef } from "react";
-import { Button } from "./button";
+import { Button, RoundButton } from "./button";
 import { FieldError } from "./field";
+import { Icon } from "./icon";
 
 type ModalProps = {
   open: boolean;
@@ -82,18 +83,18 @@ function Modal({
       role={role}
       aria-labelledby={`${id}-title`}
       aria-describedby={describedByContent ? `${id}-content` : undefined}
-      className={`overflow-y-auto overscroll-contain bg-surface text-text backdrop:bg-overlay forced-colors:border-2 ${className}`}
+      className={`overflow-y-auto overscroll-contain surface-panel text-ink backdrop:bg-overlay forced-colors:border-2 ${className}`}
     >
       {open && (
         <div
-          className={`flex flex-col ${fillsScreen ? "h-full gap-2 p-3" : "gap-5 p-6"}`}
+          className={`flex flex-col ${fillsScreen ? "h-full gap-2 p-3" : "gap-5 p-5 md:p-6"}`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <div className="flex items-center justify-between gap-4">
             <h2
               id={`${id}-title`}
               data-dialog-title
               tabIndex={-1}
-              className="min-w-0 font-heading text-section font-semibold outline-none"
+              className="min-w-0 text-section outline-none"
             >
               {title}
             </h2>
@@ -114,6 +115,14 @@ function Modal({
 /* Buttons share a row when both fit and go below each other when the text is larger. */
 function Actions({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap gap-3 *:grow *:basis-52">{children}</div>;
+}
+
+function CloseButton({ onClose }: { onClose: () => void }) {
+  return (
+    <RoundButton label="Zamknij" onClick={onClose}>
+      <Icon name="close" />
+    </RoundButton>
+  );
 }
 
 const CENTERED =
@@ -150,11 +159,9 @@ export function BottomSheet({ children, ...props }: ModalProps) {
       closeOnBackdrop
       className="mx-auto mt-auto mb-0 max-h-[calc(100dvh-3rem)] w-full max-w-2xl rounded-t-panel pb-[env(safe-area-inset-bottom)] motion-safe:animate-sheet md:m-auto md:max-h-[calc(100dvh-4rem)] md:rounded-panel md:pb-0 md:motion-safe:animate-appear"
       header={
-        <div className="-mx-3">
-          <Button variant="text" onClick={props.onClose}>
-            Zamknij
-          </Button>
-        </div>
+        <span className="-my-1 -mr-2">
+          <CloseButton onClose={props.onClose} />
+        </span>
       }
     >
       {children}
@@ -169,11 +176,7 @@ export function FullscreenDialog({ children, ...props }: ModalProps) {
       {...props}
       fillsScreen
       className="m-0 h-dvh max-h-none w-full max-w-none pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] motion-safe:animate-appear"
-      header={
-        <Button variant="secondary" icon="close" onClick={props.onClose}>
-          Zamknij
-        </Button>
-      }
+      header={<CloseButton onClose={props.onClose} />}
     >
       {children}
     </Modal>

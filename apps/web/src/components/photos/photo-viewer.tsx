@@ -156,7 +156,7 @@ export function OnePhoto({
         onPointerMove={handleMove}
         onPointerUp={handleUp}
         onPointerCancel={handleUp}
-        className={`relative min-h-32 grow touch-none overflow-hidden rounded-image bg-linen select-none focus-visible:-outline-offset-3 ${view.scale > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
+        className={`relative min-h-32 grow touch-none overflow-hidden rounded-tile bg-surface-subtle select-none focus-visible:-outline-offset-3 ${view.scale > 1 ? "cursor-grab active:cursor-grabbing" : ""}`}
       >
         {state !== "failed" && (
           // Private photographs come from the API with a cookie, as in RecipeImage.

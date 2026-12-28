@@ -8,6 +8,8 @@ import { type RecipeSelection, useRecipes } from "@/lib/recipes";
 import { recipeCountText } from "../labels/label-texts";
 import { Button, ButtonLink } from "../ui/button";
 import { EmptyState } from "../ui/feedback";
+import { SectionHeading } from "../ui/headings";
+import { CategoryChips } from "./category-chips";
 import { ChosenFilters } from "./chosen-filters";
 import { countFilters, NO_FILTERS, RecipeChoices } from "./recipe-choices";
 import { RecipeList } from "./recipe-list";
@@ -40,32 +42,37 @@ export function RecipeCollection() {
   }
 
   return (
-    <div className="@container">
-      <div className="mb-4 flex flex-col gap-4 @min-[44rem]:flex-row @min-[44rem]:items-center">
-        <div className="min-w-0 grow">
-          <RecipeSearch
-            search={selection.search}
-            onSearch={(search) => change({ search })}
-            onChooseTag={(id) =>
-              change({ search: "", tagIds: [...new Set([...selection.tagIds, id])] })
-            }
+    <div className="@container flex flex-col">
+      <RecipeSearch
+        search={selection.search}
+        onSearch={(search) => change({ search })}
+        onChooseTag={(id) =>
+          change({ search: "", tagIds: [...new Set([...selection.tagIds, id])] })
+        }
+        filters={
+          <RecipeChoices
+            selection={selection}
+            onChange={change}
+            total={isPlaceholderData ? undefined : total}
           />
-        </div>
-        <RecipeChoices
-          selection={selection}
-          onChange={change}
-          total={isPlaceholderData ? undefined : total}
+        }
+      />
+      <div className="mt-4 mb-5">
+        <CategoryChips
+          selected={selection.categoryIds}
+          onChange={(categoryIds) => change({ categoryIds })}
         />
       </div>
-
       <ChosenFilters
         selection={selection}
-        categories={chosenLabels(selection.categoryIds, categories)}
         tags={chosenLabels(selection.tagIds, tags)}
         onChange={change}
       />
+      <div className="mb-3">
+        <SectionHeading>Moje przepisy</SectionHeading>
+      </div>
       {/* Always on the page, because screen readers miss a region that has just appeared. */}
-      <p role="status" className="mb-4 empty:mb-0">
+      <p role="status" className="mb-3 text-small text-ink-secondary empty:mb-0">
         {isNarrowed &&
           !isPlaceholderData &&
           Boolean(total) &&
@@ -73,13 +80,15 @@ export function RecipeCollection() {
       </p>
 
       <RecipeList
+        headingLevel={3}
         selection={selection}
         empty={
           isNarrowed ? (
             <EmptyState
+              headingLevel={3}
               title="Nie znaleziono przepisów."
               action={
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap justify-center gap-3">
                   {selection.search !== "" && (
                     <Button variant="secondary" onClick={() => change({ search: "" })}>
                       Wyczyść wyszukiwanie
@@ -99,6 +108,7 @@ export function RecipeCollection() {
             </EmptyState>
           ) : (
             <EmptyState
+              headingLevel={3}
               title="Tu będą Twoje przepisy"
               action={
                 <ButtonLink icon="add" href="/dodaj">

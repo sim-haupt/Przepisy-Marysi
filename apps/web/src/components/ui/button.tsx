@@ -2,24 +2,26 @@ import Link from "next/link";
 import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import { Icon, type IconName } from "./icon";
 
-type Variant = "primary" | "secondary" | "destructive" | "text";
+type Variant = "primary" | "secondary" | "destructive" | "destructive-soft" | "text";
 
 const BASE =
-  "inline-flex cursor-pointer items-center justify-center gap-3 rounded-control text-center text-button font-bold transition-colors";
+  "inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-full text-center text-control font-medium transition-colors";
+
+const FILLED = "min-h-12.5 px-6 py-2.5";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "min-h-14 bg-primary px-6 py-3 text-on-primary hover:bg-primary-hover",
-  secondary: "min-h-14 bg-soft px-6 py-3 text-primary hover:bg-soft-hover",
-  destructive:
-    "min-h-14 bg-destructive px-6 py-3 text-on-destructive hover:bg-destructive-hover",
-  text: "min-h-12 px-3 py-2 text-primary underline decoration-2 underline-offset-4 hover:text-primary-hover",
+  primary: `${FILLED} bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active`,
+  secondary: `${FILLED} surface-default font-normal text-ink hover:bg-surface-elevated active:bg-surface-strong`,
+  destructive: `${FILLED} bg-danger text-on-danger hover:bg-danger-hover active:bg-danger-hover`,
+  "destructive-soft": `${FILLED} bg-danger-soft text-danger hover:bg-danger-soft-hover active:bg-danger-soft-hover`,
+  text: "min-h-12 px-3 py-2 text-accent-text hover:bg-surface active:bg-surface-elevated",
 };
 
 /* Windows high contrast mode removes background colours, so a border appears instead. */
 const FORCED_COLORS = "forced-colors:border-2 forced-colors:border-solid";
 
 const DISABLED =
-  "inline-flex min-h-14 cursor-not-allowed items-center justify-center gap-3 rounded-control border-2 border-dashed border-control bg-transparent px-6 py-3 text-center text-button font-bold text-text-secondary";
+  "inline-flex min-h-12.5 cursor-not-allowed items-center justify-center gap-2.5 rounded-full surface-subtle px-6 py-2.5 text-center text-control text-ink-muted";
 
 function classes(variant: Variant, fullWidth: boolean) {
   return `${BASE} ${VARIANTS[variant]} ${variant === "text" ? "" : FORCED_COLORS} ${fullWidth ? "w-full" : ""}`;
@@ -101,20 +103,23 @@ type IconButtonProps = Omit<
   about?: string;
   /** Only for an X inside the thing that it clears or removes. */
   labelHidden?: boolean;
-  /** Fills the icon, for something that is switched on. Pass `aria-pressed` too. */
-  filled?: boolean;
 };
 
-const ICON_BUTTON =
-  "inline-flex min-h-12 min-w-12 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-secondary font-bold text-primary transition-colors hover:bg-soft disabled:cursor-not-allowed disabled:text-text-secondary aria-disabled:cursor-not-allowed aria-disabled:bg-transparent aria-disabled:text-text-secondary";
+const CAPTIONED =
+  "group inline-flex min-w-16 cursor-pointer flex-col items-center gap-1 rounded-control px-1 py-1 text-small text-ink disabled:cursor-not-allowed disabled:text-ink-muted aria-disabled:cursor-not-allowed aria-disabled:text-ink-muted";
 
-/** An icon with a short label below it. */
+const CIRCLE =
+  "flex size-11 items-center justify-center rounded-full surface-default transition-colors group-hover:bg-surface-elevated group-active:bg-surface-strong group-aria-disabled:bg-surface-subtle";
+
+const BARE =
+  "inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-surface hover:text-ink focus-visible:-outline-offset-3";
+
+/** An icon in a circle with a short label below it. */
 export function IconButton({
   icon,
   label,
   about,
   labelHidden = false,
-  filled,
   ...props
 }: IconButtonProps) {
   return (
@@ -122,10 +127,18 @@ export function IconButton({
       type="button"
       {...props}
       aria-label={about ? `${label}: ${about}` : labelHidden ? label : undefined}
-      className={`${ICON_BUTTON} ${labelHidden ? "" : "px-3 py-2"}`}
+      className={labelHidden ? BARE : CAPTIONED}
     >
-      <Icon name={icon} size={labelHidden ? "medium" : "large"} filled={filled} />
-      {!labelHidden && label}
+      {labelHidden ? (
+        <Icon name={icon} />
+      ) : (
+        <>
+          <span className={CIRCLE}>
+            <Icon name={icon} />
+          </span>
+          {label}
+        </>
+      )}
     </button>
   );
 }
@@ -142,9 +155,64 @@ export function IconDownloadLink({
   name: string;
 }) {
   return (
-    <a href={href} download aria-label={name} className={`${ICON_BUTTON} px-3 py-2`}>
-      <Icon name="download" size="large" />
+    <a href={href} download aria-label={name} className={CAPTIONED}>
+      <span className={CIRCLE}>
+        <Icon name="download" />
+      </span>
       {label}
     </a>
+  );
+}
+
+/*
+ * The round controls at the top of a page and on photographs. They grow with the text, but
+ * four of them and a title still fit on a phone 320 px wide.
+ */
+const ROUND =
+  "inline-flex size-[min(3rem,max(48px,13vw))] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink transition-colors";
+const ROUND_ON_PAGE = `${ROUND} surface-default bg-surface-elevated hover:bg-surface-strong active:bg-surface-strong`;
+const ROUND_ON_PHOTO = `${ROUND} surface-photo hover:bg-surface-solid active:bg-surface-solid`;
+
+type RoundButtonProps = Omit<
+  ComponentProps<"button">,
+  "className" | "style" | "aria-label" | "title"
+> & {
+  /** Its name for screen readers, and for a pointer that rests on it. */
+  label: string;
+  /** Lies on a photograph, whose colours nobody knows. */
+  onPhoto?: boolean;
+  /** An icon, or very short text such as "Aa". */
+  children: ReactNode;
+};
+
+/** A round control without a visible label. Only for the few that are always in one place. */
+export function RoundButton({ label, onPhoto, children, ...props }: RoundButtonProps) {
+  return (
+    <button
+      type="button"
+      {...props}
+      aria-label={label}
+      title={label}
+      className={onPhoto ? ROUND_ON_PHOTO : ROUND_ON_PAGE}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Looks like a `RoundButton` and leads to another page. */
+export function RoundLink({
+  href,
+  label,
+  icon,
+}: {
+  href: string;
+  label: string;
+  icon: IconName;
+}) {
+  return (
+    <Link href={href} aria-label={label} title={label} className={ROUND_ON_PAGE}>
+      <Icon name={icon} />
+    </Link>
   );
 }

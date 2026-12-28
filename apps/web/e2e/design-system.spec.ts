@@ -81,7 +81,7 @@ test("the settings change the whole page and are remembered", async ({ page }) =
   await page.getByRole("button", { name: "Nowa etykieta" }).click();
   await expect(page.getByRole("dialog").getByRole("textbox")).toHaveCSS(
     "font-size",
-    "26.6px",
+    "23.8px",
   );
 
   await page.reload();
@@ -160,7 +160,7 @@ test("the keyboard shows where it is, also on a recipe card", async ({ page }) =
   await openPreview(page);
   await page.getByRole("radio", { name: "Standardowa" }).focus();
   await page.keyboard.press("Tab");
-  const card = page.getByRole("link", { name: "Sernik wiedeński" });
+  const card = page.getByRole("link", { name: "Sernik wiedeński" }).first();
   await expect(card).toBeFocused();
   const outline = await card.evaluate(
     (link) => getComputedStyle(link, "::after").outlineWidth,
@@ -191,16 +191,17 @@ test("text can be zoomed to 200% at the largest size", async ({ page }) => {
   await expect(confirm).toBeInViewport({ ratio: 1 });
 });
 
-test("the fonts contain every Polish letter", async ({ page }) => {
+test("the font contains every Polish letter", async ({ page }) => {
   await openPreview(page);
   const loaded = await page.evaluate(async () => {
     const letters = "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ„”–…";
     const style = getComputedStyle(document.documentElement);
+    const family = style.getPropertyValue("--font-outfit").split(",")[0]!;
     return Promise.all(
-      ["--font-lora", "--font-atkinson"].map(async (name) => {
-        const family = style.getPropertyValue(name).split(",")[0]!;
-        const faces = await document.fonts.load(`700 20px ${family}`, letters);
-        return faces.length > 0 && document.fonts.check(`700 20px ${family}`, letters);
+      [400, 500].map(async (weight) => {
+        const font = `${weight} 20px ${family}`;
+        const faces = await document.fonts.load(font, letters);
+        return faces.length > 0 && document.fonts.check(font, letters);
       }),
     );
   });

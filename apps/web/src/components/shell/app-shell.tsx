@@ -1,15 +1,19 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { type ReactNode, useEffect } from "react";
+import { watchKeyboard } from "@/lib/watch-keyboard";
 import { AppHeader } from "./app-header";
 import { AppNavigation } from "./app-navigation";
 
 /** Surrounds every page of the cookbook. Its widest content is four recipe cards. */
 export function AppShell({ children }: { children: ReactNode }) {
+  useEffect(() => watchKeyboard(), []);
   return (
     <div className="flex min-h-dvh flex-col">
-      <AppHeader />
-      <main className="mx-auto w-full max-w-[78rem] grow pt-4 pr-[max(1.25rem,env(safe-area-inset-right))] pb-12 pl-[max(1.25rem,env(safe-area-inset-left))] sm:px-8">
-        {children}
-      </main>
+      <div className="mx-auto w-full max-w-[80rem] grow pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-8 pl-[max(1rem,env(safe-area-inset-left))] md:px-8 md:pt-6">
+        <AppHeader />
+        <main>{children}</main>
+      </div>
       <AppNavigation />
     </div>
   );

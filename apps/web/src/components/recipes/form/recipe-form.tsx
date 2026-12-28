@@ -476,7 +476,7 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
           >
             Składniki
           </SectionHeading>
-          <p className="text-secondary text-text-secondary">
+          <p className="text-small text-ink-secondary">
             Każdy składnik wpisz osobno, na przykład: 300 g mąki. Możesz też wkleić kilka
             naraz, każdy w osobnym wierszu.
           </p>
@@ -488,7 +488,7 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
                 data-group={group.id}
                 role="group"
                 aria-label={group.name?.trim() || "Składniki"}
-                className={`flex flex-col gap-3 ${group.name === null ? "" : "rounded-control border border-border p-4"}`}
+                className={`flex flex-col gap-3 ${group.name === null ? "" : "rounded-tile surface-default p-4"}`}
               >
                 {group.name !== null && (
                   <>
@@ -575,7 +575,7 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
           >
             Sposób przygotowania
           </SectionHeading>
-          <p className="text-secondary text-text-secondary">
+          <p className="text-small text-ink-secondary">
             Opisz kolejne kroki. Numery dodają się same. Możesz też wkleić kilka kroków
             naraz, każdy w osobnym wierszu.
           </p>

@@ -154,7 +154,7 @@ function SplitDialog({
         const ids = ingredients.map((line) => line.id);
         return (
           <fieldset key={id} className="min-w-0">
-            <legend className="text-label font-bold">
+            <legend className="text-control font-medium">
               {name?.trim() || "Składniki"}
             </legend>
             {ids.length > 1 && (
@@ -171,13 +171,13 @@ function SplitDialog({
       })}
       {steps.length > 0 && (
         <fieldset className="min-w-0">
-          <legend className="text-label font-bold">Sposób przygotowania</legend>
+          <legend className="text-control font-medium">Sposób przygotowania</legend>
           {choices(steps)}
         </fieldset>
       )}
       {tips.length > 0 && (
         <fieldset className="min-w-0">
-          <legend className="text-label font-bold">Wskazówki</legend>
+          <legend className="text-control font-medium">Wskazówki</legend>
           {choices(tips)}
         </fieldset>
       )}

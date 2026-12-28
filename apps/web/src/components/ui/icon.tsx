@@ -3,7 +3,6 @@ import {
   Archive,
   ArrowDown,
   ArrowDownUp,
-  ArrowLeft,
   ArrowUp,
   BookOpen,
   Camera,
@@ -45,7 +44,7 @@ import {
 /** One picture for each meaning. Add new icons here, not in components. */
 const ICONS = {
   add: Plus,
-  back: ArrowLeft,
+  back: ChevronLeft,
   backup: Archive,
   camera: Camera,
   category: LayoutGrid,
@@ -95,7 +94,7 @@ type IconProps = {
   filled?: boolean;
 };
 
-const SIZES = { small: "size-5", medium: "size-6", large: "size-7" };
+const SIZES = { small: "size-4.5", medium: "size-5.5", large: "size-6.5" };
 
 /** Always hidden from screen readers. The text beside it, or a label, carries the meaning. */
 export function Icon({ name, size = "medium", filled = false }: IconProps) {
@@ -103,7 +102,7 @@ export function Icon({ name, size = "medium", filled = false }: IconProps) {
   return (
     <Picture
       aria-hidden
-      strokeWidth={2}
+      strokeWidth={1.6}
       fill={filled ? "currentColor" : "none"}
       className={`shrink-0 ${SIZES[size]} ${name === "loading" ? "motion-safe:animate-spin" : ""}`}
     />

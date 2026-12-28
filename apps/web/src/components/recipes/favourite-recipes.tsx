@@ -2,11 +2,13 @@
 
 import { useRef } from "react";
 import { ALL_RECIPES, useFavourite } from "@/lib/recipes";
-import { ButtonLink } from "../ui/button";
+import { TopBar } from "../shell/top-bar";
+import { ButtonLink, RoundLink } from "../ui/button";
 import { EmptyState } from "../ui/feedback";
 import { PageHeading } from "../ui/headings";
 import { useToast } from "../ui/toast";
 import { RecipeList } from "./recipe-list";
+import { SEARCH_PATH } from "./recipe-search";
 
 const FAVOURITES = { ...ALL_RECIPES, onlyFavourites: true };
 
@@ -16,11 +18,15 @@ export function FavouriteRecipes() {
   const heading = useRef<HTMLDivElement>(null);
 
   return (
-    <>
-      <div ref={heading} tabIndex={-1} className="mb-6 outline-none">
-        <PageHeading>Ulubione</PageHeading>
+    <div className="@container">
+      <TopBar back="/" title="Przepisy">
+        <RoundLink href={SEARCH_PATH} label="Szukaj przepisu" icon="search" />
+      </TopBar>
+      <div ref={heading} tabIndex={-1} className="mb-5 outline-none">
+        <PageHeading>Ulubione przepisy</PageHeading>
       </div>
       <RecipeList
+        layout="compact"
         selection={FAVOURITES}
         onFavouriteSaved={(recipe) => {
           if (recipe.isFavourite) return;
@@ -44,6 +50,6 @@ export function FavouriteRecipes() {
           </EmptyState>
         }
       />
-    </>
+    </div>
   );
 }

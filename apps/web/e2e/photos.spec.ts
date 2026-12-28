@@ -337,7 +337,7 @@ test("the original is looked at closely: buttons, fingers, pages and download", 
 
 test("a dish photograph is looked at first, replaced and removed, and the original stays", async ({
   page,
-}) => {
+}, { project }) => {
   const { name } = await addRecipe(page, 1);
   const address = page.url();
   const originals = region(page, "Oryginalny przepis").locator("img");
@@ -368,7 +368,7 @@ test("a dish photograph is looked at first, replaced and removed, and the origin
   await save(page, name);
   await expect(dish).toBeVisible();
   const { width, height } = (await dish.boundingBox())!;
-  expect(width / height).toBeCloseTo(4 / 3, 1);
+  expect(width / height).toBeCloseTo(project.name === "phone" ? 4 / 3 : 2.2, 1);
   const before = await dish.getAttribute("src");
 
   await page.goto(address);

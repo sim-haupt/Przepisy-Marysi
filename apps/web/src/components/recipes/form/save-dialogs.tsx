@@ -31,10 +31,10 @@ export function SimilarRecipesDialog({
       {similar?.map(({ id, name, ingredients }) => (
         <section
           key={id}
-          className="flex flex-col items-start gap-3 rounded-control border border-border p-4"
+          className="flex flex-col items-start gap-3 rounded-tile surface-default p-4"
         >
-          <h3 className="font-heading text-recipe font-semibold">{name}</h3>
-          <ul aria-label="Składniki" className="list-disc pl-6 marker:text-accent">
+          <h3 className="text-card font-medium">{name}</h3>
+          <ul aria-label="Składniki" className="flex flex-col gap-1">
             {ingredients.map((ingredient, index) => (
               <li key={index}>{ingredient}</li>
             ))}

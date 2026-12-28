@@ -90,7 +90,7 @@ export function PhotoPicker({
     </Button>
   );
   return (
-    <div className="flex flex-wrap gap-3 *:grow *:basis-60">
+    <div className="flex flex-wrap gap-3 *:grow *:basis-full sm:*:basis-auto">
       {first === "gallery"
         ? [galleryButton, cameraButton]
         : [cameraButton, galleryButton]}

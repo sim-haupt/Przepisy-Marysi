@@ -198,10 +198,10 @@ function FoundRecipe({
     exclude.mutate({ draftId: draft.id, isExcluded });
 
   return (
-    <li className="flex flex-col gap-4 rounded-control border border-border bg-surface p-5">
+    <li className="flex flex-col gap-4 rounded-card surface-default p-5">
       <div className="flex flex-wrap items-start gap-4">
         {photos[0] && (
-          <div className="aspect-3/4 w-20 shrink-0 overflow-hidden rounded-image border border-border bg-linen">
+          <div className="aspect-3/4 w-20 shrink-0 overflow-hidden rounded-tile surface-subtle">
             {/* Private photographs come from the API with a cookie, as in RecipeImage. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -213,16 +213,16 @@ function FoundRecipe({
           </div>
         )}
         <div className="flex min-w-0 grow basis-40 flex-col gap-1">
-          <h2 className="font-heading text-recipe font-semibold">{name}</h2>
+          <h2 className="text-card font-medium">{name}</h2>
           <p
-            className={`flex items-center gap-2 font-bold ${isUnchecked ? "text-warning" : draft.status === "DISCARDED" ? "text-text-secondary" : "text-primary"}`}
+            className={`flex items-center gap-2 font-medium ${isUnchecked ? "text-warning" : draft.status === "DISCARDED" ? "text-ink-secondary" : "text-accent-text"}`}
           >
             <Icon name={status.icon} />
             {status.text}
           </p>
           {ingredients && <p className="line-clamp-2">{ingredients}</p>}
           {recognition.photoIds.length > 1 && pages.length > 0 && (
-            <p className="text-secondary text-text-secondary">
+            <p className="text-small text-ink-secondary">
               {pages.length > 1 ? "Strony" : "Strona"}: {pages.join(", ")}
             </p>
           )}

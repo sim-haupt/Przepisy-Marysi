@@ -11,7 +11,7 @@ import {
   useExcludeDraft,
   useRecognition,
 } from "@/lib/recognitions";
-import { BackButton } from "../../shell/back-button";
+import { TopBar } from "../../shell/top-bar";
 import { Button, ButtonLink } from "../../ui/button";
 import { ErrorMessage, LoadingIndicator } from "../../ui/feedback";
 import { FieldError } from "../../ui/field";
@@ -72,7 +72,7 @@ function WithRecognition({
   return (
     <>
       <ReadingColumn>
-        <BackButton fallback={back} />
+        <TopBar back={back} title="Dodaj przepis" />
       </ReadingColumn>
       {data ? (
         children(data, error)

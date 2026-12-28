@@ -58,10 +58,10 @@ function OpenImport({ recognition }: { recognition: Recognition }) {
     <div
       role="group"
       aria-label={name ?? title}
-      className="flex flex-col gap-4 rounded-control border-2 border-primary bg-surface p-5"
+      className="flex flex-col gap-4 rounded-card surface-default p-5"
     >
       <div>
-        <p className="font-bold">{title}</p>
+        <p className="font-medium">{title}</p>
         {name && <p className="mt-1">„{name}”</p>}
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">

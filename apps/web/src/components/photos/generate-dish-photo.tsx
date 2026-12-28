@@ -153,7 +153,7 @@ export function GenerateDishPhoto({
           )}
         </div>
         {candidate && (
-          <div className="aspect-4/3 overflow-hidden rounded-image border border-border bg-linen">
+          <div className="aspect-4/3 overflow-hidden rounded-tile surface-subtle">
             <RecipeImage
               title=""
               alt="Nowe zdjęcie potrawy"
@@ -168,10 +168,10 @@ export function GenerateDishPhoto({
         </div>
         {previous && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div className="aspect-4/3 w-28 shrink-0 overflow-hidden rounded-image border border-border bg-linen">
+            <div className="aspect-4/3 w-28 shrink-0 overflow-hidden rounded-tile surface-subtle">
               <RecipeImage title="" alt="" sizes="7rem" {...photoSources(previous)} />
             </div>
-            <p className="min-w-0 grow basis-40 text-secondary text-text-secondary">
+            <p className="min-w-0 grow basis-40 text-small text-ink-secondary">
               {earlier
                 ? "Poprzednie zdjęcie. Możesz jeszcze do niego wrócić."
                 : "Poprzednie zdjęcie. Zostanie, dopóki nie wybierzesz nowego."}

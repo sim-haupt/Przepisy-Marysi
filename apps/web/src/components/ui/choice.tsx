@@ -13,18 +13,18 @@ type ChoiceTexts = { label: ReactNode; description?: string };
 
 /* The whole row is the target, not only the small mark. */
 const ROW =
-  "flex min-h-14 cursor-pointer items-start gap-4 rounded-control px-3 py-3.5 has-disabled:cursor-not-allowed has-disabled:text-text-secondary";
+  "flex min-h-14 cursor-pointer items-start gap-3.5 rounded-control px-3 py-3.5 has-disabled:cursor-not-allowed has-disabled:text-ink-muted";
 
 /* In Windows high contrast mode the browser draws its own control again. */
 const MARK =
-  "peer col-start-1 row-start-1 size-7 cursor-[inherit] appearance-none border-2 border-control bg-surface checked:border-primary checked:bg-primary disabled:border-dashed forced-colors:appearance-auto";
+  "peer col-start-1 row-start-1 size-6 cursor-[inherit] appearance-none border-[1.5px] border-outline bg-surface-elevated transition-colors checked:border-accent checked:bg-accent disabled:opacity-50 forced-colors:appearance-auto";
 
 function Texts({ label, description, id }: ChoiceTexts & { id: string }) {
   return (
     <span className="min-w-0 flex-1">
       <span className="block">{label}</span>
       {description && (
-        <span id={id} className="block text-secondary text-text-secondary">
+        <span id={id} className="block text-small text-ink-secondary">
           {description}
         </span>
       )}
@@ -41,10 +41,10 @@ export function Checkbox({ label, description, ...props }: ChoiceTexts & InputPr
           {...props}
           type="checkbox"
           aria-describedby={description ? id : undefined}
-          className={`${MARK} rounded-mark`}
+          className={`${MARK} rounded-[0.4375rem]`}
         />
-        <span className="pointer-events-none invisible col-start-1 row-start-1 text-on-primary peer-checked:visible forced-colors:hidden">
-          <Icon name="check" />
+        <span className="pointer-events-none invisible col-start-1 row-start-1 text-on-accent peer-checked:visible forced-colors:hidden">
+          <Icon name="check" size="small" />
         </span>
       </span>
       <Texts id={id} label={label} description={description} />
@@ -64,11 +64,9 @@ export function Switch({ label, description, ...props }: ChoiceTexts & InputProp
           type="checkbox"
           role="switch"
           aria-describedby={description ? id : undefined}
-          className="peer col-start-1 row-start-1 h-8 w-15 cursor-[inherit] appearance-none rounded-full border-2 border-control bg-surface transition-colors checked:border-primary checked:bg-primary disabled:border-dashed forced-colors:appearance-auto"
+          className="peer col-start-1 row-start-1 h-8 w-13.5 cursor-[inherit] appearance-none rounded-full border-[1.5px] border-outline bg-outline transition-colors checked:border-accent checked:bg-accent disabled:opacity-50 forced-colors:appearance-auto"
         />
-        <span className="pointer-events-none col-start-1 row-start-1 ml-1.5 flex size-5 items-center justify-center rounded-full bg-control text-transparent transition-transform peer-checked:translate-x-7 peer-checked:bg-on-primary peer-checked:text-primary forced-colors:hidden">
-          <Icon name="check" size="small" />
-        </span>
+        <span className="pointer-events-none col-start-1 row-start-1 ml-1 size-6 rounded-full bg-on-accent transition-transform duration-200 peer-checked:translate-x-5.5 forced-colors:hidden" />
       </span>
     </label>
   );
@@ -104,18 +102,15 @@ export function RadioGroup<Value extends string>({
 
   return (
     <fieldset aria-describedby={describedBy || undefined} className="min-w-0">
-      <legend className="mb-2 text-label font-bold">{legend}</legend>
+      <legend className="mb-2 text-control font-medium">{legend}</legend>
       {hint && (
-        <p id={`${id}-hint`} className="mb-2 text-secondary text-text-secondary">
+        <p id={`${id}-hint`} className="mb-2 text-small text-ink-secondary">
           {hint}
         </p>
       )}
-      <div className="flex flex-col gap-1 rounded-control border border-border bg-surface p-1">
+      <div className="flex flex-col gap-1 rounded-tile surface-default p-1">
         {options.map((option) => (
-          <label
-            key={option.value}
-            className={`${ROW} rounded-[0.75rem] has-checked:bg-soft`}
-          >
+          <label key={option.value} className={`${ROW} has-checked:bg-surface-elevated`}>
             <span className="grid shrink-0 place-items-center">
               <input
                 type="radio"
@@ -128,14 +123,14 @@ export function RadioGroup<Value extends string>({
                 }
                 className={`${MARK} rounded-full`}
               />
-              <span className="pointer-events-none invisible col-start-1 row-start-1 size-2.5 rounded-full bg-on-primary peer-checked:visible forced-colors:hidden" />
+              <span className="pointer-events-none invisible col-start-1 row-start-1 size-2.5 rounded-full bg-on-accent peer-checked:visible forced-colors:hidden" />
             </span>
             <Texts
               id={`${id}-${option.value}`}
               label={option.label}
               description={option.description}
             />
-            {option.icon && <Icon name={option.icon} size="large" />}
+            {option.icon && <Icon name={option.icon} />}
           </label>
         ))}
       </div>

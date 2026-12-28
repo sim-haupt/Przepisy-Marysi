@@ -42,7 +42,7 @@ export function UploadPreview({ upload }: { upload: Upload }) {
   const [failedUrl, setFailedUrl] = useState<string>();
   if (failedUrl === upload.previewUrl) {
     return (
-      <span className="flex size-full items-center justify-center bg-linen text-text-secondary">
+      <span className="flex size-full items-center justify-center bg-surface-subtle text-ink-secondary">
         <Icon name="photos" size="large" />
       </span>
     );

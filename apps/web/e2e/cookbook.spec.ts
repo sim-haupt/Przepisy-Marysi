@@ -23,6 +23,8 @@ async function answerList(page: Page, recipes: object[]) {
 }
 
 async function problems(page: Page) {
+  // While the navigation or a sheet changes, its colours are not the final ones.
+  await page.waitForFunction(() => document.getAnimations().length === 0);
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`);
 }
@@ -35,7 +37,7 @@ test("the first page shows the recipes at once", async ({ page }) => {
   ).toBeVisible();
   await expect(search(page)).toHaveAttribute(
     "placeholder",
-    "Szukaj przepisu lub składnika…",
+    "Szukaj przepisu lub składnika",
   );
   await expect(cards(page)).toHaveCount(24);
   expect(await problems(page)).toEqual([]);
@@ -43,8 +45,8 @@ test("the first page shows the recipes at once", async ({ page }) => {
 
 test("the way back leads to the same search, filter and place", async ({ page }) => {
   await openBook(page);
-  await page.getByRole("button", { name: "Sortowanie" }).click();
-  const sheet = page.getByRole("dialog", { name: "Sortowanie" });
+  await page.getByRole("button", { name: "Filtry" }).click();
+  const sheet = page.getByRole("dialog", { name: "Filtry" });
   await expect(sheet.getByRole("radio")).toHaveCount(4);
   await expect(sheet.getByRole("radio", { name: "Ostatnio dodane" })).toBeChecked();
   await sheet.getByText("Alfabetycznie Z–A").click();
@@ -79,7 +81,7 @@ test("the way back leads to the same search, filter and place", async ({ page })
   const first = await cards(page).first().getByRole("link").innerText();
   await page.reload();
   await expect(cards(page).first().getByRole("link")).toHaveText(first);
-  await page.getByRole("button", { name: "Sortowanie" }).click();
+  await page.getByRole("button", { name: "Filtry" }).click();
   await expect(page.getByRole("radio", { name: "Alfabetycznie A–Z" })).toBeChecked();
 });
 
@@ -136,6 +138,30 @@ test("filters narrow the list and stay visible in the button", async ({ page }) 
   await expect(cards(page)).toHaveCount(24);
 });
 
+test("the row of categories shows one category at a time, also without swiping", async ({
+  page,
+}) => {
+  await openBook(page);
+  const row = page.getByRole("list", { name: "Kategorie" });
+  const chip = (name: string) => row.getByRole("button", { name, exact: true });
+  await expect(chip("Wszystkie")).toHaveAttribute("aria-pressed", "true");
+  await expect(chip("Kolacje")).not.toBeInViewport();
+  const more = page.getByRole("button", { name: "Pokaż kolejne kategorie" });
+  await expect(async () => {
+    if (await more.isVisible()) await more.click();
+    await expect(chip("Kolacje")).toBeInViewport({ ratio: 1, timeout: 700 });
+  }).toPass();
+  await page.getByRole("button", { name: "Pokaż pierwsze kategorie" }).click();
+  await chip("Zupy").click();
+  await expect(chip("Zupy")).toHaveAttribute("aria-pressed", "true");
+  await expect(chip("Wszystkie")).toHaveAttribute("aria-pressed", "false");
+  await expect(recipe(page, "Żurek na domowym zakwasie")).toBeVisible();
+  await expect(recipe(page, "Bigos")).toBeHidden();
+  await expect(page.getByRole("button", { name: "Filtry (1)" })).toBeVisible();
+  await chip("Wszystkie").click();
+  await expect(cards(page)).toHaveCount(24);
+});
+
 test("a favourite is saved, listed and can be brought back", async ({ page }, info) => {
   // The projects share one database.
   const name = info.project.name === "phone" ? "Mizeria" : "Krupnik";
@@ -151,7 +177,9 @@ test("a favourite is saved, listed and can be brought back", async ({ page }, in
 
   await page.getByRole("navigation").getByRole("link", { name: "Ulubione" }).click();
   // The first page shows the same recipe until the other page is there.
-  await expect(page.getByRole("heading", { level: 1, name: "Ulubione" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Ulubione przepisy" }),
+  ).toBeVisible();
   await expect(recipe(page, name)).toBeVisible();
   await page.reload();
   await heart("Ulubiony").click();
@@ -182,7 +210,7 @@ test("an empty book invites to add the first recipe", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Wpisz ręcznie" })).toBeVisible();
 });
 
-test("a photograph fills the picture of the card", async ({ page }) => {
+test("a photograph fills the picture of the card", async ({ page }, { project }) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="90"><rect width="30" height="90" fill="#c8452b"/></svg>`;
   const id = "0198f1f4-0000-7000-8000-000000000001";
   await page.route("**/api/photos/**", (route) =>
@@ -205,7 +233,8 @@ test("a photograph fills the picture of the card", async ({ page }) => {
   ]);
   await openBook(page);
   const { width, height } = (await cards(page).locator("img").boundingBox())!;
-  expect(width / height).toBeCloseTo(4 / 3, 1);
+  // A wide picture in one column, and a wider one where cards stand side by side.
+  expect(width / height).toBeCloseTo(project.name === "phone" ? 1.6 : 1.9, 1);
 });
 
 test("a lost connection is explained in Polish and can be retried", async ({ page }) => {
@@ -227,13 +256,17 @@ test("every destination opens and is marked in the navigation", async ({ page })
   await expect(navigation.getByRole("link")).toHaveText([
     "Przepisy",
     "Ulubione",
-    "Dodaj przepis",
+    "Dodaj",
     "Więcej",
   ]);
-  for (const name of ["Ulubione", "Dodaj przepis", "Więcej"]) {
+  for (const [name, heading, pageTitle] of [
+    ["Ulubione", "Ulubione przepisy", "Ulubione"],
+    ["Dodaj", "Dodaj przepis", "Dodaj przepis"],
+    ["Więcej", "Więcej", "Więcej"],
+  ] as const) {
     await navigation.getByRole("link", { name }).click();
-    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-    await expect(page).toHaveTitle(`${name} – Przepisy Marysi`);
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await expect(page).toHaveTitle(`${pageTitle} – Przepisy Marysi`);
     await expect(current).toHaveText([name]);
     expect(await problems(page)).toEqual([]);
   }
@@ -252,12 +285,20 @@ test("every destination opens and is marked in the navigation", async ({ page })
   }
 });
 
+test("the search button on the favourites page leads to the search field", async ({
+  page,
+}) => {
+  await page.goto("/ulubione");
+  await page.getByRole("link", { name: /^Szukaj/ }).click();
+  await expect(search(page)).toBeFocused();
+});
+
 test("text size changes from the header, and the appearance in Więcej", async ({
   page,
 }) => {
   await openBook(page);
   const html = page.locator("html");
-  await page.getByRole("button", { name: "Tekst" }).click();
+  await page.getByRole("button", { name: /^Aa/ }).click();
   await page.getByRole("dialog").getByText("Bardzo duża").click();
   await expect(html).toHaveAttribute("data-text-size", "extra-large");
   await page.getByRole("button", { name: "Zamknij" }).click();
@@ -296,9 +337,9 @@ for (const appearance of ["light", "dark"]) {
           const targets = [
             ...document.querySelectorAll("header a, button, nav a, input"),
           ];
-          const texts = [...document.querySelectorAll("nav a, nav span, h1, h2")];
-          const grid = document.querySelector("main ul")!;
-          const label = document.querySelector("nav span")!;
+          const texts = [...document.querySelectorAll("nav a, h1, h2")];
+          const grid = document.querySelector("main ul:has(article)")!;
+          const label = document.querySelector("nav [aria-current] [data-label]")!;
           return {
             columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
             overflow: document.documentElement.scrollWidth - window.innerWidth,
@@ -317,7 +358,7 @@ for (const appearance of ["light", "dark"]) {
           };
         });
         expect(found, `at ${width}px`).toMatchObject({ overflow: 0, cut: [], small: [] });
-        expect(found.label).toBeGreaterThanOrEqual(17);
+        expect(found.label).toBeGreaterThanOrEqual(14);
         // At the largest text, a small computer has the room of a tablet.
         const allowed: readonly number[] =
           width === 1024 && textSize !== "standard" ? [2, 3] : columns;

@@ -16,15 +16,17 @@ export function ReadingColumn({ children }: { children: ReactNode }) {
 }
 
 /**
- * Keeps the main action of a long form in view, above the navigation. Put it last in the
- * form. On a very low screen, such as a phone on its side, it stays at the end instead.
+ * Keeps the main action of a long form in view, above the navigation and above the keyboard
+ * of a phone. Put it last in the form. On a very low screen, such as a phone on its side, it
+ * stays at the end instead.
  */
 export function ActionBar({ children }: { children: ReactNode }) {
   const bar = useMeasuredHeight<HTMLDivElement>("--action-bar-height");
   return (
     <div
       ref={bar}
-      className="sticky bottom-(--navigation-height,0px) z-10 -mx-5 flex flex-col gap-2 border-t border-border bg-background px-5 py-3 sm:mx-0 sm:px-0 [@media(max-height:30rem)]:static"
+      data-action-bar
+      className="sticky bottom-[calc(var(--navigation-height,0px)+var(--keyboard-height,0px))] z-10 -mx-1 flex flex-col gap-2 rounded-card surface-panel p-3 forced-colors:border-2 [@media(max-height:30rem)]:static"
     >
       {children}
     </div>

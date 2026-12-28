@@ -26,7 +26,11 @@ When two goals conflict, the higher one wins.
 
 ### What this means on screen
 
-- One main action per screen, with a text label. An icon never stands alone.
+- One main action per screen, with a text label. An icon stands alone only as a round control in a
+  fixed place, such as back, the heart or the search, and always has a name for screen readers.
+- The first page starts with the name of the cookbook, the search, the categories and the recipes.
+  No second heading such as "Moja książka kucharska", no greetings, banners or statistics.
+- One recipe, one photograph. No stacked or layered cards.
 - Large text and large touch targets, with strong contrast.
 - Plain, everyday Polish without technical words.
 - Every error says what to do next.
@@ -57,7 +61,7 @@ When two goals conflict, the higher one wins.
 
 ### Cooking
 
-- Ingredient checklists
+- Ingredients as plain text, one on each line, exactly as they were written
 - Cooking timers
 - Polish text-to-speech
 - Screen wake lock
@@ -93,6 +97,8 @@ Do not build these, and do not prepare for them:
 - Recipe ratings
 - AI-generated categories or tags
 - Automatic image generation
+- Photographs or icons of ingredients
+- Checkboxes, strikethrough or other ways to tick off ingredients
 - URL and PDF importing
 - Installation prompts
 - Native applications

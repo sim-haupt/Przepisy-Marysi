@@ -31,9 +31,9 @@ export function SimilarDraftsDialog({
       {similar?.map(({ draftId, name, recipes, drafts }) => (
         <section
           key={draftId}
-          className="flex flex-col gap-3 rounded-control border border-border p-4"
+          className="flex flex-col gap-3 rounded-tile surface-default p-4"
         >
-          <h3 className="font-heading text-recipe font-semibold">{name}</h3>
+          <h3 className="text-card font-medium">{name}</h3>
           {recipes.length > 0 && (
             <div>
               <p>Podobne przepisy w książce:</p>

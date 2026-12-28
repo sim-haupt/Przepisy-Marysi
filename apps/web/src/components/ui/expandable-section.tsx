@@ -24,25 +24,25 @@ export function ExpandableSection({
   const Heading = `h${headingLevel}` as const;
 
   return (
-    <div className="rounded-control border border-border bg-surface">
+    <div className="rounded-tile surface-default">
       <Heading>
         <button
           type="button"
           aria-expanded={isOpen}
           aria-controls={id}
           onClick={() => setIsOpen(!isOpen)}
-          className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-control px-5 py-3 text-left font-bold"
+          className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-tile px-5 py-3 text-left text-control font-medium"
         >
           <span className="min-w-0">
             {title}
             {optional && (
-              <span className="font-normal text-text-secondary"> (nieobowiązkowe)</span>
+              <span className="font-normal text-ink-secondary"> (nieobowiązkowe)</span>
             )}
           </span>
           <span
-            className={`text-primary transition-transform ${isOpen ? "rotate-180" : ""}`}
+            className={`text-ink-secondary transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
           >
-            <Icon name="expand" size="large" />
+            <Icon name="expand" />
           </span>
         </button>
       </Heading>

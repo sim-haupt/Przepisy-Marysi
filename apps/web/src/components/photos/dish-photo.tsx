@@ -53,7 +53,7 @@ export function DishPhoto({
     <section aria-labelledby="dish-photo" className="flex flex-col gap-4">
       <SectionHeading id="dish-photo">Zdjęcie potrawy</SectionHeading>
       {photo ? (
-        <div className="aspect-4/3 max-w-md overflow-hidden rounded-image">
+        <div className="aspect-4/3 max-w-md overflow-hidden rounded-tile">
           <RecipeImage
             title={title}
             alt="Wybrane zdjęcie potrawy"
@@ -62,7 +62,7 @@ export function DishPhoto({
           />
         </div>
       ) : (
-        <p className="text-secondary text-text-secondary">
+        <p className="text-small text-ink-secondary">
           Nieobowiązkowe. Możesz je dodać także później, gdy potrawa będzie gotowa.
         </p>
       )}
@@ -79,9 +79,9 @@ export function DishPhoto({
         />
       </PhotoPicker>
       {photo && (
-        <div className="-ml-3">
+        <div>
           <Button
-            variant="text"
+            variant="destructive-soft"
             icon="delete"
             onClick={() => {
               onChange(null);
@@ -155,7 +155,7 @@ function NewDishPhotoDialog({
         </>
       }
     >
-      <div className="aspect-4/3 overflow-hidden rounded-image border border-border bg-linen">
+      <div className="aspect-4/3 overflow-hidden rounded-tile surface-subtle">
         {candidate ? (
           <RecipeImage
             title=""

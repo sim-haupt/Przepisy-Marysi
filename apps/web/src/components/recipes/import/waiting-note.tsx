@@ -12,7 +12,7 @@ export function WaitingNote({ kind }: { kind: "photos" | "text" }) {
   );
   if (!isWaiting) return null;
   return (
-    <span className="block font-bold text-primary">
+    <span className="block font-medium text-accent-text">
       {kind === "text"
         ? "Czeka tu tekst, którego jeszcze nie odczytano."
         : "Czekają tu zdjęcia, których jeszcze nie odczytano."}

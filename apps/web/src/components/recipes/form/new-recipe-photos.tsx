@@ -10,7 +10,7 @@ import { uploadProblem, usePhotoUploads } from "@/lib/use-photo-uploads";
 import { LOST_PHOTOS, useStoredPhotos } from "@/lib/use-stored-photos";
 import { useUndo } from "@/lib/use-undo";
 import { OriginalPhotos } from "../../photos/original-photos";
-import { BackButton } from "../../shell/back-button";
+import { TopBar } from "../../shell/top-bar";
 import { Button } from "../../ui/button";
 import { FieldError } from "../../ui/field";
 import { PageHeading } from "../../ui/headings";
@@ -84,7 +84,7 @@ export function NewRecipePhotos({ title, first }: NewRecipePhotosProps) {
 
   return (
     <ReadingColumn>
-      <BackButton fallback="/dodaj" />
+      <TopBar back="/dodaj" title="Dodaj przepis" />
       <PageHeading>{title}</PageHeading>
       <div className="mt-6 pb-10">
         {lostPhotos && (

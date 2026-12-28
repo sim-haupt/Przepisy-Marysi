@@ -62,6 +62,8 @@ async function addRecipe(page: Page, name: string, ingredients?: string[]) {
 }
 
 async function problems(page: Page) {
+  // While the navigation changes, its colours are not the final ones.
+  await page.waitForFunction(() => document.getAnimations().length === 0);
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`);
 }
@@ -182,10 +184,10 @@ test("a recipe is written, saved once and still there after a reload", async ({
     ]);
     await expect(ingredients.getByRole("heading", { name: "Krem" })).toBeVisible();
     await expect(section(page, "Sposób przygotowania").getByRole("listitem")).toHaveText([
-      "1Piec 45 minut.",
-      "2Ubić krem.",
-      "3Wystudzić.",
-      /^4Przełożyć kremem\.\s+Podać na zimno\.$/,
+      "01Piec 45 minut.",
+      "02Ubić krem.",
+      "03Wystudzić.",
+      /^04Przełożyć kremem\.\s+Podać na zimno\.$/,
     ]);
     await expect(section(page, "Wskazówki").locator("p")).toHaveText([
       "Masło musi być zimne.",
@@ -295,7 +297,7 @@ test("an unfinished recipe survives a reload and a visit to another page", async
   await expect(ingredient(page, 2)).toHaveValue("grzyby");
 
   await page.getByRole("navigation").getByRole("link", { name: "Ulubione" }).click();
-  await expect(title(page, "Ulubione")).toBeVisible();
+  await expect(title(page, "Ulubione przepisy")).toBeVisible();
   await page.getByRole("navigation").getByRole("link", { name: "Dodaj" }).click();
   await expect(question(page)).toBeVisible();
   await page.getByRole("link", { name: "Wróć do przepisu" }).click();

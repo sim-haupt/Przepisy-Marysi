@@ -4,6 +4,7 @@ import type { SearchSuggestions } from "@przepisy/shared";
 import { useRouter } from "next/navigation";
 import {
   type KeyboardEvent,
+  type ReactNode,
   useEffect,
   useEffectEvent,
   useId,
@@ -22,12 +23,18 @@ const SUGGESTION_PAUSE_MS = 200;
 
 const NO_SUGGESTIONS: SearchSuggestions = { recipes: [], ingredients: [], tags: [] };
 
+const SEARCH_MARK = "#szukaj";
+/** Opens the first page with the focus in its search. */
+export const SEARCH_PATH = `/${SEARCH_MARK}`;
+
 type RecipeSearchProps = {
   /** The search that the list shows now. */
   search: string;
   onSearch: (search: string) => void;
   /** A tag was chosen from the suggestions, in place of the text. */
   onChooseTag: (id: string) => void;
+  /** The control on the left that opens the filters. */
+  filters?: ReactNode;
 };
 
 /**
@@ -35,7 +42,12 @@ type RecipeSearchProps = {
  * short pause. Suggestions open below the field while typing: a recipe opens its page, an
  * ingredient becomes the search, and a tag becomes a filter.
  */
-export function RecipeSearch({ search, onSearch, onChooseTag }: RecipeSearchProps) {
+export function RecipeSearch({
+  search,
+  onSearch,
+  onChooseTag,
+  filters,
+}: RecipeSearchProps) {
   const router = useRouter();
   const [text, setText] = useState(search);
   const [reported, setReported] = useState(search);
@@ -43,6 +55,13 @@ export function RecipeSearch({ search, onSearch, onChooseTag }: RecipeSearchProp
   const [isOpen, setIsOpen] = useState(false);
   const area = useRef<HTMLDivElement>(null);
   const listId = useId();
+
+  useEffect(() => {
+    if (window.location.hash !== SEARCH_MARK) return;
+    const { pathname, search } = window.location;
+    window.history.replaceState(window.history.state, "", pathname + search);
+    area.current?.querySelector("input")?.focus();
+  }, []);
 
   // Someone else changed the search, for example "Wyczyść wyszukiwanie" below.
   if (search !== seen) {
@@ -144,7 +163,9 @@ export function RecipeSearch({ search, onSearch, onChooseTag }: RecipeSearchProp
         <SearchInput
           label="Szukaj przepisu lub składnika"
           labelHidden
-          placeholder="Szukaj przepisu lub składnika…"
+          placeholder="Szukaj przepisu lub składnika"
+          leading={filters}
+          submitLabel="Szukaj"
           maxLength={200}
           value={text}
           onChange={(value) => {
@@ -160,7 +181,7 @@ export function RecipeSearch({ search, onSearch, onChooseTag }: RecipeSearchProp
         />
       </form>
       {isShown && (
-        <div className="absolute inset-x-0 top-full z-20 mt-2 flex max-h-[min(36rem,50dvh)] flex-col overflow-hidden rounded-control border-2 border-control bg-surface">
+        <div className="absolute inset-x-0 top-full z-20 mt-2 flex max-h-[min(36rem,50dvh)] flex-col overflow-hidden rounded-card surface-panel motion-safe:animate-appear">
           <SuggestionList
             id={listId}
             suggestions={suggestions}
@@ -170,7 +191,7 @@ export function RecipeSearch({ search, onSearch, onChooseTag }: RecipeSearchProp
               leaveField();
             }}
           />
-          <div className="flex justify-center border-t border-border px-2 py-1">
+          <div className="flex justify-center border-t border-divider px-2 py-1">
             <Button variant="text" fullWidth onClick={showResults}>
               Pokaż wyniki
             </Button>

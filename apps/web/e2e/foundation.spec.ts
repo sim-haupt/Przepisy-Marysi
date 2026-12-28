@@ -11,8 +11,8 @@ test("the design system page is not part of a production build", async ({ page }
   expect(response?.status()).toBe(404);
 });
 
-test("a saved appearance and text size apply before the page is drawn", async ({
-  page,
+test("a saved appearance and text size apply before the page is drawn", async ({ page }, {
+  project,
 }) => {
   await page.goto("/");
   await page.evaluate(() => {
@@ -23,6 +23,9 @@ test("a saved appearance and text size apply before the page is drawn", async ({
   await page.route("**/_next/static/**/*.js*", (route) => route.abort());
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator("body")).toHaveCSS("font-size", "26.6px");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(23, 29, 25)");
+  await expect(page.locator("body")).toHaveCSS(
+    "font-size",
+    project.name === "phone" ? "23.8px" : "26.6px",
+  );
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(27, 38, 49)");
 });

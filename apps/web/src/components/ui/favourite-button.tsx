@@ -1,23 +1,33 @@
+import { RoundButton } from "./button";
 import { Icon } from "./icon";
 
 type FavouriteButtonProps = {
   title: string;
   isFavourite: boolean;
   onToggle: () => void;
+  /** Lies on a photograph. */
+  onPhoto?: boolean;
 };
 
-/** The words change together with the heart, so the state never depends on the picture. */
-export function FavouriteButton({ title, isFavourite, onToggle }: FavouriteButtonProps) {
-  const label = isFavourite ? "Ulubiony" : "Do ulubionych";
+/** The name changes together with the heart, so the state never depends on the picture. */
+export function FavouriteButton({
+  title,
+  isFavourite,
+  onToggle,
+  onPhoto,
+}: FavouriteButtonProps) {
   return (
-    <button
-      type="button"
-      aria-label={`${label}: ${title}`}
+    <RoundButton
+      label={`${isFavourite ? "Ulubiony" : "Do ulubionych"}: ${title}`}
+      onPhoto={onPhoto}
       onClick={onToggle}
-      className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-left text-secondary font-bold text-primary transition-colors hover:bg-soft"
     >
-      <Icon name="favourite" filled={isFavourite} />
-      {label}
-    </button>
+      <span
+        key={String(isFavourite)}
+        className={isFavourite ? "text-accent-text motion-safe:animate-appear" : ""}
+      >
+        <Icon name="favourite" filled={isFavourite} />
+      </span>
+    </RoundButton>
   );
 }

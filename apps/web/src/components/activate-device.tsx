@@ -79,7 +79,7 @@ export function ActivateDevice() {
 
   return (
     <>
-      <AppTitle>Przepisy Marysi</AppTitle>
+      <AppTitle />
       <p className="mt-6 mb-10">
         Naciśnij przycisk, aby otwierać książkę kucharską na tym urządzeniu.
       </p>

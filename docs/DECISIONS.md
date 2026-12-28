@@ -160,11 +160,15 @@ neither the page nor its fixtures. A check inside the page would still ship its 
 
 ## 025: Fonts come from Google at build time
 
+The fonts have changed, see 067. How they are loaded has not.
+
 2026-12-28. `next/font` downloads Lora and Atkinson Hyperlegible during the build and serves them
 from our own address. The browser never contacts Google. The cost is that a build needs access to
 Google Fonts.
 
 ## 026: The navigation is at the bottom on every device
+
+Still true. Since 068 it is a floating capsule.
 
 2026-12-28. A computer usually has it at the top. One place for everything is easier to learn, and
 on a tablet in the kitchen the bottom is closer to the hand.
@@ -403,3 +407,31 @@ shows the previous photograph in small, so that nobody has to guess.
 
 2026-12-28. It fills the photograph into the form, like a chosen file. So there is one way into a
 recipe, and leaving the form changes nothing.
+
+## 067: One look from two mockups, without the old one beside it
+
+2026-12-28. The owner replaced the first design with a new one. The tokens got new names by meaning,
+all components were changed in place, and nothing of the old look remains. Two themes of the same
+app would have to be tested twice and would drift apart. The colours of the brief were darkened where
+they missed 4.5 to 1 on the real background, because readability ranks above visual quality.
+
+## 068: Icons alone in the navigation, but not with larger text
+
+2026-12-28. The mockups show a name only for the current destination. That is less clear than four
+names, so from the text size "Duża" all four are named. Someone who enlarges the text reads the words.
+
+## 069: Panels are opaque, and cards are not blurred
+
+2026-12-28. Behind cards lies a smooth gradient, where a blur cannot be seen but costs speed on old
+phones. Behind dialogs lies text, where transparency disturbs reading. So only controls on photographs
+are blurred. `surface-panel` gives the tokens other values for everything inside it.
+
+## 070: The row of categories chooses one, the panel several
+
+2026-12-28. A row that adds up choices would quietly hide or show recipes that nobody expects. A press
+in the row therefore replaces the choice. The panel "Filtry" still combines categories.
+
+## 071: The keyboard of a phone is recognized by the height of the page
+
+2026-12-28. No browser says that its keyboard is open. `watch-keyboard.ts` compares the visible height
+with the largest one while a text field has the focus. A mistake would only show or hide the navigation.

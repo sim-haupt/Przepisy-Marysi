@@ -10,7 +10,7 @@ export function RecipeOriginals({ photos }: { photos: Photo[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   return (
     <>
-      <p className="text-secondary text-text-secondary">
+      <p className="text-small text-ink-secondary">
         Dotknij zdjęcia, żeby je powiększyć albo pobrać.
       </p>
       <ol className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-4">
@@ -19,10 +19,10 @@ export function RecipeOriginals({ photos }: { photos: Photo[] }) {
             <button
               type="button"
               onClick={() => setOpenIndex(index)}
-              className="flex w-full cursor-zoom-in flex-col gap-2 rounded-control border border-border bg-surface p-2 text-center font-bold text-primary transition-colors hover:bg-soft"
+              className="flex w-full cursor-zoom-in flex-col gap-2 rounded-card surface-default p-2 text-center font-medium text-accent-text transition-colors hover:bg-surface-elevated"
             >
               {/* The whole page, because its edges can hold a part of the recipe. */}
-              <span className="block aspect-3/4 overflow-hidden rounded-image bg-linen">
+              <span className="block aspect-3/4 overflow-hidden rounded-tile bg-surface-subtle">
                 {/* Private photographs come from the API with a cookie, as in RecipeImage. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

@@ -35,8 +35,11 @@ Read these files first:
   descriptions and labels read by screen readers.
 - When goals conflict, follow the order of priorities in `docs/PRODUCT.md`. Simplicity
   comes first.
-- Build screens from `apps/web/src/components/ui` and the tokens in `docs/DESIGN.md`. Sizes are
-  in rem, so that the text size setting reaches them.
+- Build every screen from the shared components in `apps/web/src/components/ui` and the tokens in
+  `docs/DESIGN.md`. There is one design system. Do not write colours, font sizes, corners or shadows
+  into a component. If a token or a component is missing, add it to the design system first.
+- Sizes are in rem, so that the text size setting reaches them.
+- Ingredients are shown as plain text, without checkboxes, icons or photographs.
 - Never change or delete an original photograph as a side effect of another action.
 
 **Data**

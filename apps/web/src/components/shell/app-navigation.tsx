@@ -11,63 +11,63 @@ const DESTINATIONS: {
   icon: IconName;
   /** Pages that belong to this destination besides its own. */
   section?: string;
-  prominent?: boolean;
 }[] = [
   { href: "/", label: "Przepisy", icon: "recipe", section: "/przepisy/" },
   { href: "/ulubione", label: "Ulubione", icon: "favourite" },
-  {
-    href: "/dodaj",
-    label: "Dodaj przepis",
-    icon: "add",
-    section: "/dodaj/",
-    prominent: true,
-  },
+  { href: "/dodaj", label: "Dodaj", icon: "add", section: "/dodaj/" },
   { href: "/wiecej", label: "Więcej", icon: "more", section: "/wiecej/" },
 ];
 
 /*
- * Four columns must fit on a phone 320 px wide, also with the largest text. The labels
- * therefore stop growing on narrow screens, but they never get smaller than 17 px there.
+ * Where the user is has a label, and the others are round. With larger text, all four show
+ * their labels below the icons, because someone who chose it reads rather than guesses.
  */
-const LABEL = "text-[min(1.0625rem,5.3125vw)] leading-tight font-bold";
-
 const ITEM =
-  "flex min-h-16 flex-auto flex-col items-center justify-center gap-1 rounded-control px-1 py-2 text-center transition-colors focus-visible:-outline-offset-3 @min-[46rem]:min-h-14 @min-[46rem]:flex-none @min-[46rem]:flex-row @min-[46rem]:gap-3 @min-[46rem]:px-6";
+  "flex h-12 min-w-12 md:h-13 md:min-w-13 items-center justify-center rounded-full transition-[background-color,color,padding] duration-[220ms] focus-visible:outline-offset-0 focus-visible:outline-navigation-text forced-colors:border-2 large-text:h-full large-text:flex-col large-text:gap-0.5 large-text:rounded-tile large-text:px-1 large-text:py-2";
+const ACTIVE =
+  "bg-navigation-active px-3.5 text-navigation-text min-[22.5rem]:px-5 md:px-7 forced-colors:underline";
+const INACTIVE =
+  "bg-navigation-inactive text-navigation-icon hover:brightness-90 large-text:bg-transparent large-text:text-navigation-text";
 
-/** The main destinations, at the bottom of the screen on every device. */
+/* Its width changes smoothly, and screen readers always find it. */
+const LABEL =
+  "grid text-[min(1rem,4.4vw)] leading-tight transition-[grid-template-columns] duration-[220ms] large-text:grid-cols-[1fr] large-text:text-center";
+
 export function AppNavigation() {
   const pathname = usePathname();
   // Notifications and the scroll position of a focused control keep clear of the bar.
   const bar = useMeasuredHeight<HTMLElement>("--navigation-height");
 
   return (
+    // Only the capsule can be pressed. The page stays usable beside it.
     <nav
       ref={bar}
       aria-label="Główna nawigacja"
-      className="@container sticky bottom-0 z-10 border-t border-border bg-surface pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
+      className="pointer-events-none sticky bottom-0 z-10 flex justify-center px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] in-data-[keyboard]:hidden"
     >
-      <ul className="mx-auto flex max-w-xl justify-center gap-1 px-1.5 py-1.5 @min-[46rem]:max-w-none @min-[46rem]:gap-3">
-        {DESTINATIONS.map(({ href, label, icon, section, prominent }) => {
+      <ul className="pointer-events-auto flex gap-1 rounded-full bg-navigation p-1.5 shadow-floating min-[22.5rem]:gap-2 md:gap-3 md:p-2 large-text:w-full large-text:max-w-md large-text:gap-1 large-text:rounded-card">
+        {DESTINATIONS.map(({ href, label, icon, section }) => {
           const isHere = pathname === href;
-          const isActive = isHere || (section && pathname.startsWith(section));
-          const colours = prominent
-            ? `bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline-on-primary forced-colors:border-2 ${isActive ? "underline decoration-2 underline-offset-4" : ""}`
-            : isActive
-              ? "bg-soft text-primary forced-colors:border-2"
-              : "text-text-secondary hover:bg-soft";
+          const isActive = isHere || Boolean(section && pathname.startsWith(section));
           return (
-            <li key={href} className="flex flex-auto @min-[46rem]:flex-none">
+            <li key={href} className="large-text:min-w-0 large-text:flex-1">
               <Link
                 href={href}
+                title={isActive ? undefined : label}
                 aria-current={isHere ? "page" : isActive ? "true" : undefined}
-                className={`${ITEM} ${colours}`}
+                className={`${ITEM} ${isActive ? ACTIVE : INACTIVE}`}
               >
-                <Icon
-                  name={icon}
-                  size="large"
-                  filled={icon === "favourite" && Boolean(isActive)}
-                />
-                <span className={LABEL}>{label}</span>
+                <Icon name={icon} />
+                <span
+                  className={`${LABEL} ${isActive ? "grid-cols-[1fr]" : "grid-cols-[0fr]"}`}
+                >
+                  <span
+                    data-label
+                    className={`overflow-hidden whitespace-nowrap large-text:pl-0 ${isActive ? "pl-2" : ""}`}
+                  >
+                    {label}
+                  </span>
+                </span>
               </Link>
             </li>
           );

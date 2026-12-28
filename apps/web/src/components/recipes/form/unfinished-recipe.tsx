@@ -27,10 +27,10 @@ export function UnfinishedRecipe({
   return (
     <section
       aria-label="Niedokończony przepis"
-      className="flex flex-col gap-4 rounded-control border-2 border-primary bg-surface p-5"
+      className="flex flex-col gap-4 rounded-card surface-default p-5"
     >
       <div>
-        <p className="font-bold">Masz niedokończony przepis. Chcesz do niego wrócić?</p>
+        <p className="font-medium">Masz niedokończony przepis. Chcesz do niego wrócić?</p>
         {name.trim() && <p className="mt-1">„{name.trim()}”</p>}
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">

@@ -12,8 +12,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-/** The page reaches behind the rounded corners of a phone. The shell keeps its distance. */
-export const viewport: Viewport = { viewportFit: "cover" };
+export const viewport: Viewport = {
+  // The page reaches behind the rounded corners of a phone. The shell keeps its distance.
+  viewportFit: "cover",
+  // Where the browser can do it, the keyboard makes the page lower and does not cover it.
+  interactiveWidget: "resizes-content",
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

@@ -6,7 +6,7 @@ import { errorMessage } from "@/lib/api/error-messages";
 import { readDraft, removeDraft } from "@/lib/recipe-drafts";
 import { fingerprint, formFromRecipe } from "@/lib/recipe-form";
 import { useRecipeToEdit } from "@/lib/recipes";
-import { BackButton } from "../../shell/back-button";
+import { TopBar } from "../../shell/top-bar";
 import { Button, ButtonLink } from "../../ui/button";
 import { ErrorMessage, LoadingIndicator } from "../../ui/feedback";
 import { PageHeading } from "../../ui/headings";
@@ -30,7 +30,7 @@ export function EditRecipe() {
 
   return (
     <ReadingColumn>
-      <BackButton fallback={`/przepisy/${id}`} />
+      <TopBar back={`/przepisy/${id}`} title="Przepis" />
       <PageHeading>Popraw przepis</PageHeading>
       {!draft ? (
         <SavedRecipeForm id={id} />

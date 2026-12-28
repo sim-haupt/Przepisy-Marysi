@@ -12,6 +12,9 @@ import { FavouriteButton } from "../ui/favourite-button";
 import { RECIPE_GRID, RecipeCard, RecipeCardSkeleton } from "../ui/recipe-card";
 
 type RecipeListProps = {
+  /** Small cards in at least two columns, also on a phone. */
+  layout?: "adaptive" | "compact";
+  headingLevel?: 2 | 3;
   selection: RecipeSelection;
   /** Shown when nothing matches. */
   empty: ReactNode;
@@ -20,7 +23,13 @@ type RecipeListProps = {
 };
 
 /** Recipes as cards, with everything that can happen while they load. */
-export function RecipeList({ selection, empty, onFavouriteSaved }: RecipeListProps) {
+export function RecipeList({
+  layout = "adaptive",
+  headingLevel = 2,
+  selection,
+  empty,
+  onFavouriteSaved,
+}: RecipeListProps) {
   const query = useRecipes(selection);
   const { recipes, total, error, fetchNextPage } = query;
   const favourite = useFavourite(onFavouriteSaved);
@@ -59,9 +68,9 @@ export function RecipeList({ selection, empty, onFavouriteSaved }: RecipeListPro
     return (
       <div className="flex flex-col gap-6">
         <LoadingIndicator>Wczytuję przepisy…</LoadingIndicator>
-        <div className={RECIPE_GRID}>
+        <div className={RECIPE_GRID[layout]}>
           {Array.from({ length: 4 }, (_, index) => (
-            <RecipeCardSkeleton key={index} />
+            <RecipeCardSkeleton key={index} layout={layout} />
           ))}
         </div>
       </div>
@@ -72,31 +81,33 @@ export function RecipeList({ selection, empty, onFavouriteSaved }: RecipeListPro
 
   return (
     <>
-      <ul ref={list} aria-label="Przepisy" className={RECIPE_GRID}>
+      <ul ref={list} aria-label="Przepisy" className={RECIPE_GRID[layout]}>
         {recipes.map((recipe) => {
           const photo = recipe.dishPhoto && photoSources(recipe.dishPhoto);
           return (
             <li key={recipe.id}>
               <RecipeCard
-                headingLevel={2}
+                layout={layout}
+                headingLevel={headingLevel}
                 title={recipe.name}
                 href={`/przepisy/${recipe.id}`}
                 categories={recipe.categories}
                 imageSrc={photo?.src}
                 imageSrcSet={photo?.srcSet}
                 action={
-                  <>
-                    <FavouriteButton
-                      title={recipe.name}
-                      isFavourite={recipe.isFavourite}
-                      onToggle={() => favourite.toggle(recipe)}
-                    />
-                    {favourite.failedId === recipe.id && (
-                      <div role="alert" className="px-3 pb-2">
-                        <FieldError>{errorMessage(favourite.error)}</FieldError>
-                      </div>
-                    )}
-                  </>
+                  <FavouriteButton
+                    onPhoto
+                    title={recipe.name}
+                    isFavourite={recipe.isFavourite}
+                    onToggle={() => favourite.toggle(recipe)}
+                  />
+                }
+                error={
+                  favourite.failedId === recipe.id && (
+                    <div role="alert" className="mt-1">
+                      <FieldError>{errorMessage(favourite.error)}</FieldError>
+                    </div>
+                  )
                 }
               />
             </li>

@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { type RecipeDraft, readDraft, removeDraft } from "@/lib/recipe-drafts";
 import { emptyForm } from "@/lib/recipe-form";
-import { BackButton } from "../../shell/back-button";
+import { TopBar } from "../../shell/top-bar";
 import { Button, ButtonLink } from "../../ui/button";
 import { PageHeading } from "../../ui/headings";
 import { ReadingColumn } from "../../ui/page";
@@ -36,7 +36,7 @@ export function NewRecipe() {
 
   return (
     <ReadingColumn>
-      <BackButton fallback="/dodaj" />
+      <TopBar back="/dodaj" title="Dodaj przepis" />
       <PageHeading>Nowy przepis</PageHeading>
       {initial ? (
         <RecipeForm draftName="new" initial={initial} />

@@ -2,7 +2,7 @@
 
 import { type ReactNode, useId, useState } from "react";
 import { DisplaySettings } from "@/components/display-settings";
-import { Button, ButtonLink, IconButton } from "@/components/ui/button";
+import { Button, ButtonLink, IconButton, RoundButton } from "@/components/ui/button";
 import { ChipList, FilterChip, TagChip } from "@/components/ui/chips";
 import { Checkbox, RadioGroup, Switch } from "@/components/ui/choice";
 import { ExpandableSection } from "@/components/ui/expandable-section";
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/feedback";
 import { SearchInput, Select, TextArea, TextInput } from "@/components/ui/field";
 import { AppTitle, PageHeading, SectionHeading } from "@/components/ui/headings";
+import { Icon } from "@/components/ui/icon";
 import { BottomSheet, ConfirmDialog, Dialog } from "@/components/ui/modal";
 import { FavouriteButton } from "@/components/ui/favourite-button";
 import { RECIPE_GRID, RecipeCard, RecipeCardSkeleton } from "@/components/ui/recipe-card";
@@ -37,9 +38,9 @@ function Row({ children }: { children: ReactNode }) {
 
 export function DesignSystemPreview() {
   return (
-    <div className="flex flex-col gap-16">
+    <div className="@container flex flex-col gap-16">
       <header className="flex flex-col gap-3">
-        <AppTitle>Przepisy Marysi</AppTitle>
+        <AppTitle />
         <p>Podgląd wyglądu książki kucharskiej. Wszystkie przepisy są przykładowe.</p>
       </header>
 
@@ -47,13 +48,28 @@ export function DesignSystemPreview() {
         <DisplaySettings />
       </Section>
       <Section title="Karty przepisów">
-        <div className={RECIPE_GRID}>
+        <div className={RECIPE_GRID.compact}>
+          {recipes.map(({ isFavourite = false, ...recipe }) => (
+            <RecipeCard
+              key={recipe.title}
+              layout="compact"
+              href="/design-system"
+              {...recipe}
+              action={
+                <FavouriteToggle title={recipe.title} initially={isFavourite} onPhoto />
+              }
+            />
+          ))}
+        </div>
+        <div className={RECIPE_GRID.adaptive}>
           {recipes.map(({ isFavourite = false, ...recipe }) => (
             <RecipeCard
               key={recipe.title}
               href="/design-system"
               {...recipe}
-              action={<FavouriteToggle title={recipe.title} initially={isFavourite} />}
+              action={
+                <FavouriteToggle title={recipe.title} initially={isFavourite} onPhoto />
+              }
             />
           ))}
         </div>
@@ -67,7 +83,7 @@ export function DesignSystemPreview() {
       <Messages />
       <Section title="Wczytywanie">
         <LoadingIndicator>Wczytuję przepisy…</LoadingIndicator>
-        <div className={RECIPE_GRID}>
+        <div className={RECIPE_GRID.adaptive}>
           <RecipeCardSkeleton />
           <RecipeCardSkeleton />
         </div>
@@ -88,10 +104,10 @@ export function DesignSystemPreview() {
       </Section>
       <Section title="Miejsce na zdjęcie">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          <div className="aspect-square overflow-hidden rounded-image">
+          <div className="aspect-square overflow-hidden rounded-tile">
             <ImagePlaceholder title="Żurek" />
           </div>
-          <div className="aspect-square overflow-hidden rounded-image">
+          <div className="aspect-square overflow-hidden rounded-tile">
             <RecipeImage
               title={recipes[2]!.title}
               src={recipes[2]!.imageSrc}
@@ -114,12 +130,21 @@ export function DesignSystemPreview() {
   );
 }
 
-function FavouriteToggle({ title, initially }: { title: string; initially: boolean }) {
+function FavouriteToggle({
+  title,
+  initially,
+  onPhoto,
+}: {
+  title: string;
+  initially: boolean;
+  onPhoto?: boolean;
+}) {
   const [isFavourite, setIsFavourite] = useState(initially);
   return (
     <FavouriteButton
       title={title}
       isFavourite={isFavourite}
+      onPhoto={onPhoto}
       onToggle={() => setIsFavourite(!isFavourite)}
     />
   );
@@ -131,7 +156,7 @@ function RecipeText() {
       <PageHeading>Sernik wiedeński</PageHeading>
       <div className="flex flex-col gap-3">
         <SectionHeading>Składniki</SectionHeading>
-        <ul className="flex list-disc flex-col gap-2 pl-6 marker:text-accent">
+        <ul className="flex flex-col gap-2">
           {cheesecake.ingredients.map((ingredient) => (
             <li key={ingredient}>{ingredient}</li>
           ))}
@@ -139,7 +164,7 @@ function RecipeText() {
       </div>
       <div className="flex flex-col gap-3">
         <SectionHeading>Przygotowanie</SectionHeading>
-        <ol className="flex list-decimal flex-col gap-5 pl-8 text-instruction marker:font-heading marker:font-semibold marker:text-primary">
+        <ol className="flex list-decimal flex-col gap-5 pl-8 text-instruction">
           {cheesecake.steps.map((step) => (
             <li key={step} className="pl-1">
               {step}
@@ -147,14 +172,13 @@ function RecipeText() {
           ))}
         </ol>
       </div>
-      <p className="text-secondary text-text-secondary">{cheesecake.tip}</p>
+      <p className="text-small text-ink-secondary">{cheesecake.tip}</p>
     </article>
   );
 }
 
 function Buttons() {
   const [isSaving, setIsSaving] = useState(false);
-  const [isFavourite, setIsFavourite] = useState(true);
   return (
     <Section title="Przyciski">
       <Row>
@@ -164,6 +188,9 @@ function Buttons() {
         </Button>
         <Button variant="destructive" icon="delete">
           Przenieś do kosza
+        </Button>
+        <Button variant="destructive-soft" icon="delete">
+          Usuń zdjęcie
         </Button>
         <Button variant="text">Anuluj</Button>
         <ButtonLink variant="secondary" icon="recipe" href="/design-system">
@@ -183,15 +210,15 @@ function Buttons() {
       </Row>
       <Row>
         <IconButton icon="back" label="Wstecz" />
-        <IconButton
-          icon="favourite"
-          label="Ulubiony"
-          aria-pressed={isFavourite}
-          filled={isFavourite}
-          onClick={() => setIsFavourite(!isFavourite)}
-        />
         <IconButton icon="edit" label="Popraw" />
         <IconButton icon="delete" label="Do kosza" />
+        <RoundButton label="Szukaj">
+          <Icon name="search" />
+        </RoundButton>
+        <RoundButton label="Zamknij" onPhoto>
+          <Icon name="close" />
+        </RoundButton>
+        <FavouriteToggle title="Makowiec" initially />
       </Row>
     </Section>
   );

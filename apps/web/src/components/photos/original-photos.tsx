@@ -109,7 +109,7 @@ export function OriginalPhotos({
         </ol>
       )}
       {uploads.isBusy && (
-        <p className="font-bold">
+        <p className="font-medium">
           Zostań na tej stronie, aż wszystkie zdjęcia się dodadzą.
         </p>
       )}
@@ -172,13 +172,10 @@ function PhotoItem({
   const isReady = photo !== null && !upload;
 
   return (
-    <li
-      data-photo={id}
-      className="flex flex-col gap-3 rounded-control border border-border bg-surface p-4"
-    >
+    <li data-photo={id} className="flex flex-col gap-3 rounded-card surface-default p-4">
       <div className="flex flex-wrap items-start gap-4">
         <div
-          className={`shrink-0 overflow-hidden rounded-image border border-border bg-linen ${isLarge ? "h-[min(60dvh,36rem)] w-full" : "aspect-3/4 w-28"}`}
+          className={`shrink-0 overflow-hidden rounded-tile surface-subtle ${isLarge ? "h-[min(60dvh,36rem)] w-full" : "aspect-3/4 w-28"}`}
         >
           {upload ? (
             <UploadPreview upload={upload} />
@@ -203,17 +200,12 @@ function PhotoItem({
           )}
         </div>
         <div className="flex min-w-0 grow basis-40 flex-col gap-2">
-          <p data-page className="font-bold">
+          <p data-page className="font-medium">
             {count > 1 ? `${name} z ${count}` : name}
           </p>
-          {isReady && (
-            <div className="-ml-3">
-              <IconButton icon="zoom-in" label="Powiększ" about={name} onClick={onOpen} />
-            </div>
-          )}
           {upload && <UploadState upload={upload} onRetry={() => uploads.retry(id)} />}
           {rotate.isPending && (
-            <p role="status" className="text-secondary text-text-secondary">
+            <p role="status" className="text-small text-ink-secondary">
               Obracam zdjęcie…
             </p>
           )}
@@ -226,13 +218,16 @@ function PhotoItem({
       </div>
       <div className="-mx-2 flex flex-wrap gap-x-1">
         {isReady && (
-          <IconButton
-            icon="rotate"
-            label="Obróć"
-            about={name}
-            aria-disabled={rotate.isPending || undefined}
-            onClick={() => !rotate.isPending && rotate.mutate(photo)}
-          />
+          <>
+            <IconButton icon="zoom-in" label="Powiększ" about={name} onClick={onOpen} />
+            <IconButton
+              icon="rotate"
+              label="Obróć"
+              about={name}
+              aria-disabled={rotate.isPending || undefined}
+              onClick={() => !rotate.isPending && rotate.mutate(photo)}
+            />
+          </>
         )}
         <IconButton
           icon={hasCamera ? "camera" : "photos"}

@@ -33,7 +33,7 @@ export function useToast() {
 }
 
 const BUTTON =
-  "min-h-12 cursor-pointer rounded-control px-4 text-button font-bold underline decoration-2 underline-offset-4 focus-visible:-outline-offset-3 focus-visible:outline-current";
+  "min-h-12 cursor-pointer rounded-full px-4 text-control font-medium underline decoration-1 underline-offset-4 focus-visible:-outline-offset-3 focus-visible:outline-current";
 
 /** Shows one toast at a time, at the bottom of the screen. A new one replaces the last. */
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -65,7 +65,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--navigation-height,0px)+var(--action-bar-height,0px))] z-20 flex justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--navigation-height,0px)+var(--action-bar-height,0px))] z-20 flex justify-center px-4 pt-4 pb-3">
         {/* These only pause the timer. Nothing here is an action. */}
         {/* eslint-disable-next-line jsx-a11y-x/no-static-element-interactions */}
         <div
@@ -82,7 +82,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           onBlur={() => setIsHeld(false)}
           className={
             toast
-              ? "pointer-events-auto flex w-full max-w-xl flex-wrap items-center justify-end gap-x-2 rounded-control bg-text p-2 text-background motion-safe:animate-appear forced-colors:border-2"
+              ? "pointer-events-auto flex w-full max-w-lg flex-wrap items-center justify-end gap-x-1 rounded-tile bg-navigation p-1.5 text-control text-navigation-text shadow-floating motion-safe:animate-appear forced-colors:border-2"
               : undefined
           }
         >

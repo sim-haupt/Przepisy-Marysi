@@ -79,7 +79,7 @@ async function problems(page: Page) {
 
 test("a photograph is generated only when asked for, looked at, and then saved", async ({
   page,
-}) => {
+}, { project }) => {
   const starts: string[] = [];
   page.on("request", (request) => {
     if (request.method() === "POST" && request.url().includes("dish-images")) {
@@ -122,7 +122,7 @@ test("a photograph is generated only when asked for, looked at, and then saved",
   await recipe.save(page);
   expect(await idOf(onPage(page))).toBe(id);
   const { width, height } = (await onPage(page).boundingBox())!;
-  expect(width / height).toBeCloseTo(4 / 3, 1);
+  expect(width / height).toBeCloseTo(project.name === "phone" ? 4 / 3 : 2.2, 1);
   await expect(page.locator("main")).not.toContainText(/AI|wygenerowan/);
   await page.goto(`/?szukaj=${recipe.name}`);
   const card = page.getByRole("listitem").filter({ hasText: recipe.name });

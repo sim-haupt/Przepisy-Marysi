@@ -24,25 +24,27 @@ export default function MorePage() {
   return (
     <ReadingColumn>
       <PageHeading>Więcej</PageHeading>
-      <ul className="mt-6 divide-y divide-border overflow-hidden rounded-control border border-border bg-surface">
+      <ul className="mt-5 divide-y divide-divider overflow-hidden rounded-card surface-default">
         {PAGES.map(({ href, label, icon, isUnfinished }) => (
           <li key={href}>
             <Link
               href={href}
-              className="flex min-h-18 items-center gap-4 px-5 py-4 transition-colors hover:bg-soft focus-visible:-outline-offset-3"
+              className="flex min-h-16 items-center gap-4 px-5 py-3 transition-colors hover:bg-surface-elevated focus-visible:-outline-offset-3"
             >
-              <span className="text-primary">
-                <Icon name={icon} size="large" />
+              <span className="text-accent-text">
+                <Icon name={icon} />
               </span>
               <span className="min-w-0 grow">
-                <span className="block font-bold">{label}</span>
+                <span className="block">{label}</span>
                 {isUnfinished && (
-                  <span className="block text-secondary text-text-secondary">
+                  <span className="block text-small text-ink-secondary">
                     Jeszcze niegotowe
                   </span>
                 )}
               </span>
-              <Icon name="open" />
+              <span className="text-ink-muted">
+                <Icon name="open" />
+              </span>
             </Link>
           </li>
         ))}

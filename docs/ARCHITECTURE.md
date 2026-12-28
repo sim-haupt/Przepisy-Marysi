@@ -109,7 +109,9 @@ page (`src/lib/apply-display-preferences.ts`) applies them before the first draw
 never flashes in the wrong colours. If a Content Security Policy is added, it has to allow this
 script.
 
-`src/components/shell` surrounds every page in `(private)` with the header and the navigation.
+`src/components/shell` surrounds every page in `(private)` with the header and the navigation. Pages
+below another one begin with a `TopBar`. `src/lib/watch-keyboard.ts` hides the navigation while the
+keyboard of a phone is open.
 Pages outside it use `StandalonePage`.
 
 ### The recipe collection

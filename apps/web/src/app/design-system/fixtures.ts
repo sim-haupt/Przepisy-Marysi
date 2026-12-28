@@ -5,8 +5,8 @@ const picture = (content: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">${content}</svg>`)}`;
 
 const soup = picture(`
-  <rect width="240" height="240" fill="#c9b79c"/>
-  <circle cx="120" cy="120" r="98" fill="#f6f1e6"/>
+  <rect width="240" height="240" fill="#cfd9e2"/>
+  <circle cx="120" cy="120" r="98" fill="#f4f6f8"/>
   <circle cx="120" cy="120" r="78" fill="#c8452b"/>
   <circle cx="120" cy="120" r="78" fill="none" stroke="#a93720" stroke-width="5"/>
   <path d="M84 122c8-28 52-34 62-10s-28 36-40 22 18-26 26-12" fill="none" stroke="#fbeedd" stroke-width="9" stroke-linecap="round"/>
@@ -20,8 +20,8 @@ const dumpling = (x: number, y: number, angle: number) => `
   </g>`;
 
 const dumplings = picture(`
-  <rect width="240" height="240" fill="#5f7566"/>
-  <circle cx="120" cy="120" r="100" fill="#fbf8f0"/>
+  <rect width="240" height="240" fill="#c7d6e2"/>
+  <circle cx="120" cy="120" r="100" fill="#fafbfc"/>
   <circle cx="120" cy="120" r="76" fill="none" stroke="#dfe6db" stroke-width="4"/>
   ${dumpling(88, 96, -18)}${dumpling(156, 100, 24)}${dumpling(92, 158, 12)}${dumpling(158, 162, -14)}
   <g fill="#8a4f2a"><circle cx="122" cy="124" r="5"/><circle cx="134" cy="134" r="4"/><circle cx="112" cy="136" r="4"/></g>

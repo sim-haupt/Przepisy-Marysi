@@ -1,84 +1,212 @@
 /*
- * Colours by meaning, one block for each theme. docs/DESIGN.md explains them, and
- * tokens.test.ts checks the contrast of every pair that is used for text or controls.
+ * The design tokens, by meaning, one block for each theme. docs/DESIGN.md explains them, and
+ * tokens.test.ts checks the contrast of every pair that is used for text or controls, on the
+ * colours that really appear when the translucent surfaces lie on the background.
  */
 
 :root {
   color-scheme: light;
-  --background: #faf7f0;
-  --surface: #ffffff;
-  --text: #252d27;
-  --text-secondary: #58635b;
-  --primary: #28543f;
-  --primary-hover: #1d402f;
-  --on-primary: #ffffff;
-  --soft: #e5efe6;
-  --soft-hover: #d5e4d7;
-  --border: #dedcd2;
-  --control: #78837a;
-  --accent: #dda45d;
-  --destructive: #a73732;
-  --destructive-hover: #872a26;
-  --on-destructive: #ffffff;
-  --destructive-soft: #f9e9e6;
-  --warning: #8a5200;
-  --warning-soft: #fbedcd;
-  --paper: #fbfcf7;
-  --paper-line: #dbe6da;
-  --linen: #eee5d5;
-  --overlay: rgb(23 29 25 / 60%);
+
+  --background-top: #dce3ea;
+  --background-middle: #d2e2ed;
+  --background-bottom: #bed9ec;
+  --background-glow: rgb(255 255 255 / 24%);
+
+  --text-primary: #101113;
+  --text-secondary: #4b5157;
+  --text-muted: #545c63;
+  --text-heading-muted: #626b73;
+  --text-inverse: #ffffff;
+
+  --accent-primary: #55672f;
+  --accent-hover: #465627;
+  --accent-active: #394820;
+  --accent-soft: #e1e8d4;
+  --accent-text: #425126;
+  --on-accent: #ffffff;
+
+  --surface-subtle: rgb(255 255 255 / 26%);
+  --surface-default: rgb(255 255 255 / 42%);
+  --surface-elevated: rgb(255 255 255 / 58%);
+  --surface-strong: rgb(255 255 255 / 78%);
+  --surface-solid: #f7f9fb;
+  /* Controls that lie on a photograph. */
+  --surface-photo: rgb(255 255 255 / 84%);
+
+  --border-subtle: rgb(255 255 255 / 40%);
+  --border-default: rgb(255 255 255 / 65%);
+  --border-strong: rgb(255 255 255 / 85%);
+  --border-divider: rgb(24 35 45 / 9%);
+  /* The edge of a checkbox, a radio button and a switch, which must be recognizable. */
+  --border-control: #66727c;
+
+  /* The same roles on an opaque panel, where white on white would disappear. */
+  --panel-subtle: rgb(36 62 84 / 4%);
+  --panel-default: rgb(36 62 84 / 6%);
+  --panel-elevated: #ffffff;
+  --panel-border: rgb(24 45 65 / 15%);
+
+  --selected: #35381c;
+  --on-selected: #ffffff;
+
+  --navigation-background: #0c0d0e;
+  --navigation-active: #55672f;
+  --navigation-inactive: #f5f6f7;
+  --navigation-icon: #101113;
+  --navigation-text: #ffffff;
+
+  --success: #3f5d2b;
+  --warning: #74490a;
+  --warning-soft: #fbecc9;
+  --danger: #9b2f2f;
+  --danger-hover: #7f2424;
+  --danger-soft: #f8e3e1;
+  --danger-soft-hover: #f3d3d0;
+  --on-danger: #ffffff;
+  --info: #2c566f;
+
+  --overlay: rgb(28 42 54 / 42%);
+  --shadow-color: 32 52 70;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #171d19;
-  --surface: #222b25;
-  --text: #f2f4ee;
-  --text-secondary: #c0cac1;
-  --primary: #a7d5b0;
-  --primary-hover: #c2e5c8;
-  --on-primary: #14261b;
-  --soft: #2f4035;
-  --soft-hover: #3a4e41;
-  --border: #414c44;
-  --control: #849088;
-  --accent: #dda45d;
-  --destructive: #f2a8a0;
-  --destructive-hover: #f8c6c0;
-  --on-destructive: #3a0f0c;
-  --destructive-soft: #452a28;
-  --warning: #f0c06a;
-  --warning-soft: #43361c;
-  --paper: #28322b;
-  --paper-line: #37443b;
-  --linen: #302c25;
-  --overlay: rgb(5 8 6 / 72%);
+
+  --background-top: #171e25;
+  --background-middle: #1b2631;
+  --background-bottom: #203344;
+  --background-glow: rgb(255 255 255 / 3%);
+
+  --text-primary: #f3f6f8;
+  --text-secondary: #d8e0e5;
+  --text-muted: #c4ced6;
+  --text-heading-muted: #a8b5c0;
+  --text-inverse: #101113;
+
+  --accent-primary: #a7bc76;
+  --accent-hover: #b8cb8b;
+  --accent-active: #c6d69f;
+  --accent-soft: #34412b;
+  --accent-text: #c4d89e;
+  --on-accent: #161b0e;
+
+  --surface-subtle: rgb(255 255 255 / 5%);
+  --surface-default: rgb(255 255 255 / 8%);
+  --surface-elevated: rgb(255 255 255 / 11%);
+  --surface-strong: rgb(255 255 255 / 14%);
+  --surface-solid: #26323e;
+  --surface-photo: rgb(24 32 40 / 84%);
+
+  --border-subtle: rgb(255 255 255 / 9%);
+  --border-default: rgb(255 255 255 / 15%);
+  --border-strong: rgb(255 255 255 / 24%);
+  --border-divider: rgb(255 255 255 / 10%);
+  --border-control: #a3b0bb;
+
+  --panel-subtle: rgb(255 255 255 / 4%);
+  --panel-default: rgb(255 255 255 / 6%);
+  --panel-elevated: rgb(255 255 255 / 9%);
+  --panel-border: rgb(255 255 255 / 16%);
+
+  --selected: #e4ebd3;
+  --on-selected: #161b0e;
+
+  --navigation-inactive: #2b343c;
+  --navigation-icon: #f3f6f8;
+
+  --success: #b4cf9a;
+  --warning: #f0c878;
+  --warning-soft: #453819;
+  --danger: #f8c0ba;
+  --danger-hover: #fbd5d1;
+  --danger-soft: #4b2c2d;
+  --danger-soft-hover: #5b3536;
+  --on-danger: #3a0f0c;
+  --info: #9cc7e2;
+
+  --overlay: rgb(5 9 13 / 66%);
+  --shadow-color: 0 0 0;
 }
 
-/* For people who ask their device for more contrast. */
+/* For people who ask their device for more contrast: opaque surfaces with dark edges. */
 @media (prefers-contrast: more) {
   :root {
-    --text: #101511;
-    --text-secondary: #2f3832;
-    --primary: #1a3f2d;
-    --primary-hover: #0f2a1d;
-    --border: #58635b;
-    --control: #252d27;
-    --destructive: #86211d;
-    --destructive-hover: #651612;
-    --warning: #5f3800;
+    --text-secondary: #2c3136;
+    --text-muted: #2c3136;
+    --text-heading-muted: #3c434a;
+    --accent-primary: #394820;
+    --accent-hover: #2c3819;
+    --accent-active: #212a12;
+    --accent-text: #2c3819;
+    --surface-subtle: #eef3f7;
+    --surface-default: #f7f9fb;
+    --surface-elevated: #ffffff;
+    --surface-strong: #ffffff;
+    --surface-photo: #ffffff;
+    --border-subtle: #4b5157;
+    --border-default: #4b5157;
+    --border-strong: #2c3136;
+    --border-divider: #4b5157;
+    --border-control: #2c3136;
+    --panel-border: #4b5157;
+    --success: #2c4a18;
+    --warning: #5a3600;
+    --danger: #7f1f1f;
+    --danger-hover: #651616;
   }
 
   :root[data-theme="dark"] {
-    --text: #ffffff;
-    --text-secondary: #e6ece6;
-    --primary: #c9efd0;
-    --primary-hover: #e0f8e4;
-    --border: #a5b0a7;
-    --control: #dbe3dc;
-    --destructive: #ffc9c3;
-    --destructive-hover: #ffe0dc;
-    --warning: #ffdc9c;
+    --text-secondary: #e8eef2;
+    --text-muted: #e8eef2;
+    --text-heading-muted: #d3dce3;
+    --accent-primary: #cfe0a6;
+    --accent-hover: #dfecc0;
+    --accent-active: #eaf3d4;
+    --accent-text: #dcebb8;
+    --surface-subtle: #1f2a34;
+    --surface-default: #26323e;
+    --surface-elevated: #2d3a47;
+    --surface-strong: #344351;
+    --surface-photo: #182028;
+    --border-subtle: #a8b5c0;
+    --border-default: #a8b5c0;
+    --border-strong: #d3dce3;
+    --border-divider: #a8b5c0;
+    --border-control: #d3dce3;
+    --panel-border: #a8b5c0;
+    --success: #d2e8bd;
+    --warning: #ffdf9f;
+    --danger: #ffd0cb;
+    --danger-hover: #ffe2df;
+  }
+}
+
+/*
+ * The type scale: phones first, then screens from 48rem. Everything is in rem, so that the
+ * text size setting reaches it.
+ */
+:root {
+  --type-name: 1.1875rem;
+  /* Long words of a heading still fit on a phone 320 px wide with the largest text. */
+  --type-page: min(1.875rem, 10vw);
+  --type-recipe: min(2rem, 10.5vw);
+  --type-section: 1.3125rem;
+  --type-card: 1.125rem;
+  --type-body: 1.0625rem;
+  --type-control: 1.0625rem;
+  --type-chip: 1rem;
+  --type-small: 0.9375rem;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --type-name: 1.3125rem;
+    --type-page: 2.125rem;
+    --type-recipe: 2.375rem;
+    --type-section: 1.5rem;
+    --type-card: 1.25rem;
+    --type-body: 1.1875rem;
+    --type-small: 1rem;
   }
 }
 

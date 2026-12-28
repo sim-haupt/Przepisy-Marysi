@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import { readPastedText, writePastedText } from "@/lib/recipe-drafts";
 import { importPath, useStartRecognition } from "@/lib/recognitions";
-import { BackButton } from "../../shell/back-button";
+import { TopBar } from "../../shell/top-bar";
 import { Button } from "../../ui/button";
 import { FieldError, TextArea } from "../../ui/field";
 import { PageHeading } from "../../ui/headings";
@@ -53,7 +53,7 @@ export function PasteText() {
 
   return (
     <ReadingColumn>
-      <BackButton fallback="/dodaj" />
+      <TopBar back="/dodaj" title="Dodaj przepis" />
       <PageHeading>Wklej tekst</PageHeading>
       <div ref={field} className="mt-6 pb-10">
         <TextArea

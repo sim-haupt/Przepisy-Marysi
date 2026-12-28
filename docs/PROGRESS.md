@@ -18,12 +18,13 @@ Update this file at the end of every phase.
 | 10    | Recipe recognition in the API: jobs, multiple photographs and recipes, translation, evaluation | Done    |
 | 11    | Adding recipes from photographs and text: progress and review before saving                    | Done    |
 | 12    | Optional AI-generated dish photographs                                                         | Done    |
-| 13    | 30-day trash                                                                                   | Planned |
-| 14    | Ingredient checklists, timers, text-to-speech, wake lock, printing                             | Planned |
-| 15    | Offline access                                                                                 | Planned |
-| 16    | Backup and restoration, final accessibility and reliability review                             | Planned |
+| 13    | Redesign of the whole app from two mockups                                                     | Done    |
+| 14    | 30-day trash                                                                                   | Planned |
+| 15    | Timers, text-to-speech, wake lock, printing                                                    | Planned |
+| 16    | Offline access                                                                                 | Planned |
+| 17    | Backup and restoration, final accessibility and reliability review                             | Planned |
 
-The order of phases 13 to 16 is a proposal. The prompt for each phase decides what is built.
+The order of phases 14 to 17 is a proposal. The prompt for each phase decides what is built.
 
 ## Phase 1: foundation (2026-12-28)
 
@@ -141,6 +142,8 @@ Run on Linux with Node.js 24 and PostgreSQL 16:
 - Rate limits assume one API instance and restart with it.
 
 ## Phase 4: design system (2026-12-28)
+
+Phase 13 has replaced its look, colours and fonts. [DESIGN.md](DESIGN.md) describes the current ones.
 
 ### Built
 
@@ -402,7 +405,7 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
 ### Known limitations
 
 - Nothing reads the text of a photograph yet. The user types the recipe.
-- Railway does not back up its buckets. Until phase 16, the storage holds the only copy.
+- Railway does not back up its buckets. Until phase 17, the storage holds the only copy.
 - Turning is saved at once and applies to every recipe with the photograph.
 - Photographs that are still on their way are lost when the user leaves the page. It says so.
 - A dish photograph is cut to 4:3 from the middle. The part cannot be chosen.
@@ -546,3 +549,45 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
 - An image shows what the model expects from the recipe, and not what was cooked.
 - Generating needs a name and an ingredient. Without steps, the model guesses more.
 - The camera button appears only on devices with a touch screen, as in phase 9.
+
+## Phase 13: redesign (2026-12-28)
+
+### Built
+
+- New tokens, the font Outfit, a powder-blue gradient, translucent surfaces and a new logo, in a light
+  and a dark theme. [DESIGN.md](DESIGN.md) is new from the first line to the last
+- All shared components, and every page, dialog, form and state of the app
+- The floating navigation, the header with "Aa", and a top bar on every page below another one
+- The first page: search with filters inside it, all categories in one row, recipes. The order has
+  moved into the panel "Filtry"
+- One recipe card with two arrangements, two columns of favourites on a phone
+- The recipe page with a large photograph, a two-tone title, plain ingredients and numbered steps
+- The navigation makes room for the keyboard of a phone
+- The old colours, fonts, pattern and components are gone
+
+Data, API, recognition, prompts and image generation are unchanged.
+
+### Verified
+
+Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Gateway:
+
+- Formatting, lint, type checking and both production builds
+- 312 unit tests, 282 integration tests and 154 end-to-end tests in Chromium
+- Contrast of text and controls on the composited surfaces, in both themes and with more contrast
+- By eye, beside the mockups: the first page, favourites and a recipe, on a phone and a tablet
+- By eye: all other screens with their dialogs, errors, loading and empty states, at 320, 390, 820 and
+  1280 px, in dark, and at 320 px with the largest text. axe found no problem there
+
+### Not verified
+
+- Safari and Firefox, real phones and tablets, their keyboards and their safe areas
+- Screen readers with a person listening
+- Whether the intended user finds the icons without words in the navigation clear
+- Reading aloud, wake lock, timers, printing, offline access, trash and backup. The brief names their
+  look, but they are not built. DESIGN.md keeps a place for them
+
+### Known limitations
+
+- In the mockups, dishes on small cards have no background. The app shows the photograph as it is,
+  because stored copies have no transparency and backgrounds must not be removed.
+- A dish photograph is stored as 4:3, so the wide frame on a tablet shows its middle.

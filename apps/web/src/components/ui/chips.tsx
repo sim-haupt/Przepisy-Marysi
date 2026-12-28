@@ -1,11 +1,16 @@
 import type { ReactNode } from "react";
 import { IconButton } from "./button";
-import { Icon, type IconName } from "./icon";
+import { Icon } from "./icon";
+
+const CHIP =
+  "inline-flex min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-full px-5 py-2 text-left text-chip transition-colors";
+
+const CHOICE = `${CHIP} surface-default hover:bg-surface-elevated active:bg-surface-strong aria-pressed:border-selected aria-pressed:bg-selected aria-pressed:text-on-selected`;
 
 /** Keeps chips in a list, so that screen readers announce how many there are. */
 export function ChipList({ label, children }: { label: string; children: ReactNode[] }) {
   return (
-    <ul aria-label={label} className="flex flex-wrap gap-3">
+    <ul aria-label={label} className="flex flex-wrap gap-2.5">
       {children.map((chip, index) => (
         <li key={index} className="max-w-full">
           {chip}
@@ -21,17 +26,31 @@ type FilterChipProps = {
   onToggle: () => void;
 };
 
-/** Switches one filter on or off. A check mark shows the state, not only the colour. */
+/** Switches one of several choices on or off. A check mark shows that more can be chosen. */
 export function FilterChip({ children, selected, onToggle }: FilterChipProps) {
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onToggle}
-      className="inline-flex min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-full border-2 border-control bg-surface px-5 py-2 text-left text-label font-bold transition-colors hover:bg-soft aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary"
+      className={`${CHOICE} ${selected ? "pl-4" : ""}`}
     >
       {selected && <Icon name="check" size="small" />}
       <span className="min-w-0">{children}</span>
+    </button>
+  );
+}
+
+/** One of a row of chips above a list, of which one is chosen. */
+export function TabChip({ children, selected, onToggle }: FilterChipProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onToggle}
+      className={`${CHOICE} whitespace-nowrap focus-visible:-outline-offset-2`}
+    >
+      {children}
     </button>
   );
 }
@@ -45,38 +64,11 @@ export function SuggestionChip({
   onChoose: () => void;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onChoose}
-      className="inline-flex min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-full border-2 border-control bg-surface py-2 pr-5 pl-4 text-left text-label font-bold transition-colors hover:bg-soft"
-    >
-      <span className="text-primary">
+    <button type="button" onClick={onChoose} className={`${CHOICE} pl-4`}>
+      <span className="text-accent-text">
         <Icon name="add" size="small" />
       </span>
       <span className="min-w-0">{children}</span>
-    </button>
-  );
-}
-
-type ListControlProps = {
-  icon: IconName;
-  children: ReactNode;
-  /** Something other than the usual is chosen. Say so in the label too: "Filtry (2)". */
-  active?: boolean;
-  onClick: () => void;
-};
-
-/** Opens the choices that belong to a list. Quieter than a button. */
-export function ListControl({ icon, children, active, onClick }: ListControlProps) {
-  return (
-    <button
-      type="button"
-      aria-haspopup="dialog"
-      onClick={onClick}
-      className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-2 px-4 py-2 text-label font-bold transition-colors hover:bg-soft ${active ? "border-primary bg-soft text-primary" : "border-control bg-surface"}`}
-    >
-      <Icon name={icon} />
-      {children}
     </button>
   );
 }
@@ -97,7 +89,7 @@ export function TagChip({
 }: TagChipProps) {
   return (
     <span
-      className={`inline-flex max-w-full items-center rounded-full bg-soft text-label ${onRemove ? "min-h-12 pl-5" : "px-4 py-1.5"}`}
+      className={`inline-flex max-w-full items-center rounded-full bg-accent-soft text-chip text-accent-text ${onRemove ? "min-h-12 pl-5" : "px-4 py-1.5"}`}
     >
       <span className="min-w-0">{children}</span>
       {onRemove && (

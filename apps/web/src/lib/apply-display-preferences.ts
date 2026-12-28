@@ -32,14 +32,14 @@ export function applyDisplayPreferences(preferences?: DisplayPreferences) {
   root.dataset.textSize =
     textSize === "large" || textSize === "extra-large" ? textSize : "standard";
 
-  // The colour of the browser's own bars on a phone. Same values as --background.
+  // The colour of the browser's own bars on a phone. Same values as --background-top.
   let bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!bar) {
     bar = document.createElement("meta");
     bar.name = "theme-color";
     document.head.append(bar);
   }
-  bar.content = isDark ? "#171d19" : "#faf7f0";
+  bar.content = isDark ? "#171e25" : "#dce3ea";
 }
 
 export const displayPreferencesScript = `(${applyDisplayPreferences.toString()})()`;
