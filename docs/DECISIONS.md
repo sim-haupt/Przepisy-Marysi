@@ -169,6 +169,8 @@ on a tablet in the kitchen the bottom is closer to the hand.
 
 ## 027: The address holds the search, memory holds the loaded recipes
 
+The order of the list has moved from the address to the device, see 041.
+
 2026-12-28. Together with the browser's own scroll restoration, this returns the user to the same
 place without code that saves and restores positions. The cost is that a reload, or a tab that the
 phone has closed, starts at the top of the same search.
@@ -234,3 +236,27 @@ only the drafts of the same device.
 
 2026-12-28. A list that opens over the page and closes by itself is hard to use with little
 experience. Buttons below the field stay where they are and are as large as all others.
+
+## 039: Forms of Polish words are found by rules, not by a dictionary
+
+2026-12-28. PostgreSQL comes without a Polish dictionary, and one would have to be installed as
+files on the server, which hosted databases usually do not allow. Ten rules cut endings and undo common changes of consonants. They are the same in SQL and
+TypeScript, which an offline search needs. The cost is that rare changes are missed ("gołąb" and
+"gołębie") and that a few different words become the same.
+
+## 040: Only words that exist nowhere are corrected
+
+2026-12-28. "Śliwki" and "oliwki" differ by one letter. Always adding similar words would fill the
+end of every list with wrong recipes. The cost is that a recipe with a misspelled name is not found
+by the right spelling as long as another recipe has it.
+
+## 041: The order is a habit, the search is not
+
+2026-12-28. Changes 027. The order is remembered on the device and applies to every visit. In a
+search, better matches come first, and the order decides only among equally good ones.
+
+## 042: Search functions are indexed expressions, without extra tables
+
+2026-12-28. Indexes on expressions can never be out of date, whoever writes a recipe. A table with
+the words of each recipe would be faster for thousands of recipes, but needs triggers. With 5,000
+recipes the slowest measured search took about 0.3 seconds.

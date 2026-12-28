@@ -13,15 +13,16 @@ Update this file at the end of every phase.
 | 5     | Application shell, navigation, recipe collection, basic search, favourites              | Done    |
 | 6     | Manual recipe creation, editing and viewing                                             | Done    |
 | 7     | Categories, tags and favourites: managing, choosing, autocomplete                       | Done    |
-| 8     | Private photo storage, preservation of original photographs                             | Planned |
-| 9     | Recipe recognition, multiple photographs and recipes, translation, review before saving | Planned |
-| 10    | 30-day trash, filter by tag, autocomplete of the search, misspelling                    | Planned |
-| 11    | Ingredient checklists, timers, text-to-speech, wake lock, printing                      | Planned |
-| 12    | Offline access                                                                          | Planned |
-| 13    | Optional AI-generated dish photographs                                                  | Planned |
-| 14    | Backup and restoration, final accessibility and reliability review                      | Planned |
+| 8     | Polish search with suggestions, filters and sorting                                     | Done    |
+| 9     | Private photo storage, preservation of original photographs                             | Planned |
+| 10    | Recipe recognition, multiple photographs and recipes, translation, review before saving | Planned |
+| 11    | 30-day trash                                                                            | Planned |
+| 12    | Ingredient checklists, timers, text-to-speech, wake lock, printing                      | Planned |
+| 13    | Offline access                                                                          | Planned |
+| 14    | Optional AI-generated dish photographs                                                  | Planned |
+| 15    | Backup and restoration, final accessibility and reliability review                      | Planned |
 
-The order of phases 8 to 14 is a proposal. The prompt for each phase decides what is built.
+The order of phases 9 to 15 is a proposal. The prompt for each phase decides what is built.
 
 ## Phase 1: foundation (2026-12-28)
 
@@ -304,3 +305,49 @@ Run on Linux with Node.js 24 and PostgreSQL 16:
 - Categories cannot be put into another order. A new one comes last.
 - A device that is open elsewhere sees changes when it loads its lists again, after a minute at the
   earliest.
+
+## Phase 8: search (2026-12-28)
+
+### Built
+
+- Search in names, ingredients and tags that understands missing accents, parts of words, other
+  forms of a word, several words and misspellings, without AI
+- Ranking: exact name, beginning of the name, part of the name, ingredients and tags
+- Suggestions in the groups "Przepisy", "Składniki" and "Tagi", for touch, keyboard and screen readers
+- Filters by category, tag and favourites, with removable chips and the number of recipes on the
+  button. They open at the lower edge of a phone and in the middle of a larger screen
+- Four orders. "Ostatnio dodane" is now the date of adding, and no longer of the last edit. The
+  choice is remembered on the device
+- `packages/shared/src/search.ts`, the rules of the search for a later offline search
+- The migration `polish_search`
+
+### Verified
+
+Run on Linux with Node.js 24 and PostgreSQL 16:
+
+- Formatting, lint, type checking and both production builds
+- 168 unit tests, 176 integration tests and 113 end-to-end tests in Chromium
+- The same results of the rules in TypeScript and PostgreSQL for a list of Polish texts
+- Speed with 5,000 invented recipes and about 45,000 ingredients in a temporary database, measured
+  in the access layer: 10 to 300 ms for a search, 25 to 80 ms for suggestions
+- The way back from a recipe, with search, filters, order and place
+- Suggestions and filters at 320, 390, 768 and 1280 px, in light with standard text and in dark with
+  the largest: nothing wider than the screen, no target below 48 px, no automatically detectable
+  accessibility problem
+- By eye: suggestions, filters, order and the empty result at 390 and 820 px
+
+### Not verified
+
+- Safari, Firefox, real phones and tablets, and the suggestions above a real phone keyboard
+- Screen readers with a person listening
+- The migration and the speed on Railway
+
+### Known limitations
+
+- The rules for word forms are not a dictionary. Rare changes are missed, such as "gołąb" and
+  "gołębie", and a few different words count as the same.
+- "Mąka" also finds "makaron", because it may be an unfinished word. Exact matches come first.
+- Misspellings are corrected only when a word occurs nowhere in the collection. A recipe with a
+  misspelled name can therefore be missed.
+- An ingredient outside the built-in list keeps the form in which it was written: "Topinamburu".
+- "Ulubione" always shows the last added first.

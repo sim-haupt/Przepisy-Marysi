@@ -10,6 +10,7 @@ import {
   type RecipeChange,
   RecordNotFoundError,
   setFavourite,
+  suggest,
   type Transaction,
   updateRecipe,
 } from "@przepisy/database";
@@ -22,6 +23,7 @@ import {
   RECIPES_PER_PAGE,
   recipesEndpoint,
   type RecipeSummary,
+  suggestionsEndpoint,
   updateRecipeEndpoint,
 } from "@przepisy/shared";
 import type { FastifyInstance } from "fastify";
@@ -42,6 +44,7 @@ export function recipeRoutes(app: FastifyInstance, { client }: Pick<Database, "c
       const { recipes, total } = await findRecipes(client, {
         search: query.search,
         categoryIds: query.category,
+        tagIds: query.tag,
         onlyFavourites: query.favourites === "true",
         order: query.order,
         offset: query.offset,
@@ -49,6 +52,16 @@ export function recipeRoutes(app: FastifyInstance, { client }: Pick<Database, "c
       });
       return { recipes: recipes.map(toSummary), total };
     },
+  });
+
+  routes.route({
+    method: suggestionsEndpoint.method,
+    url: suggestionsEndpoint.path,
+    schema: {
+      querystring: suggestionsEndpoint.query,
+      response: { 200: suggestionsEndpoint.response },
+    },
+    handler: ({ query }) => suggest(client, query.text),
   });
 
   routes.route({

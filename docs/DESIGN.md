@@ -131,14 +131,14 @@ All are in `apps/web/src/components/ui`.
 | On or off, at once               | `Switch`                                                                 |
 | Narrowing a list                 | `FilterChip` in a `ChipList`                                             |
 | Opening the filters or the order | `ListControl`                                                            |
-| A tag of a recipe                | `TagChip`, with `onRemove` while editing                                 |
+| A tag or a chosen filter         | `TagChip`, with `onRemove` to take it away                               |
 | An existing tag to add           | `SuggestionChip`                                                         |
 | A recipe in a list               | `RecipeCard`, `RecipeCardSkeleton` while loading                         |
 | Marking a favourite              | `FavouriteButton`, as the `action` of a `RecipeCard`                     |
 | A photograph                     | `RecipeImage`, which falls back to `ImagePlaceholder`                    |
 | Headings                         | `AppTitle`, `PageHeading`, `SectionHeading`                              |
 | A short task                     | `Dialog`                                                                 |
-| Settings that apply at once      | `BottomSheet`                                                            |
+| Settings that apply at once      | `BottomSheet`, which is in the middle of screens from 48rem              |
 | A question before something big  | `ConfirmDialog`                                                          |
 | Good news                        | `useToast()`                                                             |
 | A problem                        | `ErrorMessage`                                                           |
@@ -155,6 +155,8 @@ Behaviour that is easy to break:
 - **Confirmations** start on the button that changes nothing. Both buttons name their result:
   "Przenieś do kosza" and "Zostaw przepis", never "Tak" and "Nie".
 - **A dialog with one field** starts in that field. Put it into an element with `data-initial-focus`.
+- **Suggestions of the search** float over the list and keep the focus in the field. They close with
+  Escape, a press elsewhere, or "Pokaż wyniki". Suggestions in forms stay on the page instead.
 - **Toasts** stay 8 seconds, longer while the pointer or focus is on them. With an action such as
   "Cofnij" they stay until closed. They never report errors.
 - **Errors** stay until the problem is solved, and say what to do next.

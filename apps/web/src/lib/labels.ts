@@ -49,7 +49,7 @@ const tagsQuery = queryOptions({
 export const useCategories = ({ enabled = true } = {}) =>
   useQuery({ ...categoriesQuery, enabled });
 
-export const useTags = () => useQuery(tagsQuery);
+export const useTags = ({ enabled = true } = {}) => useQuery({ ...tagsQuery, enabled });
 
 /** The labels of this kind that has the same name, apart from capitals and spaces. */
 export const findLabel = <T extends { name: string }>(

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   createRecipe,
   createSetupToken,
+  ensureTags,
   listCategories,
   moveRecipeToTrash,
 } from "@przepisy/database";
@@ -130,6 +131,30 @@ it("combines search, categories, order and parts of the list", async () => {
     2,
   );
   expect(answer.categories).toHaveLength(categories.length);
+});
+
+it("filters by tags and suggests while typing", async () => {
+  const [tag, other] = await ensureTags(db.client, ["Jabłkowe", "Wigilia"]);
+  const add = (name: string, tagId: string, ingredient: string) => {
+    const ingredientGroups = [{ name: null, ingredients: [ingredient] }];
+    const recipe = content({ name, tagIds: [tagId], ingredientGroups });
+    return createRecipe(db.client, recipe, "PUBLISHED");
+  };
+  const { id } = await add("Jabłecznik", tag!, "1 kg jabłek");
+  await add("Barszcz", other!, "2 buraki");
+  expect((await list(`?tag=${tag}`)).recipes).toMatchObject([{ id }]);
+  expect((await list(`?tag=${tag}&tag=${other}`)).total).toBe(2);
+  expect((await get("/recipes?tag=1")).statusCode).toBe(400);
+
+  const url = "/search-suggestions?text=jab";
+  expect((await get(url)).json()).toEqual({
+    recipes: [{ id, name: "Jabłecznik" }],
+    ingredients: ["Jabłka"],
+    tags: [{ id: tag, name: "Jabłkowe" }],
+  });
+  expect((await get("/search-suggestions")).statusCode).toBe(400);
+  expect((await app.inject({ url })).statusCode).toBe(401);
+  await db.client.tag.deleteMany();
 });
 
 it("marks and unmarks a favourite", async () => {

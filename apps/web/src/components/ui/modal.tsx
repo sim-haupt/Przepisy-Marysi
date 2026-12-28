@@ -129,13 +129,16 @@ export function Dialog({
   );
 }
 
-/** For choices that take effect at once, close to the thumb. */
+/**
+ * For choices that take effect at once: close to the thumb on a phone, and in the middle of a
+ * larger screen.
+ */
 export function BottomSheet({ children, ...props }: ModalProps) {
   return (
     <Modal
       {...props}
       closeOnBackdrop
-      className="mx-auto mt-auto mb-0 max-h-[calc(100dvh-3rem)] w-full max-w-2xl rounded-t-panel pb-[env(safe-area-inset-bottom)] motion-safe:animate-sheet"
+      className="mx-auto mt-auto mb-0 max-h-[calc(100dvh-3rem)] w-full max-w-2xl rounded-t-panel pb-[env(safe-area-inset-bottom)] motion-safe:animate-sheet md:m-auto md:max-h-[calc(100dvh-4rem)] md:rounded-panel md:pb-0 md:motion-safe:animate-appear"
       header={
         <div className="-mx-3">
           <Button variant="text" onClick={props.onClose}>

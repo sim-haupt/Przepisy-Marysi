@@ -83,24 +83,25 @@ export function ListControl({ icon, children, active, onClick }: ListControlProp
 
 type TagChipProps = {
   children: string;
-  /** Adds a button that removes the tag from the recipe. */
+  /** Adds a button that takes the chip away. */
   onRemove?: () => void;
+  /** What that button does, for screen readers. */
+  removeLabel?: string;
 };
 
-/** A tag that the user wrote. */
-export function TagChip({ children, onRemove }: TagChipProps) {
+/** A tag that the user wrote, or a chosen filter. */
+export function TagChip({
+  children,
+  onRemove,
+  removeLabel = `Usuń tag ${children}`,
+}: TagChipProps) {
   return (
     <span
       className={`inline-flex max-w-full items-center rounded-full bg-soft text-label ${onRemove ? "min-h-12 pl-5" : "px-4 py-1.5"}`}
     >
       <span className="min-w-0">{children}</span>
       {onRemove && (
-        <IconButton
-          icon="close"
-          label={`Usuń tag ${children}`}
-          labelHidden
-          onClick={onRemove}
-        />
+        <IconButton icon="close" label={removeLabel} labelHidden onClick={onRemove} />
       )}
     </span>
   );

@@ -1,11 +1,13 @@
 import { beforeEach, expect, it } from "vitest";
 import {
   createRecipe,
+  ensureTags,
   findRecipes,
   listCategories,
   moveRecipeToTrash,
   type RecipeSelection,
   setFavourite,
+  updateRecipe,
 } from "../../src";
 import { content, useTestDatabase } from "./fixtures";
 
@@ -28,12 +30,20 @@ async function find(selection: Partial<RecipeSelection> = {}) {
   return recipes.map((recipe) => recipe.name);
 }
 
-it("contains published recipes only, the last edited first", async () => {
+it("contains published recipes only, the last added first", async () => {
   await add("Sernik");
   await add("Bigos");
   await createRecipe(db.client, content({ name: "Szkic" }));
   await moveRecipeToTrash(db.client, (await add("Wyrzucony")).id);
   expect(await find()).toEqual(["Bigos", "Sernik"]);
+});
+
+it("sorts by the date of adding, which an edit does not change", async () => {
+  const first = await add("Sernik");
+  await add("Bigos");
+  await updateRecipe(db.client, first.id, 1, content({ name: "Sernik babci" }));
+  expect(await find()).toEqual(["Bigos", "Sernik babci"]);
+  expect(await find({ order: "oldest" })).toEqual(["Sernik babci", "Bigos"]);
 });
 
 it("sorts names by the Polish alphabet", async () => {
@@ -48,15 +58,9 @@ it("sorts names by the Polish alphabet", async () => {
   ]) {
     await add(name);
   }
-  expect(await find({ order: "name" })).toEqual([
-    "Ciasto",
-    "ćwikła",
-    "Lody",
-    "Łazanki",
-    "Mizeria",
-    "Zupa",
-    "Żurek",
-  ]);
+  const sorted = ["Ciasto", "ćwikła", "Lody", "Łazanki", "Mizeria", "Zupa", "Żurek"];
+  expect(await find({ order: "name" })).toEqual(sorted);
+  expect(await find({ order: "name-reversed" })).toEqual(sorted.toReversed());
 });
 
 it("finds every word in the name or an ingredient, without accents and capitals", async () => {
@@ -66,10 +70,36 @@ it("finds every word in the name or an ingredient, without accents and capitals"
   expect(await find({ search: "kielbasa" })).toHaveLength(2);
   expect(await find({ search: " kiełbasa  żur " })).toEqual(["Żurek na zakwasie"]);
   expect(await find({ search: "kiełbasa czekolada" })).toEqual([]);
-  // These have a meaning in SQL, but not for the user.
-  expect(await find({ search: "%" })).toEqual(["Bigos"]);
-  expect(await find({ search: "_" })).toEqual([]);
-  expect(await find({ search: "\\ '" })).toEqual([]);
+  // These have a meaning in SQL, but not for the user, and are no words.
+  for (const search of ["%", "_", "\\ '"]) expect(await find({ search })).toEqual([]);
+});
+
+it("joins filters of one kind with or, and different kinds with and", async () => {
+  const [breakfast, soups] = await listCategories(db.client);
+  const [easter, christmas] = await ensureTags(db.client, ["Wielkanoc", "Wigilia"]);
+  const addWith = async (name: string, categoryIds: string[], tagIds: string[]) =>
+    createRecipe(db.client, content({ name, categoryIds, tagIds }), "PUBLISHED");
+  const sour = await addWith("Żurek", [soups!.id], [easter!]);
+  await addWith("Barszcz", [soups!.id], [christmas!]);
+  await addWith("Jajecznica", [breakfast!.id], [easter!]);
+  await addWith("Rosół", [soups!.id], []);
+  await setFavourite(db.client, sour.id, true);
+
+  const findSorted = (selection: Partial<RecipeSelection>) =>
+    find({ order: "name", ...selection });
+  expect(await findSorted({ tagIds: [easter!] })).toEqual(["Jajecznica", "Żurek"]);
+  expect(await findSorted({ tagIds: [easter!, christmas!] })).toHaveLength(3);
+  const soupsOfHolidays = {
+    categoryIds: [soups!.id],
+    tagIds: [easter!, christmas!],
+  };
+  expect(await findSorted(soupsOfHolidays)).toEqual(["Barszcz", "Żurek"]);
+  expect(await findSorted({ ...soupsOfHolidays, onlyFavourites: true })).toEqual([
+    "Żurek",
+  ]);
+  expect(await findSorted({ ...soupsOfHolidays, search: "barszczu" })).toEqual([
+    "Barszcz",
+  ]);
 });
 
 it("narrows by categories and favourites", async () => {
