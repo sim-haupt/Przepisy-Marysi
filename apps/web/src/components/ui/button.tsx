@@ -97,6 +97,8 @@ type IconButtonProps = Omit<
 > & {
   icon: IconName;
   label: string;
+  /** What the action belongs to, for screen readers: the name of the row in a list. */
+  about?: string;
   /** Only for an X inside the thing that it clears or removes. */
   labelHidden?: boolean;
   /** Fills the icon, for something that is switched on. Pass `aria-pressed` too. */
@@ -107,6 +109,7 @@ type IconButtonProps = Omit<
 export function IconButton({
   icon,
   label,
+  about,
   labelHidden = false,
   filled,
   ...props
@@ -115,7 +118,7 @@ export function IconButton({
     <button
       type="button"
       {...props}
-      aria-label={labelHidden ? label : undefined}
+      aria-label={about ? `${label}: ${about}` : labelHidden ? label : undefined}
       className={`inline-flex min-h-12 min-w-12 cursor-pointer flex-col items-center justify-center gap-1 rounded-control text-secondary font-bold text-primary transition-colors hover:bg-soft disabled:cursor-not-allowed disabled:text-text-secondary ${labelHidden ? "" : "px-3 py-2"}`}
     >
       <Icon name={icon} size={labelHidden ? "medium" : "large"} filled={filled} />

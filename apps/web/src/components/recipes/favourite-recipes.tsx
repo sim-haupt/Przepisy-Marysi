@@ -33,14 +33,14 @@ export function FavouriteRecipes() {
         }}
         empty={
           <EmptyState
-            title="Nie masz jeszcze ulubionych przepisów"
+            title="Nie masz jeszcze ulubionych przepisów."
             action={
               <ButtonLink variant="secondary" icon="recipe" href="/">
                 Zobacz przepisy
               </ButtonLink>
             }
           >
-            Naciśnij serce przy przepisie, a pojawi się tutaj.
+            Dotknij serduszka przy przepisie, aby dodać go do ulubionych.
           </EmptyState>
         }
       />

@@ -10,6 +10,7 @@ import { handleErrors } from "./plugins/error-handler";
 import { useZodSchemas } from "./plugins/validation";
 import { deviceSessionRoutes } from "./routes/device-session";
 import { healthRoutes } from "./routes/health";
+import { labelRoutes } from "./routes/labels";
 import { recipeRoutes } from "./routes/recipes";
 
 export interface AppOptions {
@@ -55,6 +56,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   healthRoutes(app, options.database);
   deviceSessionRoutes(app, options);
   recipeRoutes(app, options.database);
+  labelRoutes(app, options.database);
 
   return app;
 }

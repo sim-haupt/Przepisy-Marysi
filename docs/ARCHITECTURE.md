@@ -49,7 +49,7 @@ export const healthEndpoint = defineEndpoint({
 - The web app calls `api.request(healthEndpoint)`. The result is typed and validated again
   on arrival. TanStack Query handles caching, loading states and retries.
 
-Contracts cover `GET`, `POST` and `PUT`, with path parameters, a query and a body. A phase that
+Contracts cover `GET`, `POST`, `PUT` and `DELETE`, with path parameters, a query and a body. A phase that
 needs another method extends `EndpointContract` and the client together.
 
 ### Validation
@@ -121,7 +121,8 @@ query. `src/lib/recipes.ts` holds every request of the web app for recipes.
   button and a reload find them again. Typing replaces the entry in the browser history.
 - Loaded lists stay in memory for a day. On the way back from a recipe the list is complete at
   once, and the browser returns to the old place on the page. A reload starts with the first 24.
-- The heart answers before the API does, and turns back with an explanation if saving fails.
+- The heart answers before the API does. If saving fails, it returns to what the API said last and
+  explains why.
 - `photoUrl` is null until photo storage exists. The cards can already show photographs.
 - Later parts have their address and an `UnfinishedPage`, which says so plainly.
 
@@ -150,8 +151,19 @@ Places for later phases:
 | ------------- | ------------------------------------------------------------------------------------------ |
 | Photographs   | `LaterSection` in the form, `photoUrl` and `originalPhotoUrls` in `toDetails` of the API   |
 | Import        | `/dodaj/zdjecie`, `/dodaj/zdjecia` and `/dodaj/tekst`. `RecipeForm` accepts a filled draft |
-| Organization  | `Labels` on the recipe page, `CategoryField` and `TagField` in the form                    |
 | Cooking tools | `Actions` and `RecipeText` on the recipe page. Ids of ingredients and steps are stable     |
+
+### Categories and tags
+
+The code calls both "labels", because they are created, renamed and deleted in the same way.
+
+- `packages/shared/src/labels.ts` describes the endpoints. A name that is taken is refused with
+  `NAME_TAKEN`. `GET /categories` counts the published recipes outside the trash.
+- `src/lib/labels.ts` holds every request. A change is written at once into all loaded recipes and
+  unfinished forms, and then everything is loaded again.
+- `LabelManager` is the page for both, and `LabelDialog` asks for a name there and in the recipe
+  form. The Polish sentences are in `label-texts.ts`.
+- `suggestTags` finds existing tags while a new one is typed, without accents and capitals.
 
 ### Health
 

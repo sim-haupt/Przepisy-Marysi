@@ -15,12 +15,17 @@ export function useSelectionFromAddress(): RecipeSelection {
   };
 }
 
-/** Replaces the current entry in the browser history: every letter is not a new page. */
-export function putSelectionIntoAddress({ search, categoryIds, order }: RecipeSelection) {
+/** The address at which the collection shows this selection. */
+export function selectionAddress({ search, categoryIds, order }: RecipeSelection) {
   const params = new URLSearchParams();
   if (search) params.set("szukaj", search);
   categoryIds.forEach((id) => params.append("kategoria", id));
   if (order === "name") params.set("kolejnosc", "nazwa");
   const query = params.toString();
-  window.history.replaceState(null, "", query ? `/?${query}` : "/");
+  return query ? `/?${query}` : "/";
+}
+
+/** Replaces the current entry in the browser history: every letter is not a new page. */
+export function putSelectionIntoAddress(selection: RecipeSelection) {
+  window.history.replaceState(null, "", selectionAddress(selection));
 }

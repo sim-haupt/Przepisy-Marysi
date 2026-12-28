@@ -18,7 +18,7 @@ database on this computer.
 /** Marks what this command has created. It never touches a recipe without this note. */
 export const FIXTURE_NOTE = "[przykład] Wymyślony przepis do testów (pnpm fixtures).";
 
-/** Marks what the end-to-end tests write, in the notes of recipes and in names of tags. */
+/** Marks what the end-to-end tests write, in the notes of recipes and in names of labels. */
 export const TEST_MARK = "[e2e]";
 
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
@@ -60,6 +60,7 @@ export async function runFixtures(
       where: { personalNotes: { startsWith: TEST_MARK } },
     });
     await db.tag.deleteMany({ where: { name: { startsWith: TEST_MARK } } });
+    await db.category.deleteMany({ where: { name: { startsWith: TEST_MARK } } });
     write(`Removed ${count} recipes of the end-to-end tests.\n`);
     return 0;
   }

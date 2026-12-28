@@ -1,0 +1,44 @@
+import { beforeEach, expect, it } from "vitest";
+import {
+  changeLabelsInDrafts,
+  readDraft,
+  type RecipeDraft,
+  writeDraft,
+} from "./recipe-drafts";
+import { emptyForm, fingerprint } from "./recipe-form";
+
+beforeEach(() => localStorage.clear());
+
+const id = (number: number) => `0198f1f4-0000-7000-8000-00000000000${number}`;
+
+it("applies a changed label to the form and to what the form started with", () => {
+  const saved = {
+    ...emptyForm(),
+    name: "Sernik",
+    categoryIds: [id(1)],
+    tags: ["Wigilia"],
+  };
+  const edit: RecipeDraft = {
+    form: { ...saved, name: "Sernik babci", tags: ["Wigilia", "Nowy"] },
+    base: { version: 2, fingerprint: fingerprint(saved) },
+    recipeId: id(2),
+  };
+  writeDraft(id(2), edit);
+  writeDraft("new", { form: { ...saved, tips: "x" }, base: null, recipeId: id(3) });
+
+  changeLabelsInDrafts(({ tags }) => ({
+    categoryIds: [],
+    tags: tags.map((tag) => (tag === "Wigilia" ? "Święta" : tag)),
+  }));
+
+  const changed = readDraft(id(2))!;
+  expect(changed.form).toEqual({
+    ...edit.form,
+    categoryIds: [],
+    tags: ["Święta", "Nowy"],
+  });
+  // The recipe as the API returns it now. The form must not see a foreign change in it.
+  const now = { ...saved, categoryIds: [], tags: ["Święta"] };
+  expect(changed.base).toEqual({ version: 2, fingerprint: fingerprint(now) });
+  expect(readDraft("new")).toMatchObject({ form: { tags: ["Święta"], tips: "x" } });
+});

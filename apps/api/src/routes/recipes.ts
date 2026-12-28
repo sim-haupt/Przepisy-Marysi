@@ -5,9 +5,6 @@ import {
   findSimilarRecipes,
   getRecipe,
   inTransaction,
-  listCategories,
-  listTags,
-  listUsedCategoryIds,
   publishNewRecipe,
   type Recipe,
   type RecipeChange,
@@ -17,7 +14,6 @@ import {
   updateRecipe,
 } from "@przepisy/database";
 import {
-  categoriesEndpoint,
   createRecipeEndpoint,
   favouriteEndpoint,
   type RecipeDetails,
@@ -26,7 +22,6 @@ import {
   RECIPES_PER_PAGE,
   recipesEndpoint,
   type RecipeSummary,
-  tagsEndpoint,
   updateRecipeEndpoint,
 } from "@przepisy/shared";
 import type { FastifyInstance } from "fastify";
@@ -127,30 +122,6 @@ export function recipeRoutes(app: FastifyInstance, { client }: Pick<Database, "c
     },
     handler: async ({ params, body }) =>
       toSummary(await setFavourite(client, params.id, body.isFavourite)),
-  });
-
-  routes.route({
-    method: categoriesEndpoint.method,
-    url: categoriesEndpoint.path,
-    schema: { response: { 200: categoriesEndpoint.response } },
-    handler: async () => {
-      const categories = await listCategories(client);
-      const used = new Set(await listUsedCategoryIds(client));
-      return {
-        categories: categories.map(({ id, name }) => ({
-          id,
-          name,
-          isUsed: used.has(id),
-        })),
-      };
-    },
-  });
-
-  routes.route({
-    method: tagsEndpoint.method,
-    url: tagsEndpoint.path,
-    schema: { response: { 200: tagsEndpoint.response } },
-    handler: async () => ({ tags: await listTags(client) }),
   });
 }
 

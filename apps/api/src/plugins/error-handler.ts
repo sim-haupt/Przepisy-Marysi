@@ -1,4 +1,5 @@
 import {
+  DuplicateNameError,
   RecipeIncompleteError,
   RecordNotFoundError,
   VersionConflictError,
@@ -44,6 +45,9 @@ function toAppError(error: FastifyError | AppError): AppError {
   }
   if (error instanceof VersionConflictError) {
     return new AppError("VERSION_CONFLICT", error.message, { cause: error });
+  }
+  if (error instanceof DuplicateNameError) {
+    return new AppError("NAME_TAKEN", error.message, { cause: error });
   }
   if (error instanceof RecipeIncompleteError) {
     const { issues } = error;

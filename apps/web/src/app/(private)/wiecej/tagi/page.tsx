@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import { UnfinishedPage } from "@/components/shell/unfinished-page";
+import { LabelManager } from "@/components/labels/label-manager";
 
 export const metadata: Metadata = { title: "Tagi" };
 
 export default function TagsPage() {
-  return (
-    <UnfinishedPage title="Tagi" back="/wiecej">
-      Tutaj zobaczysz i zmienisz swoje tagi.
-    </UnfinishedPage>
-  );
+  return <LabelManager kind="tag" />;
 }

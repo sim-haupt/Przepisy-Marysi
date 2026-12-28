@@ -17,7 +17,7 @@ type Endpoint = {
 export type QueryValues = Record<string, string | number | string[] | undefined>;
 
 export type EndpointContract =
-  | (Endpoint & { method: "GET"; body?: undefined })
+  | (Endpoint & { method: "GET" | "DELETE"; body?: undefined })
   | (Endpoint & { method: "POST" | "PUT"; body: z.ZodType });
 
 export type EndpointResponse<T extends EndpointContract> = z.output<T["response"]>;

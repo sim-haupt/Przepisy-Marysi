@@ -36,6 +36,28 @@ export function FilterChip({ children, selected, onToggle }: FilterChipProps) {
   );
 }
 
+/** Something to add with one press, such as an existing tag while a new one is typed. */
+export function SuggestionChip({
+  children,
+  onChoose,
+}: {
+  children: ReactNode;
+  onChoose: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onChoose}
+      className="inline-flex min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-full border-2 border-control bg-surface py-2 pr-5 pl-4 text-left text-label font-bold transition-colors hover:bg-soft"
+    >
+      <span className="text-primary">
+        <Icon name="add" size="small" />
+      </span>
+      <span className="min-w-0">{children}</span>
+    </button>
+  );
+}
+
 type ListControlProps = {
   icon: IconName;
   children: ReactNode;
@@ -75,7 +97,7 @@ export function TagChip({ children, onRemove }: TagChipProps) {
       {onRemove && (
         <IconButton
           icon="close"
-          label={`Usuń etykietę ${children}`}
+          label={`Usuń tag ${children}`}
           labelHidden
           onClick={onRemove}
         />

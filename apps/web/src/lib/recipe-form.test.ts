@@ -13,6 +13,7 @@ import {
   moveIngredient,
   moveLine,
   type RecipeForm,
+  suggestTags,
   removeGroup,
   restoreIngredient,
   toRecipeInput,
@@ -194,6 +195,33 @@ it("adds a tag once, with the spelling that it already has", () => {
   const once = withTag(form, ["Wigilia"]);
   expect(once).toMatchObject({ tags: ["Wigilia"], newTag: "" });
   expect(withTag({ ...once, newTag: "WIGILIA" })).toMatchObject({ tags: ["Wigilia"] });
+});
+
+it("suggests existing tags that fit and are not chosen yet", () => {
+  const known = [
+    "Boże Narodzenie",
+    "Na święta",
+    "Od babci",
+    "Święta",
+    "Świąteczne",
+    "żur",
+  ];
+  const typed = (newTag: string, tags: string[] = []) =>
+    suggestTags({ ...emptyForm(), newTag, tags }, known);
+  expect(typed(" SWIE")).toEqual(["Na święta", "Święta"]);
+  // A word that starts like this comes before one that only contains it.
+  expect(typed("z")).toEqual(["żur", "Boże Narodzenie", "Świąteczne"]);
+  expect(typed("święta", ["ŚWIĘTA"])).toEqual(["Na święta"]);
+  expect(typed("xyz")).toEqual([]);
+  expect(typed("")).toEqual(known);
+  const many = Array.from({ length: 20 }, (_, index) => `Tag ${index}`);
+  expect(suggestTags(emptyForm(), many)).toHaveLength(8);
+});
+
+it("does not see a change in another order of categories and tags", () => {
+  const form = { ...emptyForm(), categoryIds: ["a", "b"], tags: ["x", "y"] };
+  const other = { ...form, categoryIds: ["b", "a"], tags: ["y", "x"] };
+  expect(fingerprint(other)).toBe(fingerprint(form));
 });
 
 it("points to everything that is missing or too long", () => {

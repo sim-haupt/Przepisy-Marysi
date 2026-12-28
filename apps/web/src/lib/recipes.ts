@@ -1,5 +1,4 @@
 import {
-  categoriesEndpoint,
   createRecipeEndpoint,
   type EndpointResponse,
   favouriteEndpoint,
@@ -9,12 +8,12 @@ import {
   type RecipeOrder,
   recipesEndpoint,
   type RecipeSummary,
-  tagsEndpoint,
   updateRecipeEndpoint,
 } from "@przepisy/shared";
 import {
   type InfiniteData,
   keepPreviousData,
+  type QueryClient,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -43,15 +42,16 @@ type RecipePages = InfiniteData<EndpointResponse<typeof recipesEndpoint>, number
 
 const LISTS_KEY = ["recipes"];
 const listKey = (selection: RecipeSelection) => [...LISTS_KEY, selection];
-const CATEGORIES_KEY = ["categories"];
-const TAGS_KEY = ["tags"];
-const recipeKey = (id: string) => ["recipe", id];
+export const CATEGORIES_KEY = ["categories"];
+export const TAGS_KEY = ["tags"];
+const RECIPE_KEY = ["recipe"];
+const recipeKey = (id: string) => [...RECIPE_KEY, id];
 
 /*
  * Fails at once without a connection, instead of waiting for one without a word. Lists stay
  * in memory for a day: after an hour of cooking, the way back leads to the same place.
  */
-const OPTIONS = {
+export const OPTIONS = {
   networkMode: "always",
   staleTime: 60_000,
   gcTime: 24 * 60 * 60_000,
@@ -89,6 +89,31 @@ export function useRecipes(selection: RecipeSelection) {
     recipes: query.data && [...unique.values()],
     total: query.data?.pages.at(-1)?.total,
   };
+}
+
+/** Changes recipes wherever they are loaded, so that every page shows it at once. */
+export function changeLoadedRecipes(
+  queryClient: QueryClient,
+  change: <T extends RecipeSummary>(recipe: T) => T,
+) {
+  queryClient.setQueriesData<RecipePages>(
+    { queryKey: LISTS_KEY },
+    (data) =>
+      data && {
+        ...data,
+        pages: data.pages.map((page) => ({ ...page, recipes: page.recipes.map(change) })),
+      },
+  );
+  queryClient.setQueriesData<RecipeDetails>(
+    { queryKey: RECIPE_KEY },
+    (recipe) => recipe && change(recipe),
+  );
+}
+
+/** Asks for the recipes on the screen again now, and for others when they are opened. */
+export function refreshRecipes(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: LISTS_KEY });
+  void queryClient.invalidateQueries({ queryKey: RECIPE_KEY });
 }
 
 const requestRecipe = (id: string, signal?: AbortSignal) =>
@@ -187,21 +212,10 @@ export function useSaveRecipe(onSaved: (recipe: RecipeDetails) => void) {
   });
 }
 
-export function useCategories() {
-  return useQuery({
-    ...OPTIONS,
-    queryKey: CATEGORIES_KEY,
-    queryFn: ({ signal }) => api.request(categoriesEndpoint, { signal }),
-  });
-}
+const FAVOURITE_KEY = ["favourite"];
 
-export function useTags() {
-  return useQuery({
-    ...OPTIONS,
-    queryKey: TAGS_KEY,
-    queryFn: ({ signal }) => api.request(tagsEndpoint, { signal }),
-  });
-}
+/** What the API last said about recipes whose heart is being saved. */
+const savedFavourites = new Map<string, boolean>();
 
 /**
  * Marks favourites. The heart answers at once, and turns back if saving fails. `failedId`
@@ -210,47 +224,51 @@ export function useTags() {
 export function useFavourite(onSaved?: (recipe: RecipeSummary) => void) {
   const queryClient = useQueryClient();
 
-  function show(id: string, isFavourite: boolean) {
-    const change = <T extends RecipeSummary>(recipe: T): T =>
-      recipe.id === id ? { ...recipe, isFavourite } : recipe;
-    queryClient.setQueriesData<RecipePages>(
-      { queryKey: LISTS_KEY },
-      (data) =>
-        data && {
-          ...data,
-          pages: data.pages.map((page) => ({
-            ...page,
-            recipes: page.recipes.map(change),
-          })),
-        },
+  const show = (id: string, isFavourite: boolean) =>
+    changeLoadedRecipes(queryClient, (recipe) =>
+      recipe.id === id ? { ...recipe, isFavourite } : recipe,
     );
-    queryClient.setQueryData<RecipeDetails>(
-      recipeKey(id),
-      (recipe) => recipe && change(recipe),
-    );
+
+  /** False while a newer press of the same heart is waiting. That one decides then. */
+  const isLastPress = (id: string) =>
+    queryClient.isMutating({
+      mutationKey: FAVOURITE_KEY,
+      predicate: ({ state }) => (state.variables as RecipeSummary).id === id,
+    }) <= 1;
+
+  function refresh(id: string) {
+    // Its version has grown.
+    void queryClient.invalidateQueries({ queryKey: recipeKey(id) });
+    return queryClient.invalidateQueries({
+      queryKey: LISTS_KEY,
+      predicate: ({ queryKey }) => (queryKey[1] as RecipeSelection).onlyFavourites,
+    });
   }
 
   const mutation = useMutation({
     networkMode: "always",
+    mutationKey: FAVOURITE_KEY,
     // One after the other, so that the last press wins.
     scope: { id: "favourite" },
     mutationFn: ({ id, isFavourite }: RecipeSummary) =>
       api.request(favouriteEndpoint, { params: { id }, body: { isFavourite } }),
     onMutate: async ({ id, isFavourite }) => {
+      if (isLastPress(id)) savedFavourites.set(id, !isFavourite);
       // An answer that is still on its way would show the old state again.
       await queryClient.cancelQueries({ queryKey: LISTS_KEY });
       await queryClient.cancelQueries({ queryKey: recipeKey(id) });
       show(id, isFavourite);
     },
-    onError: (_error, { id, isFavourite }) => show(id, !isFavourite),
+    onError: (_error, { id, isFavourite }) => {
+      if (!isLastPress(id)) return;
+      // Not simply the opposite: an earlier press may have failed as well.
+      show(id, savedFavourites.get(id) ?? !isFavourite);
+      void refresh(id);
+    },
     onSuccess: (recipe) => {
+      savedFavourites.set(recipe.id, recipe.isFavourite);
       onSaved?.(recipe);
-      // Its version has grown.
-      void queryClient.invalidateQueries({ queryKey: recipeKey(recipe.id) });
-      return queryClient.invalidateQueries({
-        queryKey: LISTS_KEY,
-        predicate: ({ queryKey }) => (queryKey[1] as RecipeSelection).onlyFavourites,
-      });
+      if (isLastPress(recipe.id)) return refresh(recipe.id);
     },
   });
 

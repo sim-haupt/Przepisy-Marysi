@@ -8,17 +8,19 @@ import { type DatabaseClient, inTransaction, type Transaction } from "./transact
  * them. Deleting removes the links to recipes and never a recipe.
  */
 
-export function listCategories(db: DatabaseClient): Promise<Category[]> {
-  return db.category.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] });
-}
-
-/** The categories that hold at least one published recipe outside the trash. */
-export async function listUsedCategoryIds(db: DatabaseClient): Promise<string[]> {
-  const used = await db.category.findMany({
-    where: { recipes: { some: { recipe: { status: "PUBLISHED", deletedAt: null } } } },
-    select: { id: true },
+/** All categories, with the number of their published recipes outside the trash. */
+export async function listCategories(
+  db: DatabaseClient,
+): Promise<(Category & { recipeCount: number })[]> {
+  const inCollection = { recipe: { status: "PUBLISHED", deletedAt: null } } as const;
+  const rows = await db.category.findMany({
+    orderBy: [{ position: "asc" }, { id: "asc" }],
+    include: { _count: { select: { recipes: { where: inCollection } } } },
   });
-  return used.map(({ id }) => id);
+  return rows.map(({ _count, ...category }) => ({
+    ...category,
+    recipeCount: _count.recipes,
+  }));
 }
 
 export function createCategory(db: DatabaseClient, name: string): Promise<Category> {

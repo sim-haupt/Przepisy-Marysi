@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: "Więcej" };
 
 /** Remove `isUnfinished` in the phase that builds the page. */
 const PAGES: { href: string; label: string; icon: IconName; isUnfinished?: boolean }[] = [
-  { href: "/wiecej/kategorie", label: "Kategorie", icon: "category", isUnfinished: true },
-  { href: "/wiecej/tagi", label: "Tagi", icon: "tag", isUnfinished: true },
+  { href: "/wiecej/kategorie", label: "Kategorie", icon: "category" },
+  { href: "/wiecej/tagi", label: "Tagi", icon: "tag" },
   { href: "/wiecej/wyglad", label: "Wygląd i wielkość tekstu", icon: "text-size" },
   { href: "/wiecej/kosz", label: "Kosz", icon: "delete", isUnfinished: true },
   {

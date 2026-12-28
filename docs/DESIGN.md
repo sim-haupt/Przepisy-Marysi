@@ -107,7 +107,8 @@ so one idea always has the same picture. Add new icons in `icon.tsx`. Screen rea
 because the text beside them says it.
 
 **An icon has a visible label.** `IconButton` puts the word below the picture. `labelHidden` is
-allowed only for an X inside the thing it clears or removes: a search or a tag. The heart of a
+allowed only for an X inside the thing it clears or removes: a search or a tag. In a list, `about`
+adds the name of the row for screen readers. The heart of a
 recipe says "Do ulubionych" or "Ulubiony".
 
 ## Components
@@ -131,6 +132,7 @@ All are in `apps/web/src/components/ui`.
 | Narrowing a list                 | `FilterChip` in a `ChipList`                                             |
 | Opening the filters or the order | `ListControl`                                                            |
 | A tag of a recipe                | `TagChip`, with `onRemove` while editing                                 |
+| An existing tag to add           | `SuggestionChip`                                                         |
 | A recipe in a list               | `RecipeCard`, `RecipeCardSkeleton` while loading                         |
 | Marking a favourite              | `FavouriteButton`, as the `action` of a `RecipeCard`                     |
 | A photograph                     | `RecipeImage`, which falls back to `ImagePlaceholder`                    |
@@ -152,6 +154,7 @@ Behaviour that is easy to break:
   `ConfirmDialog` does nothing, because typed text could be lost. A `BottomSheet` closes.
 - **Confirmations** start on the button that changes nothing. Both buttons name their result:
   "Przenieś do kosza" and "Zostaw przepis", never "Tak" and "Nie".
+- **A dialog with one field** starts in that field. Put it into an element with `data-initial-focus`.
 - **Toasts** stay 8 seconds, longer while the pointer or focus is on them. With an action such as
   "Cofnij" they stay until closed. They never report errors.
 - **Errors** stay until the problem is solved, and say what to do next.

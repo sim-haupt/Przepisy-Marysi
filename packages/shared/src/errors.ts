@@ -12,6 +12,7 @@ export const errorCodeSchema = z.enum([
   "FORBIDDEN",
   "NOT_FOUND",
   "VERSION_CONFLICT",
+  "NAME_TAKEN",
   "PAYLOAD_TOO_LARGE",
   "RATE_LIMITED",
   "DATABASE_UNAVAILABLE",
