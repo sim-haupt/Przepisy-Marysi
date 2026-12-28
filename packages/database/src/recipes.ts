@@ -1,0 +1,329 @@
+import {
+  publishedRecipeSchema,
+  type RecipeContent,
+  type RecipeStatus,
+  toErrorIssues,
+} from "@przepisy/shared";
+import {
+  isForeignKeyViolation,
+  RecipeIncompleteError,
+  RecordNotFoundError,
+  VersionConflictError,
+} from "./errors";
+import type { Prisma } from "./generated/client";
+import { type DatabaseClient, inTransaction, type Transaction } from "./transaction";
+
+const byPosition = { orderBy: { position: "asc" } } as const;
+
+const recipeInclude = {
+  ingredientGroups: { ...byPosition, include: { ingredients: byPosition } },
+  steps: byPosition,
+  tips: byPosition,
+  categories: { include: { category: true }, orderBy: { category: { position: "asc" } } },
+  tags: { include: { tag: true } },
+  media: { ...byPosition, include: { asset: { include: { variants: true } } } },
+} satisfies Prisma.RecipeInclude;
+
+type RecipeRow = Prisma.RecipeGetPayload<{ include: typeof recipeInclude }>;
+
+export type Recipe = ReturnType<typeof toRecipe>;
+
+function toRecipe({ media, categories, tags, ...recipe }: RecipeRow) {
+  const photos = (role: "DISH" | "ORIGINAL") =>
+    media.filter((item) => item.role === role).map((item) => item.asset);
+  return {
+    ...recipe,
+    categories: categories.map((link) => link.category),
+    // Sorted here, as in listTags.
+    tags: tags.map((link) => link.tag).sort((a, b) => a.name.localeCompare(b.name, "pl")),
+    dishPhoto: photos("DISH")[0] ?? null,
+    originalPhotos: photos("ORIGINAL"),
+  };
+}
+
+/** The part of a recipe that the user writes, as `updateRecipe` accepts it. */
+export function recipeContent(recipe: Recipe): RecipeContent {
+  return {
+    name: recipe.name,
+    personalNotes: recipe.personalNotes,
+    ingredientGroups: recipe.ingredientGroups.map((group) => ({
+      name: group.name,
+      ingredients: group.ingredients.map((ingredient) => ingredient.text),
+    })),
+    steps: recipe.steps.map((step) => step.text),
+    tips: recipe.tips.map((tip) => tip.text),
+    categoryIds: recipe.categories.map((category) => category.id),
+    tagIds: recipe.tags.map((tag) => tag.id),
+  };
+}
+
+/** Returns a recipe, also when it is in the trash. `deletedAt` tells which. */
+export async function getRecipe(db: DatabaseClient, id: string): Promise<Recipe> {
+  const recipe = await db.recipe.findUnique({ where: { id }, include: recipeInclude });
+  if (!recipe) throw new RecordNotFoundError(`Recipe ${id} does not exist`);
+  return toRecipe(recipe);
+}
+
+/** Lists recipes without their text, newest edit first. */
+export function listRecipes(
+  db: DatabaseClient,
+  { status, inTrash = false }: { status?: RecipeStatus; inTrash?: boolean } = {},
+) {
+  return db.recipe.findMany({
+    where: { status, deletedAt: inTrash ? { not: null } : null },
+    orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+  });
+}
+
+export async function createRecipe(
+  db: DatabaseClient,
+  content: RecipeContent,
+  status: RecipeStatus = "DRAFT",
+): Promise<Recipe> {
+  if (status === "PUBLISHED") assertComplete(content);
+  return inTransaction(db, async (tx) => {
+    const { id } = await tx.recipe.create({
+      data: { status, name: content.name, personalNotes: content.personalNotes },
+    });
+    await writeContent(tx, id, content);
+    return getRecipe(tx, id);
+  });
+}
+
+/**
+ * Replaces everything the user wrote. Photographs are not part of the content and stay.
+ * A published recipe stays published and must stay complete.
+ */
+export function updateRecipe(
+  db: DatabaseClient,
+  id: string,
+  expectedVersion: number,
+  content: RecipeContent,
+): Promise<Recipe> {
+  return inTransaction(db, async (tx) => {
+    await startChange(tx, id, expectedVersion);
+    const { status } = await tx.recipe.findUniqueOrThrow({ where: { id } });
+    if (status === "PUBLISHED") assertComplete(content);
+
+    await tx.recipe.update({
+      where: { id },
+      data: {
+        name: content.name,
+        personalNotes: content.personalNotes,
+        updatedAt: new Date(),
+      },
+    });
+    const ofRecipe = { where: { recipeId: id } };
+    await tx.ingredientGroup.deleteMany(ofRecipe);
+    await tx.preparationStep.deleteMany(ofRecipe);
+    await tx.recipeTip.deleteMany(ofRecipe);
+    await tx.recipeCategory.deleteMany(ofRecipe);
+    await tx.recipeTag.deleteMany(ofRecipe);
+    await writeContent(tx, id, content);
+    return getRecipe(tx, id);
+  });
+}
+
+/** Turns a draft into a published recipe, or reports what it still lacks. */
+export function publishRecipe(
+  db: DatabaseClient,
+  id: string,
+  expectedVersion: number,
+): Promise<Recipe> {
+  return inTransaction(db, async (tx) => {
+    await startChange(tx, id, expectedVersion);
+    assertComplete(recipeContent(await getRecipe(tx, id)));
+    await tx.recipe.update({
+      where: { id },
+      data: { status: "PUBLISHED", updatedAt: new Date() },
+    });
+    return getRecipe(tx, id);
+  });
+}
+
+/** Does not count as an edit, so the modification date stays. */
+export function setFavourite(
+  db: DatabaseClient,
+  id: string,
+  isFavourite: boolean,
+): Promise<Recipe> {
+  return inTransaction(db, async (tx) => {
+    await startChange(tx, id);
+    await tx.recipe.update({ where: { id }, data: { isFavourite } });
+    return getRecipe(tx, id);
+  });
+}
+
+// --- Photographs ------------------------------------------------------------
+
+/** Sets, replaces or removes the dish photograph. The replaced image itself is kept. */
+export function setDishPhoto(
+  db: DatabaseClient,
+  recipeId: string,
+  assetId: string | null,
+): Promise<Recipe> {
+  return inTransaction(db, async (tx) => {
+    await startChange(tx, recipeId);
+    await tx.recipeMedia.deleteMany({ where: { recipeId, role: "DISH" } });
+    if (assetId) {
+      await keepAssets(tx, [assetId]);
+      await tx.recipeMedia.create({ data: { recipeId, assetId, role: "DISH" } });
+    }
+    return finishEdit(tx, recipeId);
+  });
+}
+
+/** Adds photographs of the original recipe after those it already has. */
+export function addOriginalPhotos(
+  db: DatabaseClient,
+  recipeId: string,
+  assetIds: string[],
+): Promise<Recipe> {
+  return inTransaction(db, async (tx) => {
+    await startChange(tx, recipeId);
+    const present = await tx.recipeMedia.findMany({
+      where: { recipeId, role: "ORIGINAL" },
+      orderBy: { position: "asc" },
+    });
+    const presentIds = new Set(present.map((item) => item.assetId));
+    const added = [...new Set(assetIds)].filter((id) => !presentIds.has(id));
+    const start = (present.at(-1)?.position ?? -1) + 1;
+
+    await keepAssets(tx, added);
+    await tx.recipeMedia.createMany({
+      data: added.map((assetId, index) => ({
+        recipeId,
+        assetId,
+        role: "ORIGINAL",
+        position: start + index,
+      })),
+    });
+    return finishEdit(tx, recipeId);
+  });
+}
+
+/** Detaches a photograph from this recipe. The image itself is kept. */
+export function removeOriginalPhoto(
+  db: DatabaseClient,
+  recipeId: string,
+  assetId: string,
+): Promise<Recipe> {
+  return inTransaction(db, async (tx) => {
+    await startChange(tx, recipeId);
+    const { count } = await tx.recipeMedia.deleteMany({
+      where: { recipeId, assetId, role: "ORIGINAL" },
+    });
+    if (count === 0) {
+      throw new RecordNotFoundError(`Recipe ${recipeId} has no original ${assetId}`);
+    }
+    return finishEdit(tx, recipeId);
+  });
+}
+
+// --- Trash ------------------------------------------------------------------
+
+/** Moves a recipe to the trash. Nothing it contains is removed. */
+export function moveRecipeToTrash(db: DatabaseClient, id: string): Promise<Recipe> {
+  return inTransaction(db, async (tx) => {
+    await startChange(tx, id);
+    await tx.recipe.update({ where: { id }, data: { deletedAt: new Date() } });
+    return getRecipe(tx, id);
+  });
+}
+
+export function restoreRecipe(db: DatabaseClient, id: string): Promise<Recipe> {
+  return inTransaction(db, async (tx) => {
+    const { count } = await tx.recipe.updateMany({
+      where: { id, deletedAt: { not: null } },
+      data: { deletedAt: null, version: { increment: 1 } },
+    });
+    if (count === 0) throw new RecordNotFoundError(`Recipe ${id} is not in the trash`);
+    return getRecipe(tx, id);
+  });
+}
+
+/**
+ * Permanently deletes recipes that went to the trash before the given time, and returns
+ * how many. Recipes outside the trash are never touched. Images are kept.
+ */
+export async function purgeTrash(db: DatabaseClient, trashedBefore: Date) {
+  const { count } = await db.recipe.deleteMany({
+    where: { deletedAt: { lt: trashedBefore } },
+  });
+  return count;
+}
+
+// --- Helpers ----------------------------------------------------------------
+
+function assertComplete(content: RecipeContent) {
+  const result = publishedRecipeSchema.safeParse(content);
+  if (!result.success) throw new RecipeIncompleteError(toErrorIssues(result.error));
+}
+
+/**
+ * Raises the version, which also locks the recipe until the transaction ends. Every
+ * change starts here, so two changes to one recipe always run one after the other.
+ */
+async function startChange(tx: Transaction, id: string, expectedVersion?: number) {
+  const { count } = await tx.recipe.updateMany({
+    where: { id, deletedAt: null, version: expectedVersion },
+    data: { version: { increment: 1 } },
+  });
+  if (count > 0) return;
+
+  const recipe = await tx.recipe.findUnique({ where: { id } });
+  if (!recipe) throw new RecordNotFoundError(`Recipe ${id} does not exist`);
+  if (recipe.deletedAt) throw new RecordNotFoundError(`Recipe ${id} is in the trash`);
+  throw new VersionConflictError(
+    `Recipe ${id} is at version ${recipe.version}, not ${expectedVersion}`,
+  );
+}
+
+async function finishEdit(tx: Transaction, id: string): Promise<Recipe> {
+  await tx.recipe.update({ where: { id }, data: { updatedAt: new Date() } });
+  return getRecipe(tx, id);
+}
+
+async function writeContent(tx: Transaction, recipeId: string, content: RecipeContent) {
+  const ordered = (texts: string[]) =>
+    texts.map((text, position) => ({ text, position }));
+  const ofRecipe = (texts: string[]) =>
+    ordered(texts).map((line) => ({ ...line, recipeId }));
+
+  for (const [position, group] of content.ingredientGroups.entries()) {
+    await tx.ingredientGroup.create({
+      data: {
+        recipeId,
+        position,
+        name: group.name,
+        ingredients: { createMany: { data: ordered(group.ingredients) } },
+      },
+    });
+  }
+  await tx.preparationStep.createMany({ data: ofRecipe(content.steps) });
+  await tx.recipeTip.createMany({ data: ofRecipe(content.tips) });
+
+  try {
+    await tx.recipeCategory.createMany({
+      data: [...new Set(content.categoryIds)].map((categoryId) => ({
+        recipeId,
+        categoryId,
+      })),
+    });
+    await tx.recipeTag.createMany({
+      data: [...new Set(content.tagIds)].map((tagId) => ({ recipeId, tagId })),
+    });
+  } catch (error) {
+    if (!isForeignKeyViolation(error)) throw error;
+    throw new RecordNotFoundError("A category or tag does not exist", { cause: error });
+  }
+}
+
+/** Makes temporary images permanent, because a recipe is about to use them. */
+async function keepAssets(tx: Transaction, assetIds: string[]) {
+  const { count } = await tx.mediaAsset.updateMany({
+    where: { id: { in: assetIds } },
+    data: { expiresAt: null },
+  });
+  if (count !== assetIds.length) throw new RecordNotFoundError("An image does not exist");
+}

@@ -1,0 +1,127 @@
+# Database
+
+PostgreSQL, described by `packages/database/prisma/schema.prisma`. The comments there explain
+single fields. This file explains the structure and the rules.
+
+## Tables
+
+```
+Recipe ─┬─ IngredientGroup ── Ingredient
+        ├─ PreparationStep
+        ├─ RecipeTip
+        ├─ RecipeCategory ── Category
+        ├─ RecipeTag ── Tag
+        ├─ RecipeMedia ── MediaAsset ── MediaVariant
+        └─ ImageGenerationJob ── MediaAsset (the result)
+
+ImportJob ─┬─ ImportJobMedia ── MediaAsset
+           └─ ImportDraft ─┬─ ImportDraftMedia ── MediaAsset
+                           └─ Recipe (once saved)
+
+AuthorizedDevice ─┬─ DeviceSession
+                  └─ SetupToken
+```
+
+Three tables were not in the brief:
+
+- `MediaVariant`: a smaller copy has no fingerprint, origin or lifetime of its own.
+- `ImportJobMedia` and `ImportDraftMedia`: one notebook page can hold two recipes, and one
+  recipe can continue on a second page. The links record which photographs belong to which
+  recipe.
+
+## Rules the database enforces
+
+| Rule                                                                | How                             |
+| ------------------------------------------------------------------- | ------------------------------- |
+| A published recipe has a name, an ingredient and a preparation step | `CHECK`, and triggers at commit |
+| Positions in one list are unique and not negative                   | Unique constraint and `CHECK`   |
+| Text is never blank. Drafts leave a line out                        | `CHECK`                         |
+| No two categories, and no two tags, have the same normalized name   | Unique constraint               |
+| A recipe has at most one dish photograph                            | Unique constraint and `CHECK`   |
+| The same file is stored once                                        | Unique SHA-256 fingerprint      |
+| Tokens are stored as hashes                                         | `CHECK` on the format           |
+| A finished job has an end time, and a running job does not          | `CHECK`                         |
+
+The `CHECK` constraints, triggers and search indexes are written by hand in the migrations,
+because Prisma cannot express them. Prisma ignores them and does not try to remove them.
+
+## What happens on deletion
+
+| Deleted                   | Goes with it                              | Stays                          |
+| ------------------------- | ----------------------------------------- | ------------------------------ |
+| Category or tag           | Its links to recipes                      | Recipes                        |
+| Recipe, moved to trash    | Nothing. Only `deletedAt` is set          | Everything                     |
+| Recipe, purged from trash | Its text, links and image generation jobs | Images, import drafts          |
+| Import job                | Its drafts and links                      | Images, saved recipes          |
+| Image                     | Its variants                              | Refused while anything uses it |
+| Device                    | Its sessions                              | The used setup token           |
+
+"Uses" means a link from a recipe, also one in the trash, or from an import. An import holds
+its photographs until the import job is deleted.
+
+## Access layer
+
+`packages/database/src` has functions for recipes, categories, tags and images. Use them for
+every write to these tables. They set normalized names, versions and dates, which a direct
+Prisma call would forget.
+
+- Every function takes the client or an open transaction. `inTransaction` combines several
+  calls into one unit. Let errors leave the transaction, so that it is undone.
+- Input is expected as the Zod schemas in `packages/shared` return it. Routes validate it.
+- Expected failures have their own classes in `errors.ts`, such as `VersionConflictError`.
+
+Imports, image generation and devices have tables but no functions yet. The phases that build
+those features add them.
+
+### Versions and dates
+
+- `version` grows with every change to what a recipe shows, including favourites, photographs
+  and renamed categories. An update names the version it is based on and fails if the recipe
+  has changed since.
+- `updatedAt` changes only when the user edits the recipe. Favourites, the trash and changes
+  to categories leave it alone.
+- An offline copy can compare the ids and versions of `listRecipes` with its own. A recipe
+  missing from the list was deleted, so no separate record of deletions is needed.
+
+### Images
+
+- The database stores the storage key and metadata, never the file and never a public address.
+- `origin` and the image generation job are internal provenance.
+- What an image is for depends on its links: a `DISH` or `ORIGINAL` photograph of a recipe, or
+  a page of an import.
+- `expiresAt` marks a temporary image. Adding the image to a recipe clears it for good.
+- `deleteMedia` returns the storage keys. Delete the files only after the transaction has
+  committed.
+
+## Migrations
+
+| Migration         | Content                                                           |
+| ----------------- | ----------------------------------------------------------------- |
+| `init`            | Tables, foreign keys and indexes, generated by Prisma             |
+| `constraints`     | `CHECK` constraints and the triggers for published recipes        |
+| `search`          | Extensions `unaccent` and `pg_trgm`, `search_text()`, two indexes |
+| `seed_categories` | The 22 predefined categories                                      |
+
+- `pnpm db:deploy` applies missing migrations. It never resets anything.
+- `pnpm db:migrate --name <name>` creates a migration after a schema change. Read the
+  generated SQL before you commit it. If Prisma offers to reset a database, decline unless it
+  is a local database without real recipes.
+- Never edit a migration that has been merged. Add a new one.
+- The categories are seeded by a migration because a migration runs once per database. A
+  category the user deleted or renamed does not come back.
+
+### Search
+
+`search_text()` removes accents and capitals, so "zurek" matches "Żurek". Trigram indexes on
+recipe names and ingredients use it. A query must use the same function to use the index:
+
+```sql
+SELECT id FROM recipe WHERE search_text('zurrek') <% search_text(name);
+```
+
+## Integration tests
+
+`pnpm test:integration` needs `TEST_DATABASE_URL`. It creates a database with a random name on
+that server, applies the real migrations, gives each test file its own copy, and deletes them
+all at the end. Existing databases are never opened for writing. After a crash, a database
+named `przepisy_test_…` can remain and may be dropped.

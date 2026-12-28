@@ -17,7 +17,8 @@ The project is built in phases. [docs/PROGRESS.md](docs/PROGRESS.md) shows what 
 pnpm install
 cp .env.example .env                        # backend and database settings
 cp apps/web/.env.example apps/web/.env.local # public frontend settings
-docker compose up -d                         # starts a local PostgreSQL
+docker compose up -d --wait                  # starts a local PostgreSQL
+pnpm db:deploy                               # creates the tables and categories
 pnpm dev
 ```
 
@@ -26,21 +27,22 @@ state is at http://localhost:4000/health.
 
 ## Commands
 
-| Command            | What it does                                               |
-| ------------------ | ---------------------------------------------------------- |
-| `pnpm dev`         | Starts the web app and the API, and reloads on changes     |
-| `pnpm build`       | Builds both for production                                 |
-| `pnpm start:api`   | Runs the built API                                         |
-| `pnpm start:web`   | Runs the built web app                                     |
-| `pnpm lint`        | ESLint, including accessibility rules (`lint:fix` repairs) |
-| `pnpm format`      | Formats all files (`format:check` only checks)             |
-| `pnpm typecheck`   | TypeScript                                                 |
-| `pnpm test`        | Unit tests                                                 |
-| `pnpm test:e2e`    | Builds, then runs Playwright against a real PostgreSQL     |
-| `pnpm check`       | Formatting, lint, types, unit tests and build              |
-| `pnpm db:migrate`  | Creates and applies a migration during development         |
-| `pnpm db:deploy`   | Applies existing migrations, for production                |
-| `pnpm db:generate` | Regenerates the Prisma client (runs on install)            |
+| Command                 | What it does                                                             |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `pnpm dev`              | Starts the web app and the API, and reloads on changes                   |
+| `pnpm build`            | Builds both for production                                               |
+| `pnpm start:api`        | Runs the built API                                                       |
+| `pnpm start:web`        | Runs the built web app                                                   |
+| `pnpm lint`             | ESLint, including accessibility rules (`lint:fix` repairs)               |
+| `pnpm format`           | Formats all files (`format:check` only checks)                           |
+| `pnpm typecheck`        | TypeScript                                                               |
+| `pnpm test`             | Unit tests                                                               |
+| `pnpm test:integration` | Database tests, in temporary databases on the `TEST_DATABASE_URL` server |
+| `pnpm test:e2e`         | Builds, then runs Playwright against a real PostgreSQL                   |
+| `pnpm check`            | Formatting, lint, types, unit tests and build                            |
+| `pnpm db:migrate`       | Creates and applies a migration during development                       |
+| `pnpm db:deploy`        | Applies existing migrations, for production                              |
+| `pnpm db:generate`      | Regenerates the Prisma client (runs on install)                          |
 
 Before the first `pnpm test:e2e`, install its browser:
 `pnpm --filter @przepisy/web exec playwright install chromium`
@@ -50,5 +52,6 @@ Before the first `pnpm test:e2e`, install its browser:
 - [AGENTS.md](AGENTS.md): permanent development rules
 - [docs/PRODUCT.md](docs/PRODUCT.md): product vision, planned and excluded functionality
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): structure, conventions, deployment
+- [docs/DATABASE.md](docs/DATABASE.md): tables, data rules, migrations
 - [docs/PROGRESS.md](docs/PROGRESS.md): status and phases
 - [docs/DECISIONS.md](docs/DECISIONS.md): decisions and their reasons
