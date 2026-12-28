@@ -1,4 +1,7 @@
-// The first models arrive with the recipe phase. See docs/PROGRESS.md.
+// The database of the whole application. docs/DATABASE.md explains it.
+//
+// Prisma cannot express every rule. CHECK constraints, triggers and search indexes are
+// written by hand in prisma/migrations. Keep them when you change a table.
 
 generator client {
   provider = "prisma-client"
@@ -7,4 +10,405 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Recipes
+// ---------------------------------------------------------------------------
+
+enum RecipeStatus {
+  /// May be incomplete.
+  DRAFT
+  /// Has a name, an ingredient and a preparation step. The database enforces this.
+  PUBLISHED
+
+  @@map("recipe_status")
+}
+
+model Recipe {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  status        RecipeStatus @default(DRAFT)
+  /// Empty only in drafts. Not unique: a family can have two recipes for "Sernik".
+  name          String?
+  personalNotes String?      @map("personal_notes")
+  isFavourite   Boolean      @default(false) @map("is_favourite")
+  /// Grows by one with every change, including favourites and photographs.
+  version       Int          @default(1)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// When the user last edited the recipe. Set by the access layer, not by Prisma, so
+  /// that marking a favourite or deleting a tag does not count as an edit.
+  updatedAt     DateTime     @default(now()) @map("updated_at") @db.Timestamptz(3)
+  /// Set while the recipe is in the trash.
+  deletedAt     DateTime?    @map("deleted_at") @db.Timestamptz(3)
+
+  ingredientGroups    IngredientGroup[]
+  steps               PreparationStep[]
+  tips                RecipeTip[]
+  categories          RecipeCategory[]
+  tags                RecipeTag[]
+  media               RecipeMedia[]
+  importDrafts        ImportDraft[]
+  imageGenerationJobs ImageGenerationJob[]
+
+  @@index([status, updatedAt])
+  @@index([deletedAt])
+  @@map("recipe")
+}
+
+model IngredientGroup {
+  id       String  @id @default(uuid(7)) @db.Uuid
+  recipeId String  @map("recipe_id") @db.Uuid
+  position Int
+  /// "Ciasto", "Krem". Null for a group without a heading.
+  name     String?
+
+  recipe      Recipe       @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredients Ingredient[]
+
+  @@unique([recipeId, position])
+  @@map("ingredient_group")
+}
+
+model Ingredient {
+  id       String @id @default(uuid(7)) @db.Uuid
+  groupId  String @map("group_id") @db.Uuid
+  position Int
+  /// Natural text, exactly as written: "pół szklanki mleka".
+  text     String
+
+  group IngredientGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, position])
+  @@map("ingredient")
+}
+
+model PreparationStep {
+  id       String @id @default(uuid(7)) @db.Uuid
+  recipeId String @map("recipe_id") @db.Uuid
+  position Int
+  /// Natural text. Times such as "piec 45 minut" stay part of it.
+  text     String
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, position])
+  @@map("preparation_step")
+}
+
+model RecipeTip {
+  id       String @id @default(uuid(7)) @db.Uuid
+  recipeId String @map("recipe_id") @db.Uuid
+  position Int
+  text     String
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, position])
+  @@map("recipe_tip")
+}
+
+// ---------------------------------------------------------------------------
+// Categories and tags. Deleting one removes only its links to recipes.
+// ---------------------------------------------------------------------------
+
+model Category {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  name           String
+  /// normalizeName(name) from packages/shared. Prevents "Zupy" next to "zupy".
+  normalizedName String   @unique @map("normalized_name")
+  /// Display order.
+  position       Int
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  recipes RecipeCategory[]
+
+  @@map("category")
+}
+
+model RecipeCategory {
+  recipeId   String @map("recipe_id") @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+
+  recipe   Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([recipeId, categoryId])
+  @@index([categoryId])
+  @@map("recipe_category")
+}
+
+model Tag {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  name           String
+  /// normalizeName(name) from packages/shared.
+  normalizedName String   @unique @map("normalized_name")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  recipes RecipeTag[]
+
+  @@map("tag")
+}
+
+model RecipeTag {
+  recipeId String @map("recipe_id") @db.Uuid
+  tagId    String @map("tag_id") @db.Uuid
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([recipeId, tagId])
+  @@index([tagId])
+  @@map("recipe_tag")
+}
+
+// ---------------------------------------------------------------------------
+// Photographs. Files are in private object storage; the database holds their keys.
+// ---------------------------------------------------------------------------
+
+enum MediaOrigin {
+  UPLOADED
+  GENERATED
+
+  @@map("media_origin")
+}
+
+/// One image file. Recipes and imports can share it, and it cannot be deleted while any
+/// of them refers to it.
+model MediaAsset {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  /// Internal provenance: a photograph, or an image made by AI.
+  origin     MediaOrigin
+  storageKey String      @unique @map("storage_key")
+  /// Fingerprint of the file, in lowercase hex. The same file is stored once.
+  sha256     String      @unique
+  mimeType   String      @map("mime_type")
+  byteSize   Int         @map("byte_size")
+  width      Int
+  height     Int
+  /// Set for temporary images, such as import photographs that are not in a recipe yet.
+  /// Null means permanent. Adding the image to a recipe clears it.
+  expiresAt  DateTime?   @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  variants            MediaVariant[]
+  recipes             RecipeMedia[]
+  importJobs          ImportJobMedia[]
+  importDrafts        ImportDraftMedia[]
+  imageGenerationJobs ImageGenerationJob[]
+
+  @@index([expiresAt])
+  @@map("media_asset")
+}
+
+enum MediaVariantKind {
+  THUMBNAIL
+  DISPLAY
+
+  @@map("media_variant_kind")
+}
+
+/// A smaller copy for display. It can always be made again from the asset.
+model MediaVariant {
+  id         String           @id @default(uuid(7)) @db.Uuid
+  assetId    String           @map("asset_id") @db.Uuid
+  kind       MediaVariantKind
+  storageKey String           @unique @map("storage_key")
+  mimeType   String           @map("mime_type")
+  byteSize   Int              @map("byte_size")
+  width      Int
+  height     Int
+
+  asset MediaAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([assetId, kind])
+  @@map("media_variant")
+}
+
+enum RecipeMediaRole {
+  /// The photograph of the finished dish. At most one per recipe.
+  DISH
+  /// A photograph of the original recipe, such as a notebook page.
+  ORIGINAL
+
+  @@map("recipe_media_role")
+}
+
+model RecipeMedia {
+  recipeId String          @map("recipe_id") @db.Uuid
+  assetId  String          @map("asset_id") @db.Uuid
+  role     RecipeMediaRole
+  position Int             @default(0)
+
+  recipe Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  asset  MediaAsset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@id([recipeId, role, assetId])
+  @@unique([recipeId, role, position])
+  @@index([assetId])
+  @@map("recipe_media")
+}
+
+// ---------------------------------------------------------------------------
+// Background work: recognizing recipes in photographs, generating dish images
+// ---------------------------------------------------------------------------
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+
+  @@map("job_status")
+}
+
+/// One recognition run over one or more photographs. It can find several recipes.
+model ImportJob {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  status     JobStatus @default(QUEUED)
+  attempts   Int       @default(0)
+  /// Machine-readable reason of the last failure.
+  errorCode  String?   @map("error_code")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  startedAt  DateTime? @map("started_at") @db.Timestamptz(3)
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz(3)
+
+  media  ImportJobMedia[]
+  drafts ImportDraft[]
+
+  @@index([status, createdAt])
+  @@map("import_job")
+}
+
+model ImportJobMedia {
+  jobId    String @map("job_id") @db.Uuid
+  assetId  String @map("asset_id") @db.Uuid
+  position Int
+
+  job   ImportJob  @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  asset MediaAsset @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@id([jobId, assetId])
+  @@unique([jobId, position])
+  @@index([assetId])
+  @@map("import_job_media")
+}
+
+enum ImportDraftStatus {
+  PENDING_REVIEW
+  SAVED
+  DISCARDED
+
+  @@map("import_draft_status")
+}
+
+/// One recipe found by an import, waiting for the user's review.
+model ImportDraft {
+  id        String            @id @default(uuid(7)) @db.Uuid
+  jobId     String            @map("job_id") @db.Uuid
+  position  Int
+  status    ImportDraftStatus @default(PENDING_REVIEW)
+  /// The recognized text, in the shape of importDraftContentSchema in packages/shared.
+  content   Json
+  /// The recipe it was saved as.
+  recipeId  String?           @map("recipe_id") @db.Uuid
+  createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  job    ImportJob          @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  recipe Recipe?            @relation(fields: [recipeId], references: [id], onDelete: SetNull)
+  media  ImportDraftMedia[]
+
+  @@unique([jobId, position])
+  @@index([status, createdAt])
+  @@index([recipeId])
+  @@map("import_draft")
+}
+
+/// The photographs that show this recipe. One page can hold two recipes, and one recipe
+/// can continue on a second page.
+model ImportDraftMedia {
+  draftId  String @map("draft_id") @db.Uuid
+  assetId  String @map("asset_id") @db.Uuid
+  position Int
+
+  draft ImportDraft @relation(fields: [draftId], references: [id], onDelete: Cascade)
+  asset MediaAsset  @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@id([draftId, assetId])
+  @@unique([draftId, position])
+  @@index([assetId])
+  @@map("import_draft_media")
+}
+
+/// A dish image the user asked for. Model and prompt are internal provenance.
+model ImageGenerationJob {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  recipeId   String    @map("recipe_id") @db.Uuid
+  status     JobStatus @default(QUEUED)
+  attempts   Int       @default(0)
+  errorCode  String?   @map("error_code")
+  model      String
+  prompt     String
+  /// The result. Null until the job succeeds, and again if the image is deleted later.
+  assetId    String?   @map("asset_id") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  startedAt  DateTime? @map("started_at") @db.Timestamptz(3)
+  finishedAt DateTime? @map("finished_at") @db.Timestamptz(3)
+
+  recipe Recipe      @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  asset  MediaAsset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
+
+  @@index([recipeId])
+  @@index([assetId])
+  @@index([status, createdAt])
+  @@map("image_generation_job")
+}
+
+// ---------------------------------------------------------------------------
+// Private device authorization. Only hashes of tokens are stored.
+// ---------------------------------------------------------------------------
+
+model AuthorizedDevice {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  name      String
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  sessions   DeviceSession[]
+  setupToken SetupToken?
+
+  @@map("authorized_device")
+}
+
+model DeviceSession {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  deviceId   String    @map("device_id") @db.Uuid
+  /// SHA-256 of the session token, in lowercase hex.
+  tokenHash  String    @unique @map("token_hash")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastUsedAt DateTime? @map("last_used_at") @db.Timestamptz(3)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(3)
+
+  device AuthorizedDevice @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([expiresAt])
+  @@map("device_session")
+}
+
+/// A one-time code that authorizes a new device.
+model SetupToken {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  /// SHA-256 of the code, in lowercase hex.
+  tokenHash String    @unique @map("token_hash")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+  /// The device it authorized.
+  deviceId  String?   @unique @map("device_id") @db.Uuid
+
+  device AuthorizedDevice? @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@map("setup_token")
 }

@@ -1,6 +1,12 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "./generated/client";
 
+export * from "./errors";
+export * from "./labels";
+export * from "./media";
+export * from "./recipes";
+export { type DatabaseClient, inTransaction, type Transaction } from "./transaction";
+
 export interface Database {
   client: PrismaClient;
   /** Resolves when the database answers a query, and rejects when it does not. */

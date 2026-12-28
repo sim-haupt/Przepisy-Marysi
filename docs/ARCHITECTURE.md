@@ -21,7 +21,7 @@ database, storage and OpenAI.
 | `apps/web`          | User interface in Polish. No secrets, no database        | `shared`             |
 | `apps/api`          | REST API, business rules, integrations                   | `shared`, `database` |
 | `packages/shared`   | Zod schemas, endpoint contracts, error codes, `parseEnv` | nothing              |
-| `packages/database` | Prisma schema, migrations, database client               | nothing              |
+| `packages/database` | Prisma schema, migrations, database access functions     | `shared`             |
 | `docs`              | Product and technical documentation                      |                      |
 
 The packages export TypeScript source and have no build step of their own. Next.js compiles
@@ -93,7 +93,7 @@ build stops when one is missing or wrong. The message names the variable but not
 
 `createDatabase` returns the Prisma client with a small connection pool. It connects on the
 first query, so the API starts without a database and recovers when the database returns.
-The schema has no models yet.
+[DATABASE.md](DATABASE.md) describes the tables, their rules and the access functions.
 
 ### Health
 
@@ -102,10 +102,11 @@ The schema has no models yet.
 
 ## Tests
 
-| Kind       | Tool       | Location                                               | Needs PostgreSQL |
-| ---------- | ---------- | ------------------------------------------------------ | ---------------- |
-| Unit       | Vitest     | `test/` in each package, beside the code in `apps/web` | no               |
-| End to end | Playwright | `apps/web/e2e`                                         | yes              |
+| Kind        | Tool       | Location                                               | Needs PostgreSQL |
+| ----------- | ---------- | ------------------------------------------------------ | ---------------- |
+| Unit        | Vitest     | `test/` in each package, beside the code in `apps/web` | no               |
+| Integration | Vitest     | `packages/database/test/integration`                   | yes              |
+| End to end  | Playwright | `apps/web/e2e`                                         | yes              |
 
 End-to-end tests run against the production builds at desktop and phone size in Chromium.
 They include an automated accessibility check with axe.
