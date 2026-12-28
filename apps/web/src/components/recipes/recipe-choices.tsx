@@ -5,7 +5,7 @@ import { type ReactNode, useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import { useCategories, useTags } from "@/lib/labels";
 import type { RecipeSelection } from "@/lib/recipes";
-import { recipeCountText } from "../labels/label-texts";
+import { recipeCountText } from "@/lib/count-texts";
 import { Button } from "../ui/button";
 import { ChipList, FilterChip } from "../ui/chips";
 import { Switch } from "../ui/choice";

@@ -5,6 +5,7 @@ import {
   DeleteObjectCommand,
   GetObjectCommand,
   HeadBucketCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -17,6 +18,8 @@ export interface FileStorage {
   put(key: string, data: Buffer): Promise<void>;
   open(key: string): Promise<{ stream: Readable; byteSize: number | undefined }>;
   read(key: string): Promise<Buffer>;
+  /** The size of every stored file by its key. */
+  sizes(): Promise<Map<string, number>>;
   /** Also succeeds when the file does not exist. */
   remove(key: string): Promise<void>;
 }
@@ -88,6 +91,18 @@ export function createStorage(settings: StorageSettings): FileStorage {
         refuse(error);
       }
       return Buffer.concat(parts);
+    },
+    async sizes() {
+      const sizes = new Map<string, number>();
+      let ContinuationToken: string | undefined;
+      do {
+        const page = await client
+          .send(new ListObjectsV2Command({ Bucket, ContinuationToken }))
+          .catch(refuse);
+        for (const { Key, Size } of page.Contents ?? []) sizes.set(Key!, Size ?? 0);
+        ContinuationToken = page.NextContinuationToken;
+      } while (ContinuationToken);
+      return sizes;
     },
     async remove(key) {
       await client

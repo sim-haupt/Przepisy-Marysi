@@ -1,6 +1,7 @@
 import {
   ALargeSmall,
   Archive,
+  ArchiveRestore,
   ArrowDown,
   ArrowDownUp,
   ArrowUp,
@@ -125,6 +126,7 @@ const ICONS = {
   print: Printer,
   read: Volume2,
   recipe: BookOpen,
+  restore: ArchiveRestore,
   retry: RotateCw,
   rotate: RotateCwSquare,
   search: Search,

@@ -27,6 +27,14 @@ export const errorCodeSchema = z.enum([
   "RECOGNITION_UNAVAILABLE",
   /** The API has no key for OpenAI. */
   "DISH_IMAGES_UNAVAILABLE",
+  /** The file is larger than the API accepts as a copy of the cookbook. */
+  "BACKUP_TOO_LARGE",
+  /** The server has no room for the uploaded copy. */
+  "BACKUP_NO_SPACE",
+  /** Recipes are being restored right now. */
+  "RESTORATION_RUNNING",
+  /** The uploaded copy is gone, or not at the step that the request expects. */
+  "RESTORATION_LOST",
   "INTERNAL_ERROR",
 ]);
 

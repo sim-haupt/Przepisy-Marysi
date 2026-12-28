@@ -6,6 +6,7 @@ import { type SyncStatus, useSyncStatus } from "@/lib/offline/synchronize";
 import { KeptRecipes } from "./recipes/form/new-recipe";
 import { OnlineOnlyNote } from "./shell/connection-notice";
 import { Button } from "./ui/button";
+import { Detail, Details } from "./ui/details";
 import { ProgressBar } from "./ui/feedback";
 
 const PROBLEMS: Record<NonNullable<SyncStatus["problem"]>, string> = {
@@ -59,15 +60,15 @@ export function OfflineStatus() {
         {isLoading && (
           <ProgressBar label="Zapisuję przepisy" value={recipes.kept / recipes.total} />
         )}
-        <dl className="flex max-w-md flex-col gap-1">
-          <Row label="Przepisy" value={`${recipes.kept} z ${recipes.total}`} />
+        <Details>
+          <Detail label="Przepisy" value={`${recipes.kept} z ${recipes.total}`} />
           {photos.total > 0 && (
-            <Row label="Zdjęcia" value={`${photos.kept} z ${photos.total}`} />
+            <Detail label="Zdjęcia" value={`${photos.kept} z ${photos.total}`} />
           )}
           {syncedAt !== null && (
-            <Row label="Ostatnio sprawdzono" value={formatSyncTime(syncedAt)} />
+            <Detail label="Ostatnio sprawdzono" value={formatSyncTime(syncedAt)} />
           )}
-        </dl>
+        </Details>
         {isOnline ? (
           <div>
             <Button
@@ -84,16 +85,6 @@ export function OfflineStatus() {
         )}
       </section>
       <KeptRecipes />
-    </div>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    // With large text, the value goes below its name in one piece.
-    <div className="flex flex-wrap justify-between gap-x-6">
-      <dt className="text-ink-secondary">{label}</dt>
-      <dd className="whitespace-nowrap">{value}</dd>
     </div>
   );
 }

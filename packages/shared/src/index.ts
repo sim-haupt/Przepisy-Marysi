@@ -1,3 +1,4 @@
+export * from "./backup";
 export * from "./collection-search";
 export * from "./contract";
 export * from "./device-session";
@@ -15,3 +16,4 @@ export * from "./recipe";
 export * from "./recognition";
 export * from "./recipe-collection";
 export * from "./search";
+export * from "./trash";

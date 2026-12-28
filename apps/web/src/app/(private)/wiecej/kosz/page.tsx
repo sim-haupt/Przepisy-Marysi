@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import { UnfinishedPage } from "@/components/shell/unfinished-page";
+import { TopBar } from "@/components/shell/top-bar";
+import { Trash } from "@/components/trash";
+import { ReadingColumn } from "@/components/ui/page";
 
 export const metadata: Metadata = { title: "Kosz" };
 
 export default function TrashPage() {
   return (
-    <UnfinishedPage title="Kosz" back="/wiecej">
-      Tutaj znajdziesz usunięte przepisy. Przez 30 dni będzie można je przywrócić.
-    </UnfinishedPage>
+    <ReadingColumn>
+      <TopBar back="/wiecej" title="Więcej" />
+      <Trash />
+    </ReadingColumn>
   );
 }

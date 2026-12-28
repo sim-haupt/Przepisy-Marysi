@@ -41,6 +41,12 @@ const ORIGINAL_FOLDERS: Record<PhotoRole, string> = {
 /** The last day of a photograph that no recipe uses, counted from now. */
 export const unusedUntil = () => new Date(Date.now() + UNUSED_LIFETIME_MS);
 
+/** False also for a file that is not whole any more. */
+export const isStored = (
+  { storageKey, byteSize }: { storageKey: string; byteSize: number },
+  storedFiles: ReadonlyMap<string, number>,
+) => storedFiles.get(storageKey) === byteSize;
+
 type StoredFile = { storageKey: string; data: Buffer };
 
 export type PhotoService = ReturnType<typeof createPhotoService>;
@@ -81,7 +87,11 @@ export function createPhotoService({
   /** Checks and stores a file. The same file is stored once for each role. */
   async function add(
     file: Buffer,
-    { role, origin }: Pick<NewMediaAsset, "role" | "origin">,
+    {
+      role,
+      origin,
+      rotation = 0,
+    }: Pick<NewMediaAsset, "role" | "origin"> & { rotation?: PhotoRotation },
     expiresAt: Date,
   ): Promise<Media> {
     const type = detectImageType(file);
@@ -97,7 +107,7 @@ export function createPhotoService({
       if (known) return known;
 
       const image = await openImage(file, type, maxPixels);
-      const { files, variants } = await prepareCopies(image, role, 0);
+      const { files, variants } = await prepareCopies(image, role, rotation);
       const storageKey = `${ORIGINAL_FOLDERS[role]}/${randomUUID()}.${IMAGE_TYPES[type]}`;
       await store([{ storageKey, data: file }, ...files]);
       const { asset } = await registerMedia(client, {
@@ -109,6 +119,7 @@ export function createPhotoService({
         byteSize: file.length,
         width: image.width,
         height: image.height,
+        rotation,
         expiresAt,
         variants,
       });
@@ -137,11 +148,41 @@ export function createPhotoService({
       });
     },
 
+    /**
+     * Stores a photograph from a backup, turned as it was. One that is there already stays as it
+     * is, except that files which the storage has lost are put back.
+     */
+    async restore(
+      file: Buffer,
+      photo: Pick<NewMediaAsset, "role" | "origin"> & { rotation: PhotoRotation },
+      storedFiles: ReadonlyMap<string, number>,
+    ): Promise<Media> {
+      const sha256 = createHash("sha256").update(file).digest("hex");
+      const { role } = photo;
+      const media = await findMediaByFingerprint(client, { sha256, role }, unusedUntil());
+      if (!media) return add(file, photo, unusedUntil());
+      if ([media, ...media.variants].every((copy) => isStored(copy, storedFiles))) {
+        return media;
+      }
+
+      return inQueue(async () => {
+        const image = await openImage(file, media.mimeType as ImageType, maxPixels);
+        const rotation = media.rotation as PhotoRotation;
+        const { files, variants } = await prepareCopies(image, media.role, rotation);
+        if (!isStored(media, storedFiles)) await storage.put(media.storageKey, file);
+        await store(files);
+        return rotateMedia(client, media.id, rotation, variants);
+      });
+    },
+
     renew: (ids: string[]) => renewMedia(client, ids, unusedUntil()),
 
     get: (id: string) => getMedia(client, id),
 
     open: (storageKey: string) => storage.open(storageKey),
+
+    /** The size of every stored file by its key. */
+    storedFiles: () => storage.sizes(),
 
     /**
      * The large upright copy of an original for the recognition of recipes. It gives the

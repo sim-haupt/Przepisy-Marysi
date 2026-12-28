@@ -4,6 +4,7 @@ import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import type { Database } from "@przepisy/database";
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastify";
+import type { RestorationService } from "./backup/restoration-service";
 import type { DishImageService } from "./dish-images/dish-image-service";
 import type { Env } from "./env";
 import { protectRoutes } from "./plugins/device-access";
@@ -11,6 +12,7 @@ import { handleErrors } from "./plugins/error-handler";
 import { useZodSchemas } from "./plugins/validation";
 import type { PhotoService } from "./photos/photo-service";
 import type { RecognitionService } from "./recognition/recognition-service";
+import { backupRoutes } from "./routes/backup";
 import { deviceSessionRoutes } from "./routes/device-session";
 import { dishImageRoutes } from "./routes/dish-images";
 import { healthRoutes } from "./routes/health";
@@ -19,6 +21,8 @@ import { offlineCopyRoutes } from "./routes/offline-copy";
 import { photoRoutes } from "./routes/photos";
 import { recipeRoutes } from "./routes/recipes";
 import { recognitionRoutes } from "./routes/recognitions";
+import { restorationRoutes } from "./routes/restoration";
+import { trashRoutes } from "./routes/trash";
 
 export interface AppOptions {
   env: Pick<Env, "NODE_ENV" | "WEB_ORIGIN" | "MAX_PHOTO_MEGABYTES">;
@@ -28,6 +32,8 @@ export interface AppOptions {
   recognition?: RecognitionService | undefined;
   /** Missing without a key for OpenAI, too. */
   dishImages?: DishImageService | undefined;
+  /** Missing only in tests of other parts. */
+  restoration?: RestorationService | undefined;
   logger: FastifyServerOptions["logger"];
 }
 
@@ -68,6 +74,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   healthRoutes(app, options.database);
   deviceSessionRoutes(app, options);
   recipeRoutes(app, options.database);
+  trashRoutes(app, options.database);
   labelRoutes(app, options.database);
   offlineCopyRoutes(app, options.database);
   recognitionRoutes(app, {
@@ -78,6 +85,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     client: options.database.client,
     dishImages: options.dishImages,
   });
+  backupRoutes(app, { client: options.database.client, photos: options.photos });
+  if (options.restoration) await restorationRoutes(app, options.restoration);
   await photoRoutes(app, {
     photos: options.photos,
     maxFileSize: options.env.MAX_PHOTO_MEGABYTES * 1024 * 1024,

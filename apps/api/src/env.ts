@@ -48,6 +48,7 @@ const envSchema = z
     S3_FORCE_PATH_STYLE: z.stringbool().default(false),
     MAX_PHOTO_MEGABYTES: z.coerce.number().min(1).max(200).default(30),
     MAX_PHOTO_MEGAPIXELS: z.coerce.number().min(1).max(250).default(64),
+    MAX_BACKUP_GIGABYTES: z.coerce.number().min(0.01).max(1000).default(10),
     ...recognitionSettings,
     ...dishImageSettings,
   })

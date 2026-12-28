@@ -48,22 +48,40 @@ function overlap(a: Set<string>, b: Set<string>): number {
 
 const normalizedTitle = (name: string) => words(name).sort().join(" ");
 
-/** How alike two recipes are, or 0 when they are not worth showing. */
-export function recipeSimilarity(a: Comparable, b: Comparable): number {
-  const title = normalizedTitle(a.name);
-  const isSameTitle = title !== "" && title === normalizedTitle(b.name);
-  const titles = isSameTitle ? 1 : overlap(stems(a.name), stems(b.name));
+/** What is compared of a recipe, prepared once for many comparisons. */
+type Prepared = { title: string; name: Set<string>; ingredients: Set<string> };
 
-  const [mine, theirs] = [stems(a.ingredients.join(" ")), stems(b.ingredients.join(" "))];
-  const ingredients = overlap(mine, theirs);
+const prepare = ({ name, ingredients }: Comparable): Prepared => ({
+  title: normalizedTitle(name),
+  name: stems(name),
+  ingredients: stems(ingredients.join(" ")),
+});
+
+/** How alike two recipes are, or 0 when they are not worth showing. */
+export const recipeSimilarity = (a: Comparable, b: Comparable): number =>
+  similarity(prepare(a), prepare(b));
+
+function similarity(a: Prepared, b: Prepared): number {
+  const isSameTitle = a.title !== "" && a.title === b.title;
+  const titles = isSameTitle ? 1 : overlap(a.name, b.name);
+  const ingredients = overlap(a.ingredients, b.ingredients);
   // Many doughs share flour, eggs and milk, so a short list proves little by itself.
-  const isLongList = Math.min(mine.size, theirs.size) >= 5;
+  const isLongList = Math.min(a.ingredients.size, b.ingredients.size) >= 5;
 
   const isSimilar =
     isSameTitle ||
     (titles >= 0.6 && ingredients >= 0.5) ||
     (isLongList && ingredients >= 0.85);
   return isSimilar ? titles + ingredients : 0;
+}
+
+/** Returns a function that tells whether a recipe resembles any of these. */
+export function similarTo(others: Comparable[]): (recipe: Comparable) => boolean {
+  const prepared = others.map(prepare);
+  return (recipe) => {
+    const mine = prepare(recipe);
+    return prepared.some((other) => similarity(mine, other) > 0);
+  };
 }
 
 const SHOWN = 3;

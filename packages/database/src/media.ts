@@ -40,6 +40,29 @@ export async function findMediaByFingerprint(
   });
 }
 
+/** Images that are stored already, by their files. */
+export async function findMediaByFiles(
+  db: DatabaseClient,
+  files: { sha256: string; role: PhotoRole }[],
+): Promise<Media[]> {
+  const wanted = new Set(files.map(({ sha256, role }) => `${role} ${sha256}`));
+  const found: Media[] = [];
+  // A query takes a limited number of values.
+  for (let start = 0; start < files.length; start += 1000) {
+    const sha256 = files.slice(start, start + 1000).map((file) => file.sha256);
+    found.push(
+      ...(await db.mediaAsset.findMany({
+        where: { sha256: { in: sha256 } },
+        include: withVariants,
+      })),
+    );
+  }
+  const unique = new Map(found.map((media) => [media.id, media]));
+  return [...unique.values()].filter(({ sha256, role }) =>
+    wanted.has(`${role} ${sha256}`),
+  );
+}
+
 /** Returns those of the images that exist, and lets temporary ones live until `expiresAt`. */
 export async function renewMedia(
   db: DatabaseClient,
@@ -74,7 +97,10 @@ export async function announceFiles(
  */
 export function registerMedia(
   db: DatabaseClient,
-  { variants, ...media }: NewMediaAsset & { variants: NewMediaVariant[] },
+  {
+    variants,
+    ...media
+  }: NewMediaAsset & { rotation?: number; variants: NewMediaVariant[] },
 ): Promise<{ asset: Media; created: boolean }> {
   return inTransaction(db, async (tx) => {
     const { sha256, role, expiresAt } = media;
@@ -142,12 +168,23 @@ export function rotateMedia(
 
 /**
  * Gives images that nothing uses any more a last day, and lets those in use live on. Looking
- * for them, instead of noticing each removal, also covers recipes that were purged.
+ * for them, instead of noticing each removal, also covers recipes that were purged. An image in
+ * a recipe that is still being typed on a device keeps the time that its form has asked for.
  */
 export function scheduleUnusedMedia(db: DatabaseClient, expiresAt: Date): Promise<void> {
   return inTransaction(db, async (tx) => {
     await tx.mediaAsset.updateMany({
       where: { ...UNUSED, expiresAt: null },
+      data: { expiresAt },
+    });
+    // A reviewed import names the photograph of its dish only inside its text.
+    const reviewed = await tx.$queryRaw<{ id: string }[]>`
+      SELECT DISTINCT draft.review->>'dishPhotoId' AS id
+      FROM import_draft draft JOIN import_job job ON job.id = draft.job_id
+      WHERE draft.status = 'PENDING_REVIEW' AND job.closed_at IS NULL
+        AND draft.review->>'dishPhotoId' IS NOT NULL`;
+    await tx.mediaAsset.updateMany({
+      where: { id: { in: reviewed.map(({ id }) => id) }, expiresAt: { lt: expiresAt } },
       data: { expiresAt },
     });
     await tx.mediaAsset.updateMany({

@@ -22,7 +22,7 @@ import {
 } from "@/lib/recognitions";
 import { toRecipeInput } from "@/lib/recipe-form";
 import { useReplaceRecipes } from "@/lib/use-replace-recipes";
-import { recipeCountText } from "../../labels/label-texts";
+import { recipeCountText } from "@/lib/count-texts";
 import { Button, ButtonLink } from "../../ui/button";
 import { Checkbox } from "../../ui/choice";
 import { FieldError } from "../../ui/field";

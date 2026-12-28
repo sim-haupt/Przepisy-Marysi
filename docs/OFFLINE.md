@@ -11,7 +11,7 @@ about it. A device that has opened the cookbook once with a connection can open 
 | Recipes, search, suggestions, filters, sorting, favourites                   | Making photographs of dishes                     |
 | Photographs that were kept, in one size                                      | The large original file, and adding photographs  |
 | Writing and editing recipes by hand                                          | Marking favourites, changing categories and tags |
-| Timers, printing, the screen switch, and reading aloud with an offline voice | Backups, once they exist                         |
+| Timers, printing, the screen switch, and reading aloud with an offline voice | Trash, backups and restoring from them           |
 
 Something that is not possible says "Ta funkcja wymaga połączenia z internetem."
 

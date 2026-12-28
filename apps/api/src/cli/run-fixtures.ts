@@ -15,8 +15,8 @@ database on this computer.
   pnpm fixtures remove   Remove them again, and nothing else
   pnpm fixtures clean    Remove what the end-to-end tests have written
   pnpm fixtures trash <id>
-                         Move a recipe of the end-to-end tests to the trash, which the app
-                         cannot do yet
+                         Move a recipe of the end-to-end tests to the trash, as another
+                         device would
 `;
 
 /** Marks what this command has created. It never touches a recipe without this note. */

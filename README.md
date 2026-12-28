@@ -72,6 +72,7 @@ they start their own servers, on ports 3000, 3001 and 4000.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): structure, conventions, deployment
 - [docs/DATABASE.md](docs/DATABASE.md): tables, data rules, migrations
 - [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md): device access and how to manage it
+- [docs/BACKUPS.md](docs/BACKUPS.md): trash, backups, restoration and backups of the servers
 - [docs/RECOGNITION.md](docs/RECOGNITION.md): reading recipes with AI, jobs, evaluation
 - [docs/DISH_IMAGES.md](docs/DISH_IMAGES.md): photographs of dishes made by AI
 - [docs/OFFLINE.md](docs/OFFLINE.md): offline access

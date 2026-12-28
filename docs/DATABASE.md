@@ -96,6 +96,10 @@ names its recipe without a foreign key, because a recipe that is still being typ
 job stays as long as its image, also without the recipe. [DISH_IMAGES.md](DISH_IMAGES.md) explains the
 rest.
 
+`restoration.ts` adds recipes from a backup, all in one transaction. It keeps ids that are free, so devices recognize
+a recipe, and gives each a version that it cannot have had before, so they load it again.
+[BACKUPS.md](BACKUPS.md) explains the rest.
+
 `findRecipes` returns one part of the collection for the screen. `listRecipes` returns all recipes
 and is meant for offline copies.
 

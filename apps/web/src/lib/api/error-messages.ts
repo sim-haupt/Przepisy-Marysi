@@ -23,6 +23,12 @@ const MESSAGES: Record<ApiErrorCode, string> = {
   DISH_IMAGES_UNAVAILABLE:
     "Przygotowywanie zdjęć jest teraz niedostępne. Możesz zrobić zdjęcie albo wybrać gotowe.",
   STORAGE_UNAVAILABLE: "Zdjęcia są chwilowo niedostępne. Spróbuj za chwilę.",
+  BACKUP_TOO_LARGE:
+    "Ten plik jest za duży, aby przywrócić go tutaj. Poproś o pomoc osobę, która opiekuje się książką.",
+  BACKUP_NO_SPACE:
+    "Na serwerze brakuje miejsca na ten plik. Poproś o pomoc osobę, która opiekuje się książką.",
+  RESTORATION_RUNNING: "Przepisy są właśnie przywracane. Poczekaj, aż to się skończy.",
+  RESTORATION_LOST: "Trzeba zacząć od początku. Wybierz plik z kopią jeszcze raz.",
   INTERNAL_ERROR: "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
   NETWORK_ERROR: "Brak połączenia. Sprawdź internet i spróbuj ponownie.",
   NEEDS_CONNECTION: "Ta funkcja wymaga połączenia z internetem.",

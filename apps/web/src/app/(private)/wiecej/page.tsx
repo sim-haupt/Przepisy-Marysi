@@ -6,8 +6,7 @@ import { ReadingColumn } from "@/components/ui/page";
 
 export const metadata: Metadata = { title: "Więcej" };
 
-/** Remove `isUnfinished` in the phase that builds the page. */
-const PAGES: { href: string; label: string; icon: IconName; isUnfinished?: boolean }[] = [
+const PAGES: { href: string; label: string; icon: IconName }[] = [
   { href: "/wiecej/kategorie", label: "Kategorie", icon: "category" },
   { href: "/wiecej/tagi", label: "Tagi", icon: "tag" },
   { href: "/wiecej/wyglad", label: "Wygląd i wielkość tekstu", icon: "text-size" },
@@ -16,12 +15,11 @@ const PAGES: { href: string; label: string; icon: IconName; isUnfinished?: boole
     label: "Przepisy bez internetu",
     icon: "offline",
   },
-  { href: "/wiecej/kosz", label: "Kosz", icon: "delete", isUnfinished: true },
+  { href: "/wiecej/kosz", label: "Kosz", icon: "delete" },
   {
     href: "/wiecej/kopia-zapasowa",
     label: "Kopia zapasowa",
     icon: "backup",
-    isUnfinished: true,
   },
 ];
 
@@ -30,7 +28,7 @@ export default function MorePage() {
     <ReadingColumn>
       <PageHeading>Więcej</PageHeading>
       <ul className="mt-5 divide-y divide-divider overflow-hidden rounded-card surface-card">
-        {PAGES.map(({ href, label, icon, isUnfinished }) => (
+        {PAGES.map(({ href, label, icon }) => (
           <li key={href}>
             <Link
               href={href}
@@ -39,14 +37,7 @@ export default function MorePage() {
               <span className="text-accent-text">
                 <Icon name={icon} />
               </span>
-              <span className="min-w-0 grow">
-                <span className="block">{label}</span>
-                {isUnfinished && (
-                  <span className="block text-small text-ink-secondary">
-                    Jeszcze niegotowe
-                  </span>
-                )}
-              </span>
+              <span className="min-w-0 grow">{label}</span>
               <span className="text-ink-muted">
                 <Icon name="open" />
               </span>

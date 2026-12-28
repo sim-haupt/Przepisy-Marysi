@@ -305,6 +305,20 @@ async function copyPhotos(recipes: CopiedRecipe[], signal: AbortSignal) {
   }
 }
 
+/**
+ * Takes a recipe that has just been deleted out of the copy, without waiting for the next run. Should
+ * that fail, the next run does it.
+ */
+export async function removeFromCopy(id: string): Promise<void> {
+  try {
+    await changeCopy({ remove: [id] });
+  } catch {
+    return;
+  }
+  forgetLoadedCopy();
+  tell("changed");
+}
+
 /** Shows on the status page what is there, before the first run or without a connection. */
 export async function showStoredStatus() {
   try {

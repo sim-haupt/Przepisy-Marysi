@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import { type LabelKind, useCategories, useDeleteLabel, useTags } from "@/lib/labels";
+import { recipeCountText } from "@/lib/count-texts";
 import { selectionAddress } from "@/lib/recipe-address";
 import { ALL_RECIPES } from "@/lib/recipes";
 import { TopBar } from "../shell/top-bar";
@@ -15,7 +16,7 @@ import { ConfirmDialog } from "../ui/modal";
 import { ReadingColumn } from "../ui/page";
 import { useToast } from "../ui/toast";
 import { LabelDialog } from "./label-dialog";
-import { LABEL_TEXTS, recipeCountText } from "./label-texts";
+import { LABEL_TEXTS } from "./label-texts";
 
 type Task = { name: "add" } | { name: "rename" | "remove"; label: Label };
 

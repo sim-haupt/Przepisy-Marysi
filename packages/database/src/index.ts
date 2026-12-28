@@ -22,6 +22,7 @@ export * from "./labels";
 export * from "./media";
 export * from "./recipes";
 export { suggest } from "./search";
+export * from "./restoration";
 export * from "./similar-recipes";
 export { type DatabaseClient, inTransaction, type Transaction } from "./transaction";
 

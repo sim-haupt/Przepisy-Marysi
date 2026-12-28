@@ -48,6 +48,7 @@ const PAGES = [
   "/wiecej/bez-internetu",
   "/wiecej/kategorie",
   "/wiecej/kopia-zapasowa",
+  "/wiecej/kopia-zapasowa/przywroc",
   "/wiecej/kosz",
   "/wiecej/tagi",
   "/wiecej/wyglad",

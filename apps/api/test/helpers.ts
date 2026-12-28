@@ -7,6 +7,7 @@ export const noStorage: FileStorage = {
   put: refuse,
   open: refuse,
   read: refuse,
+  sizes: refuse,
   remove: refuse,
 };
 

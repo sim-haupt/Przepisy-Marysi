@@ -1,13 +1,12 @@
 import { createDatabase } from "@przepisy/database";
 import { EnvValidationError } from "@przepisy/shared";
 import { buildApp } from "./app";
-import {
-  cleanUpDishImageJobs,
-  createDishImageService,
-} from "./dish-images/dish-image-service";
+import { createRestorationService } from "./backup/restoration-service";
+import { createDishImageService } from "./dish-images/dish-image-service";
 import { createDishPainter } from "./dish-images/dish-painter";
 import { type Env, loadEnv } from "./env";
 import { loggerOptions } from "./lib/logger";
+import { maintain } from "./maintenance";
 import { createPhotoService } from "./photos/photo-service";
 import { createRecipeReader } from "./recognition/recipe-reader";
 import { createRecognitionService } from "./recognition/recognition-service";
@@ -55,32 +54,29 @@ const dishImages = OPENAI_API_KEY
       ),
     })
   : undefined;
+const restoration = createRestorationService({
+  client: database.client,
+  photos,
+  maxBytes: env.MAX_BACKUP_GIGABYTES * 1024 ** 3,
+  maxPhotoBytes: env.MAX_PHOTO_MEGABYTES * 1024 ** 2,
+  onError: (err) => app.log.error({ err }, "restoring a backup failed"),
+});
 const app = await buildApp({
   env,
   database,
   photos,
+  restoration,
   recognition,
   dishImages,
   logger: loggerOptions(env),
 });
 app.addHook("onClose", async () => {
-  await Promise.all([recognition?.stop(), dishImages?.stop()]);
+  await Promise.all([recognition?.stop(), dishImages?.stop(), restoration.stop()]);
   await database.disconnect();
 });
 
 const CLEANUP_INTERVAL_MS = 60 * 60_000;
-
-async function cleanUp() {
-  const onError = (err: unknown) => app.log.error({ err }, "photo cleanup failed");
-  try {
-    // First, because it decides which images are not needed any more.
-    await cleanUpDishImageJobs(database.client);
-    const deleted = await photos.cleanUp(onError);
-    if (deleted.photos + deleted.files > 0) app.log.info(deleted, "photo cleanup");
-  } catch (err) {
-    onError(err);
-  }
-}
+const cleanUp = () => maintain({ client: database.client, photos, log: app.log });
 
 // Railway sends SIGTERM on each deployment. Finish open requests before exiting.
 for (const signal of ["SIGTERM", "SIGINT"] as const) {

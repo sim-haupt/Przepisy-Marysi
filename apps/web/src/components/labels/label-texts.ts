@@ -71,13 +71,3 @@ export const LABEL_TEXTS: Record<
     removed: (name) => `Tag „${name}” został usunięty.`,
   },
 };
-
-const PLURAL = new Intl.PluralRules("pl");
-
-/** "Brak przepisów", "1 przepis", "3 przepisy", "12 przepisów". */
-export function recipeCountText(count: number): string {
-  if (count === 0) return "Brak przepisów";
-  const form = PLURAL.select(count);
-  const noun = form === "one" ? "przepis" : form === "few" ? "przepisy" : "przepisów";
-  return `${count} ${noun}`;
-}

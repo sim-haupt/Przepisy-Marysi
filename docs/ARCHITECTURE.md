@@ -127,7 +127,6 @@ its query. `src/lib/recipes.ts` holds every request of the web app for recipes.
 - The heart answers before the API does. If saving fails, it returns to what the API said last and
   explains why.
 - `photoUrl` is null until photo storage exists. The cards can already show photographs.
-- Later parts have their address and an `UnfinishedPage`, which says so plainly.
 
 `pnpm fixtures add` puts invented recipes into a local development database, and `remove` takes
 exactly those out again. `clean` removes what the end-to-end tests have written. The command refuses any other database, and builds do not contain it.
@@ -288,6 +287,24 @@ The code calls both "labels", because they are created, renamed and deleted in t
   form. The Polish sentences are in `label-texts.ts`.
 - `suggestTags` finds existing tags while a new one is typed, without accents and capitals.
 
+### Trash, backup and restoration
+
+[BACKUPS.md](BACKUPS.md) explains the rules, the format of the file and the backups of the servers.
+
+| Part                                              | Task                                                                    |
+| ------------------------------------------------- | ----------------------------------------------------------------------- |
+| `apps/api/src/maintenance.ts`                     | Every hour: empties the trash after 30 days, then cleans up photographs |
+| `apps/api/src/backup/format.ts`                   | The versioned format of the file                                        |
+| `apps/api/src/backup/write-backup.ts`, `pages.ts` | Writes the ZIP file into the answer, with the pages for people          |
+| `apps/api/src/backup/read-backup.ts`              | Checks a file that nobody trusts                                        |
+| `apps/api/src/backup/restoration-service.ts`      | Upload, check, report and restoration, one at a time                    |
+| `packages/database/src/restoration.ts`            | Compares with the cookbook, and writes all recipes in one transaction   |
+| `apps/web/src/lib/trash.ts`, `backup.ts`          | The requests                                                            |
+
+`GET /trash`, `POST /trash/:id/restore` and `DELETE /trash/:id` serve the trash, and `DELETE /recipes/:id` moves a recipe
+there. `GET /backup` says what a backup would contain, and `GET /backup/file` is the file. `/restoration` belongs to
+the restoration. All of them are only for authorized devices.
+
 ### Health
 
 `GET /health` runs a query. It answers 200 when the database responds, and 503 with
@@ -328,7 +345,11 @@ Create a bucket in the same project and give the API references to its variables
 `S3_ENDPOINT` = `ENDPOINT`, `S3_REGION` = `REGION`, `S3_BUCKET` = `BUCKET`,
 `S3_ACCESS_KEY_ID` = `ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` = `SECRET_ACCESS_KEY`. Leave
 `S3_FORCE_PATH_STYLE` at `false`. The bucket is private, and only the API has its keys. Railway
-does not back buckets up. Until the backup phase, the bucket holds the only copy of each photograph.
+does not back buckets up. Until the service in [BACKUPS.md](BACKUPS.md#backups-of-the-servers) runs, the bucket
+holds the only copy of each photograph, apart from backups that the user downloads.
+
+A backup that is being restored lies on the disk of the API. `MAX_BACKUP_GIGABYTES` (10) limits it. Railway gives a
+service on a paid plan 100 GB, and on the free plan 1 GB.
 
 The API has no spending limit of its own. A limit can be set in the OpenAI project of the key.
 `OPENAI_IMAGE_MODEL` and `OPENAI_IMAGE_QUALITY` change how dish photographs are made.

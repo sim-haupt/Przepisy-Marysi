@@ -9,6 +9,7 @@ const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
 export const FAKE_OPENAI = "http://localhost:4010";
 
 const DESIGN_SYSTEM = "**/design-system.spec.ts";
+const BACKUP = "**/backup.spec.ts";
 
 /**
  * Runs against the production builds and a real PostgreSQL (DATABASE_URL in ".env").
@@ -31,15 +32,26 @@ export default defineConfig({
   projects: [
     {
       name: "desktop",
-      testIgnore: DESIGN_SYSTEM,
+      testIgnore: [DESIGN_SYSTEM, BACKUP],
       use: { ...devices["Desktop Chrome"] },
     },
-    { name: "phone", testIgnore: DESIGN_SYSTEM, use: { ...devices["Pixel 7"] } },
+    {
+      name: "phone",
+      testIgnore: [DESIGN_SYSTEM, BACKUP],
+      use: { ...devices["Pixel 7"] },
+    },
     {
       // The preview page exists only in `next dev`, which has its own port here.
       name: "design-system",
       testMatch: DESIGN_SYSTEM,
       use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:3001" },
+    },
+    {
+      // Alone and last, because a copy contains the recipes of all other tests.
+      name: "backup",
+      testMatch: BACKUP,
+      dependencies: ["desktop", "phone", "design-system"],
+      use: { ...devices["Pixel 7"] },
     },
   ],
   webServer: [

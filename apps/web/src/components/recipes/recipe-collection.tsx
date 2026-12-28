@@ -5,7 +5,7 @@ import { useCategories, useTags } from "@/lib/labels";
 import { putSelectionIntoAddress, useCollectionSelection } from "@/lib/recipe-address";
 import { setRecipeOrder } from "@/lib/recipe-order";
 import { type RecipeSelection, useRecipes } from "@/lib/recipes";
-import { recipeCountText } from "../labels/label-texts";
+import { recipeCountText } from "@/lib/count-texts";
 import { Button, ButtonLink } from "../ui/button";
 import { EmptyState } from "../ui/feedback";
 import { SectionHeading } from "../ui/headings";

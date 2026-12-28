@@ -24,12 +24,13 @@ import { PrintRecipe } from "./cooking/print-recipe";
 import { ReadAloudSheet } from "./cooking/read-aloud";
 import { StepTimers } from "./cooking/step-timers";
 import { UnfinishedEdit } from "./form/edit-recipe";
+import { MoveToTrash } from "./move-to-trash";
 
 /** One recipe, to read while cooking. Nothing is folded away. */
 export function RecipePage() {
   const { id } = useParams<{ id: string }>();
   // What the list knew is on the screen at once, while the rest is still loading.
-  const { data: recipe, summary, error, isFetching, refetch } = useRecipe(id);
+  const { data: recipe, summary, error, isFetching, refetch, isOnlyHere } = useRecipe(id);
   const favourite = useFavourite();
   const [isChoosingReading, setIsChoosingReading] = useState(false);
   const readAloud = {
@@ -105,7 +106,7 @@ export function RecipePage() {
         )}
         {recipe ? (
           <>
-            <RecipeText recipe={recipe} />
+            <RecipeText recipe={recipe} canBeTrashed={!isOnlyHere} />
             <ReadAloudSheet
               recipe={recipe}
               open={isChoosingReading}
@@ -152,7 +153,13 @@ function Labels({ categories, tags }: { categories: string[]; tags: string[] }) 
 }
 
 /** The ids of ingredients and steps survive edits, so cooking tools can remember them. */
-function RecipeText({ recipe }: { recipe: RecipeDetails }) {
+function RecipeText({
+  recipe,
+  canBeTrashed,
+}: {
+  recipe: RecipeDetails;
+  canBeTrashed: boolean;
+}) {
   const ingredientCount = recipe.ingredientGroups.reduce(
     (sum, { ingredients }) => sum + ingredients.length,
     0,
@@ -233,6 +240,7 @@ function RecipeText({ recipe }: { recipe: RecipeDetails }) {
           Popraw przepis
         </ButtonLink>
         <PrintRecipe recipe={recipe} />
+        {canBeTrashed && <MoveToTrash recipe={recipe} />}
       </div>
     </>
   );

@@ -12,7 +12,7 @@ import {
   useCloseRecognition,
   useOpenRecognitions,
 } from "@/lib/recognitions";
-import { recipeCountText } from "../../labels/label-texts";
+import { recipeCountText } from "@/lib/count-texts";
 import { Button, ButtonLink } from "../../ui/button";
 import { FieldError } from "../../ui/field";
 import { ConfirmDialog } from "../../ui/modal";

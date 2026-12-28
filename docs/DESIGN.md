@@ -287,7 +287,7 @@ All are in `apps/web/src/components/ui`.
 | Something uncertain in an import        | `DoubtNote` in a `DOUBT_AREA`, in `src/components/recipes/import`            |
 | Appearance, text size and colour theme  | `DisplaySettings` in `src/components`                                        |
 | Choosing a colour theme                 | `ColourThemePicker`, with a small picture of each                            |
-| A part that is not built yet            | `UnfinishedPage` in `src/components/shell`                                   |
+| Names with values                       | `Details` with a `Detail` for each                                           |
 
 Behaviour that is easy to break:
 

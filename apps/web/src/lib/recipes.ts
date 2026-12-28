@@ -67,6 +67,7 @@ const listKey = (selection: RecipeSelection) => [...LISTS_KEY, selection];
 export const CATEGORIES_KEY = ["categories"];
 export const TAGS_KEY = ["tags"];
 const RECIPE_KEY = ["recipe"];
+const SUGGESTIONS_KEY = ["search-suggestions"];
 const recipeKey = (id: string) => [...RECIPE_KEY, id];
 
 /*
@@ -125,7 +126,7 @@ export function useRecipes(selection: RecipeSelection) {
  */
 export function useSearchSuggestions(text: string, { enabled }: { enabled: boolean }) {
   return useQuery({
-    queryKey: ["search-suggestions", text],
+    queryKey: [...SUGGESTIONS_KEY, text],
     queryFn: ({ signal }) =>
       onlineFirst(
         () => api.request(suggestionsEndpoint, { signal, query: { text } }),
@@ -171,6 +172,36 @@ export function refreshRecipes(queryClient: QueryClient) {
   void queryClient.invalidateQueries({ queryKey: RECIPE_KEY });
 }
 
+/** After recipes have come back: everything that shows or counts recipes. */
+export function refreshCollection(queryClient: QueryClient) {
+  refreshRecipes(queryClient);
+  void queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY });
+  void queryClient.invalidateQueries({ queryKey: TAGS_KEY });
+}
+
+/** Takes a deleted recipe out of every list. */
+export async function hideRecipe(queryClient: QueryClient, id: string) {
+  // An answer that is still on its way would show it again.
+  await queryClient.cancelQueries({ queryKey: LISTS_KEY });
+  queryClient.setQueriesData<RecipePages>({ queryKey: LISTS_KEY }, (data) => {
+    if (!data?.pages.some(({ recipes }) => recipes.some((item) => item.id === id))) {
+      return data;
+    }
+    return {
+      ...data,
+      pages: data.pages.map(({ recipes, total }) => ({
+        recipes: recipes.filter((recipe) => recipe.id !== id),
+        total: total - 1,
+      })),
+    };
+  });
+  for (const queryKey of [LISTS_KEY, CATEGORIES_KEY, SUGGESTIONS_KEY]) {
+    void queryClient.invalidateQueries({ queryKey });
+  }
+  // Its page is still open and about to close.
+  void queryClient.invalidateQueries({ queryKey: recipeKey(id), refetchType: "none" });
+}
+
 const requestRecipe = (id: string, signal?: AbortSignal) =>
   api.request(recipeEndpoint, { signal, params: { id } });
 
@@ -188,7 +219,8 @@ const readWaiting = (id: string): RecipeDraft | null => {
 
 /**
  * One recipe. `summary` is what a list has already loaded, and appears at once. A recipe that was
- * saved without a connection is shown as the user has written it.
+ * saved without a connection is shown as the user has written it, and `isOnlyHere` says that the
+ * cookbook does not have it yet.
  */
 export function useRecipe(id: string) {
   const queryClient = useQueryClient();
@@ -205,11 +237,12 @@ export function useRecipe(id: string) {
   });
   if (waiting && isShown(waiting)) {
     const data = waitingRecipe(waiting, categories, query.data);
-    return { ...query, data, summary: data as RecipeSummary };
+    const isOnlyHere = waiting.base === null;
+    return { ...query, data, summary: data as RecipeSummary, isOnlyHere };
   }
   // It was deleted while this page was open, or since the list was loaded.
   if (isRefusedWith(query.error, "NOT_FOUND")) {
-    return { ...query, data: undefined, summary: undefined };
+    return { ...query, data: undefined, summary: undefined, isOnlyHere: false };
   }
   const { data } = query;
   const summary: RecipeSummary | undefined =
@@ -219,7 +252,7 @@ export function useRecipe(id: string) {
       .flatMap(([, data]) => data?.pages ?? [])
       .flatMap((page) => page.recipes)
       .find((recipe) => recipe.id === id);
-  return { ...query, data, summary };
+  return { ...query, data, summary, isOnlyHere: false };
 }
 
 /**

@@ -2,7 +2,7 @@ import type { RecipeDetails } from "@przepisy/shared";
 import type { QueryClient } from "@tanstack/react-query";
 import { ApiError } from "../api/client";
 import { DEVICE_SESSION_KEY } from "../device-session";
-import { CATEGORIES_KEY, refreshRecipes, TAGS_KEY } from "../recipes";
+import { refreshCollection } from "../recipes";
 import { getConnection, subscribeToConnection, watchConnection } from "./connection";
 import { registerServiceWorker } from "./service-worker";
 import { protectStorage } from "./storage-space";
@@ -42,11 +42,7 @@ export function keepUp(
     if (!isStopped) timer = setTimeout(() => void update(), ms);
   }
 
-  function refresh() {
-    refreshRecipes(queryClient);
-    void queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY });
-    void queryClient.invalidateQueries({ queryKey: TAGS_KEY });
-  }
+  const refresh = () => refreshCollection(queryClient);
 
   /** Asks again whether this device is authorized. A "no" empties everything on it. */
   function checkSession() {

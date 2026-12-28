@@ -525,3 +525,43 @@ copy of the collection, which is large and can be loaded again, is in IndexedDB.
 
 2026-12-28. It could limit how long a revoked device stays readable, but it would also take the recipes from the owner on a long
 stay without the internet. Reliability ranks higher, and the limit is documented.
+
+## 088: The trash is a date, and the clean-up looks for what is due
+
+2026-12-28. A recipe in the trash keeps every row and only gets `deletedAt`, so restoring cannot forget anything. The hourly task
+asks the database what is due. No timer or queue can lose an entry, and a missed run is made up for.
+
+## 089: Photographs outlive their recipe by 30 days
+
+2026-12-28. The API cannot see unfinished forms on devices, which may still name a photograph. Losing one is worse than
+keeping one a month longer.
+
+## 090: A backup is an uncompressed ZIP file with pages and data
+
+2026-12-28. Anyone can open it in many years, without the app. Photographs do not get smaller by compression, and without it the
+size is known, so a browser notices a broken download.
+
+## 091: Restoring only adds
+
+2026-12-28. Nothing in the cookbook is changed or replaced, whatever the file says. The user can add another version beside
+the present one and decide later. Merging versions would need a screen that is harder than the problem.
+
+## 092: Doubts about the file refuse it, damage in a part is reported
+
+2026-12-28. A strange archive may be an attack. A single broken photograph is not, and the file may be the last copy of
+the other recipes.
+
+## 093: Photographs first, then all recipes in one transaction
+
+2026-12-28. Files cannot be part of a transaction. Stored first, they are invisible and expire by themselves when the second
+step fails, and no half of a backup can appear.
+
+## 094: The uploaded backup lies on the disk of the API
+
+2026-12-28. Checking needs to jump around in the file. Parts of 4 MB can be repeated and need no large requests. The state is
+in memory, because the disk of the API does not survive a restart either.
+
+## 095: Backups of the servers are separate from the app
+
+2026-12-28. Whatever breaks the app or its account must not reach them. So they run in a service of their own, with their own
+keys, and copy the storage without ever deleting there.

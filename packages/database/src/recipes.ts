@@ -15,7 +15,8 @@ import {
   RecordNotFoundError,
   VersionConflictError,
 } from "./errors";
-import { Prisma } from "./generated/client";
+import { Prisma, type PrismaClient } from "./generated/client";
+import { listTags } from "./labels";
 import { correctSearch, IN_COLLECTION, rankedRecipes } from "./search";
 import { type DatabaseClient, inTransaction, type Transaction } from "./transaction";
 
@@ -46,6 +47,30 @@ export type RecipeChange = Omit<RecipeContent, "ingredientGroups" | "steps"> & {
 export type RecipePhotos = { dishPhotoId: string | null; originalPhotoIds: string[] };
 
 export type Recipe = ReturnType<typeof toRecipe>;
+
+/**
+ * Everything that a backup contains, as it was at one moment. Also drafts and the trash, the
+ * oldest recipe first.
+ */
+export function readCookbook(db: PrismaClient) {
+  return db.$transaction(
+    async (tx) => ({
+      recipes: (
+        await tx.recipe.findMany({
+          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          include: recipeInclude,
+        })
+      ).map(toRecipe),
+      categories: await tx.category.findMany({
+        orderBy: [{ position: "asc" }, { id: "asc" }],
+      }),
+      tags: await listTags(tx),
+    }),
+    { isolationLevel: "RepeatableRead", timeout: 60_000 },
+  );
+}
+
+export type Cookbook = Awaited<ReturnType<typeof readCookbook>>;
 
 function toRecipe({ media, categories, tags, ...recipe }: RecipeRow) {
   const photos = (role: PhotoRole) =>
@@ -400,6 +425,25 @@ export function moveRecipeToTrash(db: DatabaseClient, id: string): Promise<Recip
   });
 }
 
+/** Recipes in the trash, the last deleted one first, with their photographs. */
+export async function listTrash(db: DatabaseClient) {
+  const rows = await db.recipe.findMany({
+    where: { deletedAt: { not: null } },
+    orderBy: [{ deletedAt: "desc" }, { id: "desc" }],
+    include: { media: recipeInclude.media },
+  });
+  return rows.map(({ media, deletedAt, ...recipe }) => {
+    const ofRole = (role: PhotoRole) => media.find((item) => item.role === role)?.asset;
+    return {
+      ...recipe,
+      // The condition above guarantees it.
+      deletedAt: deletedAt!,
+      photo: ofRole("DISH") ?? ofRole("ORIGINAL") ?? null,
+    };
+  });
+}
+
+/** Takes a recipe out of the trash. Everything it had is still there. */
 export function restoreRecipe(db: DatabaseClient, id: string): Promise<Recipe> {
   return inTransaction(db, async (tx) => {
     const { count } = await tx.recipe.updateMany({
@@ -409,6 +453,14 @@ export function restoreRecipe(db: DatabaseClient, id: string): Promise<Recipe> {
     if (count === 0) throw new RecordNotFoundError(`Recipe ${id} is not in the trash`);
     return getRecipe(tx, id);
   });
+}
+
+/** Permanently deletes one recipe, and only if it is in the trash. */
+export async function deleteFromTrash(db: DatabaseClient, id: string): Promise<void> {
+  const { count } = await db.recipe.deleteMany({
+    where: { id, deletedAt: { not: null } },
+  });
+  if (count === 0) throw new RecordNotFoundError(`Recipe ${id} is not in the trash`);
 }
 
 /**

@@ -19,11 +19,12 @@ Update this file at the end of every phase.
 | 11    | Adding recipes from photographs and text: progress and review before saving                    | Done    |
 | 12    | Optional AI-generated dish photographs                                                         | Done    |
 | 13    | Redesign of the whole app from two mockups                                                     | Done    |
-| 14    | 30-day trash                                                                                   | Planned |
+| 14    | 30-day trash                                                                                   | Done    |
 | 15    | Timers, text-to-speech, wake lock, printing                                                    | Done    |
 | 16    | Offline access                                                                                 | Done    |
-| 17    | Backup and restoration, final accessibility and reliability review                             | Planned |
+| 17    | Backup and restoration                                                                         | Done    |
 | 18    | Two colour themes and a refined look from new mockups                                          | Done    |
+| 19    | Final accessibility and reliability review                                                     | Planned |
 
 The order of the planned phases is a proposal. The prompt for each phase decides what is built.
 
@@ -721,3 +722,49 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
 
 - A category gets its picture from its name. Names without a rule get a fork and a knife.
 - With the largest text, favourites have one column on a phone, because two would cut the words.
+
+## Phases 14 and 17: trash, backup and restoration (2026-12-28)
+
+### Built
+
+- "Przenieś do kosza" on the page of a recipe, with a question. "Więcej → Kosz" shows photograph, name, date and
+  time left, and restores or deletes for good after another question
+- An hourly task that deletes recipes after 30 days, and photographs only when nothing refers to them
+- A deleted recipe leaves the offline copy of its device at once, and of others with their next update
+- "Więcej → Kopia zapasowa": one ZIP file with pages to read, JSON, all photographs and fingerprints
+- "Przywróć przepisy z kopii": upload in parts, a complete check, a report, a choice for similar recipes, and all
+  recipes in one transaction. It also puts back photographs that the storage has lost
+- [BACKUPS.md](BACKUPS.md) with a strategy for backups of PostgreSQL and the storage, and tried commands
+
+### Verified
+
+Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Gateway:
+
+- Formatting, lint, type checking and both production builds
+- 541 unit tests, 321 integration tests and 216 end-to-end tests in Chromium
+- The round trip between two separate databases and buckets: recipes with several photographs, a turned one, shared
+  ones, categories, tags, notes, groups, dates and one in the trash. Records, relations and SHA-256 of the uploaded
+  files are the same afterwards
+- Expiry after 30 days with simulated dates, missed runs, and photographs shared with another recipe, one in the
+  trash, and an import
+- A storage that fails halfway, and a database that fails at the last step: nothing becomes visible
+- Archives with names that lead out, links, unknown files, wrong sizes, a file that unpacks to 40 MB, cut off,
+  changed, and with HTML in names
+- The pages of a backup, opened from the disk without a connection
+- Memory with a backup of 2.1 GB: 89 MB more than before
+- The commands for the servers in BACKUPS.md, from a local database and bucket into empty ones
+
+### Not verified
+
+- Anything on Railway and Vercel, such as a download or upload of several gigabytes through Vercel
+- Safari, Firefox and real phones. Saving a ZIP file on an iPhone goes to the app "Pliki"
+- Restoring a very large file from a slow connection
+
+### Known limitations
+
+- **Nobody has set up the backups of the servers yet.** Until then, the bucket holds the only automatic copy of each
+  photograph.
+- Photographs of a recipe that was deleted for good stay in the storage for about 30 more days.
+- A restart of the API during an upload or a check means choosing the file again.
+- Backups are made only when the user asks. The app does not remind anyone.
+- Trash, backup and restoration need a connection.
