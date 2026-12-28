@@ -236,7 +236,13 @@ describe("devices", () => {
       data: { ...session, tokenHash: sha256("a") },
     });
 
-    const token = { tokenHash: sha256("b"), createdAt: now, expiresAt: later, deviceId };
+    const token = {
+      tokenHash: sha256("b"),
+      deviceName: "Tablet testowy",
+      createdAt: now,
+      expiresAt: later,
+      deviceId,
+    };
     await expect(db.client.setupToken.create({ data: token })).rejects.toThrow(
       "setup_token_device_when_used",
     );

@@ -1,6 +1,7 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "./generated/client";
 
+export * from "./devices";
 export * from "./errors";
 export * from "./labels";
 export * from "./media";

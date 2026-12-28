@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Providers } from "@/components/providers";
-// Imported for its check: a missing or wrong setting stops the build.
-import "@/env";
 import "./globals.css";
 
 export const metadata: Metadata = {

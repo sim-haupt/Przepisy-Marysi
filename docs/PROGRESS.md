@@ -8,7 +8,7 @@ Update this file at the end of every phase.
 | ----- | --------------------------------------------------------------------------------------- | ------- |
 | 1     | Foundation, architecture and development infrastructure                                 | Done    |
 | 2     | Database schema, data integrity, migrations and access layer                            | Done    |
-| 3     | Private device authorization                                                            | Planned |
+| 3     | Private device authorization                                                            | Done    |
 | 4     | Design system, manual recipe creation and editing, 30-day trash                         | Planned |
 | 5     | Private photo storage, preservation of original photographs                             | Planned |
 | 6     | Recipe recognition, multiple photographs and recipes, translation, review before saving | Planned |
@@ -18,8 +18,7 @@ Update this file at the end of every phase.
 | 10    | Optional AI-generated dish photographs                                                  | Planned |
 | 11    | Backup and restoration, final accessibility and reliability review                      | Planned |
 
-The order of phases 3 to 11 is a proposal. The prompt for each phase decides what is built.
-Authorization comes early because a deployed API is open to anyone until it exists.
+The order of phases 4 to 11 is a proposal. The prompt for each phase decides what is built.
 
 ## Phase 1: foundation (2026-12-28)
 
@@ -56,7 +55,7 @@ Run on Linux with Node.js 24 and PostgreSQL 16:
 
 ### Known limitations
 
-- The API has no authorization. Do not deploy it with real data yet.
+- The API has no authorization. Do not deploy it with real data yet. (Added in phase 3.)
 - Storage, OpenAI and offline access are documented but have no code.
 
 ## Phase 2: database (2026-12-28)
@@ -91,8 +90,47 @@ Run on Linux with Node.js 24 and PostgreSQL 16:
 ### Known limitations
 
 - The API has no recipe endpoints, and the web app does not use the database yet.
-- Imports, image generation and devices have tables and constraints but no access functions.
+- Imports and image generation have tables and constraints but no access functions.
 - Nothing empties the trash or deletes expired images on a schedule yet.
 - Images of purged recipes are kept. The photo storage phase must decide when to delete them.
 - `pg` prints a deprecation warning when Prisma 7 loads several relations in one transaction.
   The cause is in Prisma, and it has no effect with the installed versions.
+
+## Phase 3: private device authorization (2026-12-28)
+
+### Built
+
+- Setup links that work once within an hour, and device sessions that last 365 days from the
+  last use, stored as hashes
+- A guard that closes every API route by default, with an origin check and rate limits
+- One address for the web app and the API, through a rewrite in Next.js
+- The activation page and the private notice in Polish
+- `pnpm devices` to create links and to list and revoke devices
+- A migration that stores the device name with the setup link
+- [AUTHORIZATION.md](AUTHORIZATION.md)
+
+### Verified
+
+Run on Linux with Node.js 24 and PostgreSQL 16:
+
+- Formatting, lint, type checking and both production builds
+- 44 unit tests and 108 integration tests. They cover authorized and unauthorized access,
+  expired, reused and simultaneously redeemed tokens, expired and revoked sessions, invalid and
+  cross-site requests, rate limits, and logs without tokens
+- 14 end-to-end tests (7 at desktop and phone size) in Chromium, using the real command
+- Once by hand, behind a local HTTPS proxy: activation with the production cookie settings
+
+### Not verified
+
+- Vercel and Railway: the rewrite, the CDN setting in `vercel.json`, the network addresses the
+  rate limit sees, and `pnpm devices` in a Railway shell. Check these at the first deployment
+- Safari and Firefox, real phones and tablets, browsers inside messaging apps, and icons on
+  the home screen
+
+### Known limitations
+
+- There is no recipe collection yet, so an authorized device opens the temporary start page.
+- Photograph and AI endpoints do not exist yet. Tests use stand-in routes to show that new
+  routes are protected without extra code.
+- Revoking cannot delete data from a device that is offline. Nothing is stored offline yet.
+- Rate limits assume one API instance and restart with it.

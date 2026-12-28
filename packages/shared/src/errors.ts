@@ -7,8 +7,12 @@ import { z } from "zod";
 export const errorCodeSchema = z.enum([
   "VALIDATION_FAILED",
   "BAD_REQUEST",
+  "DEVICE_NOT_AUTHORIZED",
+  "SETUP_LINK_INVALID",
+  "FORBIDDEN",
   "NOT_FOUND",
   "PAYLOAD_TOO_LARGE",
+  "RATE_LIMITED",
   "DATABASE_UNAVAILABLE",
   "INTERNAL_ERROR",
 ]);

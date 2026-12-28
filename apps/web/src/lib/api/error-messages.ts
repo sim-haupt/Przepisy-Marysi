@@ -4,8 +4,12 @@ import { ApiError, type ApiErrorCode } from "./client";
 const MESSAGES: Record<ApiErrorCode, string> = {
   VALIDATION_FAILED: "Niektóre dane są nieprawidłowe. Sprawdź je i spróbuj ponownie.",
   BAD_REQUEST: "Coś poszło nie tak. Spróbuj ponownie.",
+  DEVICE_NOT_AUTHORIZED: "To urządzenie nie ma dostępu do książki kucharskiej.",
+  SETUP_LINK_INVALID: "Ten link już nie działa. Poproś o nowy link aktywacyjny.",
+  FORBIDDEN: "Coś poszło nie tak. Spróbuj ponownie.",
   NOT_FOUND: "Nie znaleziono tego, czego szukasz.",
   PAYLOAD_TOO_LARGE: "Ten plik jest za duży.",
+  RATE_LIMITED: "Za dużo prób naraz. Odczekaj minutę i spróbuj ponownie.",
   DATABASE_UNAVAILABLE: "Książka kucharska jest chwilowo niedostępna. Spróbuj za chwilę.",
   INTERNAL_ERROR: "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
   NETWORK_ERROR: "Brak połączenia. Sprawdź internet i spróbuj ponownie.",

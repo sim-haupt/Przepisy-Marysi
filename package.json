@@ -22,12 +22,13 @@
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
-    "test:integration": "pnpm --filter @przepisy/database run test:integration",
+    "test:integration": "pnpm -r --workspace-concurrency=1 run test:integration",
     "test:e2e": "pnpm run build && pnpm --filter @przepisy/web run test:e2e",
     "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build",
     "db:generate": "pnpm --filter @przepisy/database run generate",
     "db:migrate": "pnpm --filter @przepisy/database run migrate:dev",
     "db:deploy": "pnpm --filter @przepisy/database run migrate:deploy",
+    "devices": "pnpm --silent --filter @przepisy/api run devices",
     "postinstall": "pnpm run db:generate"
   },
   "devDependencies": {

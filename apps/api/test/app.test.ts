@@ -1,17 +1,23 @@
+import type { Database } from "@przepisy/database";
 import { errorResponseSchema, healthResponseSchema } from "@przepisy/shared";
 import type { FastifyInstance } from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { buildApp } from "../src/app";
+import { AppError } from "../src/lib/app-error";
 import type { ZodTypeProvider } from "../src/plugins/validation";
 
 const ORIGIN = "http://localhost:3000";
+/** Routes in these tests are about something else than access. */
+const config = { access: "public" } as const;
+const headers = { origin: ORIGIN };
 let app: FastifyInstance;
 
 async function build({ ping = () => Promise.resolve(), log = [] as string[] } = {}) {
   app = await buildApp({
-    env: { WEB_ORIGIN: [ORIGIN] },
-    database: { ping },
+    env: { NODE_ENV: "test", WEB_ORIGIN: [ORIGIN] },
+    // Nothing here has a session cookie, so the client is never used.
+    database: { ping, client: {} as Database["client"] },
     logger: { level: "info", stream: { write: (line: string) => void log.push(line) } },
   });
   return app;
@@ -40,8 +46,12 @@ describe("GET /health", () => {
 });
 
 describe("error handling", () => {
-  it("uses the common error format for unknown addresses", async () => {
-    const response = await (await build()).inject("/nothing-here");
+  it("uses the common error format", async () => {
+    await build();
+    app.get("/missing", { config }, () => {
+      throw new AppError("NOT_FOUND", "Not there");
+    });
+    const response = await app.inject("/missing");
     expect(response.statusCode).toBe(404);
     const { error } = errorResponseSchema.parse(response.json());
     expect(error.code).toBe("NOT_FOUND");
@@ -51,7 +61,7 @@ describe("error handling", () => {
   it("logs an unexpected failure but does not send its details", async () => {
     const log: string[] = [];
     await build({ log });
-    app.get("/broken", () => {
+    app.get("/broken", { config }, () => {
       throw new Error("password is hunter2");
     });
     const response = await app.inject("/broken");
@@ -66,11 +76,11 @@ describe("error handling", () => {
 
   it("answers malformed JSON with 400", async () => {
     await build();
-    app.post("/echo", (request) => request.body);
+    app.post("/echo", { config }, (request) => request.body);
     const response = await app.inject({
       method: "POST",
       url: "/echo",
-      headers: { "content-type": "application/json" },
+      headers: { ...headers, "content-type": "application/json" },
       payload: "{oops",
     });
     expect(response.statusCode).toBe(400);
@@ -84,6 +94,7 @@ describe("Zod schemas on routes", () => {
     app.withTypeProvider<ZodTypeProvider>().post(
       "/items",
       {
+        config,
         schema: {
           body: z.object({ name: z.string().trim().min(1) }),
           response: { 200: z.object({ name: z.string() }) },
@@ -97,7 +108,7 @@ describe("Zod schemas on routes", () => {
   it("lists what is wrong with an invalid request", async () => {
     const response = await (
       await buildWithRoute()
-    ).inject({ method: "POST", url: "/items", payload: { name: "" } });
+    ).inject({ method: "POST", url: "/items", headers, payload: { name: "" } });
     expect(response.statusCode).toBe(400);
     const { error } = errorResponseSchema.parse(response.json());
     expect(error.code).toBe("VALIDATION_FAILED");
@@ -107,20 +118,20 @@ describe("Zod schemas on routes", () => {
   it("passes on the parsed value and drops undeclared response fields", async () => {
     const response = await (
       await buildWithRoute()
-    ).inject({ method: "POST", url: "/items", payload: { name: "  Żurek " } });
+    ).inject({ method: "POST", url: "/items", headers, payload: { name: "  Żurek " } });
     expect(response.json()).toEqual({ name: "Żurek" });
   });
 });
 
 describe("CORS", () => {
-  it("allows only the configured web origin", async () => {
+  it("allows only the configured web origin, and never with cookies", async () => {
     await build();
-    const allowed = await app.inject({ url: "/health", headers: { origin: ORIGIN } });
+    const allowed = await app.inject({ url: "/health", headers });
     expect(allowed.headers["access-control-allow-origin"]).toBe(ORIGIN);
-    const other = await app.inject({
-      url: "/health",
-      headers: { origin: "https://evil.example" },
-    });
-    expect(other.headers["access-control-allow-origin"]).toBeUndefined();
+    expect(allowed.headers["access-control-allow-credentials"]).toBeUndefined();
+    for (const origin of ["https://evil.example", "null", `${ORIGIN}.evil.example`]) {
+      const other = await app.inject({ url: "/health", headers: { origin } });
+      expect(other.headers["access-control-allow-origin"]).toBeUndefined();
+    }
   });
 });

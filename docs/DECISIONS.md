@@ -50,6 +50,8 @@ that supports ESLint 10.
 
 ## 007: The browser calls the API directly
 
+Replaced by 016.
+
 2026-12-28. There is no proxy in Next.js. Photographs will be large, and a direct connection
 avoids the limits of a second server. CORS allows only the addresses in `WEB_ORIGIN`.
 
@@ -99,3 +101,32 @@ because a family can have two recipes for "Sernik".
 
 2026-12-28. The access layer uses the shared recipe types, the rule for complete recipes and
 the normalization of names. A second copy of these could drift apart.
+
+## 016: The API is reached through the address of the web app
+
+2026-12-28. Replaces 007. Device sessions need a cookie, and browsers restrict cookies from
+other sites. Next.js passes `/api/*` on to Railway, so the cookie belongs to the site itself
+and no custom domain is needed. A separate API subdomain was rejected because Safari can limit
+its cookies to 7 days. [AUTHORIZATION.md](AUTHORIZATION.md) has the details, including the
+caching by Vercel's CDN that must stay off.
+
+## 017: The setup token is in the fragment of the link
+
+2026-12-28. Browsers do not send the part after `#`, so it cannot reach server logs or
+referrers. The activation page therefore needs JavaScript, as the rest of the app does.
+
+## 018: Pages are public shells, and the API decides
+
+2026-12-28. The Next.js server does not check devices. Pages contain nothing private and stay
+static, which offline access needs later. The cost is one short request before the cookbook
+appears.
+
+## 019: Session tokens do not rotate
+
+2026-12-28. A new token with every renewal could detect a stolen cookie, but an answer lost on
+a weak connection would lock the device out. Reliability is worth more here.
+
+## 020: `pnpm devices` runs from TypeScript source
+
+2026-12-28. The command works the same on a developer's computer and on Railway without a build.
+`tsx` is therefore a normal dependency of the API.

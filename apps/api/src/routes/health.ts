@@ -8,8 +8,9 @@ export function healthRoutes(app: FastifyInstance, database: Pick<Database, "pin
   app.withTypeProvider<ZodTypeProvider>().route({
     method: healthEndpoint.method,
     url: healthEndpoint.path,
+    config: { access: "public" },
     schema: { response: { 200: healthEndpoint.response } },
-    handler: async (_request, reply) => {
+    handler: async () => {
       try {
         await database.ping();
       } catch (cause) {
@@ -17,7 +18,6 @@ export function healthRoutes(app: FastifyInstance, database: Pick<Database, "pin
           cause,
         });
       }
-      reply.header("cache-control", "no-store");
       return {
         status: "ok" as const,
         database: "up" as const,

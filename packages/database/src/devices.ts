@@ -1,0 +1,212 @@
+import { createHash, randomBytes } from "node:crypto";
+import { RecordNotFoundError } from "./errors";
+import { type DatabaseClient, inTransaction } from "./transaction";
+
+/*
+ * Private device authorization. Tokens leave this file only as return values, for the
+ * link or the cookie. The database and every other function see their hashes.
+ */
+
+const MINUTE_MS = 60_000;
+const DAY_MS = 24 * 60 * MINUTE_MS;
+
+export const SETUP_TOKEN_LIFETIME_MS = 60 * MINUTE_MS;
+
+/** Counted from the last use, so a device in regular use never has to be set up again. */
+export const DEVICE_SESSION_LIFETIME_MS = 365 * DAY_MS;
+
+/** A session is extended at most this often, so that not every request writes. */
+export const DEVICE_SESSION_RENEWAL_MS = DAY_MS;
+
+export interface IssuedToken {
+  token: string;
+  expiresAt: Date;
+}
+
+export type DeviceState = "active" | "expired" | "revoked";
+
+export interface DeviceSummary {
+  id: string;
+  name: string;
+  state: DeviceState;
+  createdAt: Date;
+  /** Exact to DEVICE_SESSION_RENEWAL_MS. */
+  lastUsedAt: Date | null;
+}
+
+/** Creates the secret for one setup link. It authorizes one device, once. */
+export async function createSetupToken(
+  db: DatabaseClient,
+  deviceName: string,
+  now = new Date(),
+): Promise<IssuedToken> {
+  await db.setupToken.deleteMany({ where: { usedAt: null, expiresAt: { lte: now } } });
+
+  const token = newToken();
+  const expiresAt = new Date(now.getTime() + SETUP_TOKEN_LIFETIME_MS);
+  await db.setupToken.create({
+    data: { tokenHash: hashToken(token), deviceName, createdAt: now, expiresAt },
+  });
+  return { token, expiresAt };
+}
+
+/**
+ * Exchanges a setup token for the session of a new device. Returns null when the token is
+ * unknown, used or expired.
+ */
+export function redeemSetupToken(
+  db: DatabaseClient,
+  setupToken: string,
+  now = new Date(),
+): Promise<IssuedToken | null> {
+  const tokenHash = hashToken(setupToken);
+  // Raw SQL needs the time zone spelled out, or the setting of the server decides.
+  const nowText = now.toISOString();
+
+  return inTransaction(db, async (tx) => {
+    // One statement checks and uses the token. PostgreSQL locks the row, so of several
+    // simultaneous attempts only the first still finds the token unused.
+    const [used] = await tx.$queryRaw<{ id: string; device_name: string }[]>`
+      UPDATE setup_token SET used_at = ${nowText}::timestamptz
+      WHERE token_hash = ${tokenHash} AND used_at IS NULL
+        AND expires_at > ${nowText}::timestamptz
+      RETURNING id, device_name`;
+    if (!used) return null;
+
+    const token = newToken();
+    const expiresAt = new Date(now.getTime() + DEVICE_SESSION_LIFETIME_MS);
+    const device = await tx.authorizedDevice.create({
+      data: { name: used.device_name, createdAt: now },
+    });
+    await tx.deviceSession.create({
+      data: {
+        deviceId: device.id,
+        tokenHash: hashToken(token),
+        createdAt: now,
+        lastUsedAt: now,
+        expiresAt,
+      },
+    });
+    await tx.setupToken.update({
+      where: { id: used.id },
+      data: { deviceId: device.id },
+    });
+    return { token, expiresAt };
+  });
+}
+
+/**
+ * Finds the device a session token belongs to. Returns null unless the session is valid.
+ * `renewed` tells the caller to send the cookie again with a full lifetime.
+ */
+export async function authenticateDevice(
+  db: DatabaseClient,
+  sessionToken: string,
+  now = new Date(),
+): Promise<{ deviceId: string; renewed: boolean } | null> {
+  const session = await db.deviceSession.findUnique({
+    where: { tokenHash: hashToken(sessionToken) },
+    include: { device: true },
+  });
+  if (
+    !session ||
+    session.revokedAt ||
+    session.device.revokedAt ||
+    session.expiresAt <= now
+  ) {
+    return null;
+  }
+
+  const { id, deviceId } = session;
+  const lastUsedAt = session.lastUsedAt ?? session.createdAt;
+  if (now.getTime() - lastUsedAt.getTime() < DEVICE_SESSION_RENEWAL_MS) {
+    return { deviceId, renewed: false };
+  }
+
+  // The token itself stays the same. If it changed and the answer got lost on a weak
+  // connection, the device would be locked out.
+  const { count } = await db.deviceSession.updateMany({
+    where: { id, revokedAt: null },
+    data: {
+      lastUsedAt: now,
+      expiresAt: new Date(now.getTime() + DEVICE_SESSION_LIFETIME_MS),
+    },
+  });
+  // Zero when the device was revoked a moment ago.
+  return count === 0 ? null : { deviceId, renewed: true };
+}
+
+/** All devices that were ever authorized, newest first. */
+export async function listDevices(
+  db: DatabaseClient,
+  now = new Date(),
+): Promise<DeviceSummary[]> {
+  const devices = await db.authorizedDevice.findMany({
+    include: { sessions: true },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+  });
+  return devices.map(({ id, name, createdAt, revokedAt, sessions }) => {
+    const isActive = sessions.some(
+      (session) => !session.revokedAt && session.expiresAt > now,
+    );
+    const lastUses = sessions.flatMap(({ lastUsedAt }) => lastUsedAt?.getTime() ?? []);
+    return {
+      id,
+      name,
+      state: revokedAt ? "revoked" : isActive ? "active" : "expired",
+      createdAt,
+      lastUsedAt: lastUses.length > 0 ? new Date(Math.max(...lastUses)) : null,
+    };
+  });
+}
+
+/** Ends the access of one device. Repeating it changes nothing. */
+export function revokeDevice(
+  db: DatabaseClient,
+  id: string,
+  now = new Date(),
+): Promise<void> {
+  return inTransaction(db, async (tx) => {
+    if (!(await tx.authorizedDevice.findUnique({ where: { id } }))) {
+      throw new RecordNotFoundError(`Device ${id} does not exist`);
+    }
+    await tx.authorizedDevice.updateMany({
+      where: { id, revokedAt: null },
+      data: { revokedAt: now },
+    });
+    await tx.deviceSession.updateMany({
+      where: { deviceId: id, revokedAt: null },
+      data: { revokedAt: now },
+    });
+  });
+}
+
+/** Ends the access of every device and of setup links that are still unused. */
+export function revokeAllDevices(
+  db: DatabaseClient,
+  now = new Date(),
+): Promise<{ devices: number; setupLinks: number }> {
+  return inTransaction(db, async (tx) => {
+    // Links first. This waits for a device that is being authorized right now, and the
+    // next statement then sees that device too.
+    const links = await tx.setupToken.deleteMany({ where: { usedAt: null } });
+    const devices = await tx.authorizedDevice.updateMany({
+      where: { revokedAt: null },
+      data: { revokedAt: now },
+    });
+    await tx.deviceSession.updateMany({
+      where: { revokedAt: null },
+      data: { revokedAt: now },
+    });
+    return { devices: devices.count, setupLinks: links.count };
+  });
+}
+
+function newToken(): string {
+  return randomBytes(32).toString("base64url");
+}
+
+/** A plain hash is enough: nobody can guess 256 random bits, unlike a password. */
+function hashToken(token: string): string {
+  return createHash("sha256").update(token).digest("hex");
+}

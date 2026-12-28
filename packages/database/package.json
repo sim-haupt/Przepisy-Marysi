@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./testing": "./test/integration/fixtures.ts",
+    "./testing/global-setup": "./test/integration/global-setup.ts"
   },
   "scripts": {
     "generate": "prisma generate",
