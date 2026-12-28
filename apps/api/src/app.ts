@@ -10,6 +10,7 @@ import { handleErrors } from "./plugins/error-handler";
 import { useZodSchemas } from "./plugins/validation";
 import { deviceSessionRoutes } from "./routes/device-session";
 import { healthRoutes } from "./routes/health";
+import { recipeRoutes } from "./routes/recipes";
 
 export interface AppOptions {
   env: Pick<Env, "NODE_ENV" | "WEB_ORIGIN">;
@@ -53,6 +54,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
 
   healthRoutes(app, options.database);
   deviceSessionRoutes(app, options);
+  recipeRoutes(app, options.database);
 
   return app;
 }

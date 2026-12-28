@@ -11,8 +11,12 @@ Family recipes in Poland live in squared school notebooks with a margin line. Th
 one decorative element of the app, and it always means the same thing: **nothing is written here
 yet**.
 
-- A recipe without a photograph shows a squared page with its first letter (`ImagePlaceholder`).
+- A recipe without a photograph shows an open notebook with squared pages and its first letter
+  (`ImagePlaceholder`), on a warm linen background.
 - An empty list shows a squared page that says how to fill it (`EmptyState`).
+
+The brand mark (`BrandMark`) is the closed notebook with a wooden spoon on its cover. It always
+stands beside the name.
 
 Everything else stays quiet. Do not use the pattern as a background, on headers or on buttons.
 
@@ -37,6 +41,7 @@ Everything else stays quiet. Do not use the pattern as a background, on headers 
 | `destructive`      | `#A73732` | `#F2A8A0` | Deleting and errors                               |
 | `destructive-soft` | `#F9E9E6` | `#452A28` | Background of an error                            |
 | `paper`            | `#FBFCF7` | `#28322B` | The notebook page, with `paper-line` for its grid |
+| `linen`            | `#EEE5D5` | `#302C25` | Behind the notebook in place of a photograph      |
 
 All values of the brief are unchanged. Additions and their reasons:
 
@@ -57,7 +62,7 @@ zero has a stroke through it, which belongs to the typeface. Both contain all Po
 
 | Class              | Size at standard | Use                                      |
 | ------------------ | ---------------- | ---------------------------------------- |
-| `text-app-title`   | 32 px            | "Przepisy Marysi" on the first page      |
+| `text-app-title`   | 32 px            | "Przepisy Marysi". 24 px on phones       |
 | `text-page`        | 28 to 34 px      | The main heading of a page               |
 | `text-section`     | 24 px            | Headings of sections and dialogs         |
 | `text-recipe`      | 22 px            | Recipe titles on cards                   |
@@ -80,7 +85,11 @@ multiplies the size chosen in the browser.
 
 ## Space and shape
 
-- Pages have one column with left-aligned text, at most 48rem wide, and 4rem between sections.
+- Pages to read have one column with left-aligned text, at most 48rem wide (`ReadingColumn`).
+- Lists of recipes use `RECIPE_GRID`: columns of at least 14rem, up to four in 78rem. Because the
+  width is in rem, larger text gives fewer columns: one on a phone, two or three on a tablet.
+- The navigation is at the bottom on every device, so its place is learned once. Its labels stop
+  growing on narrow screens, so that four of them fit at 320 px, but stay at least 17 px.
 - Corners: 1rem for buttons, fields and cards, 1.5rem for dialogs, 0.625rem for pictures, fully
   round for chips. The corner tells what a thing is.
 - There are no shadows and no gradients. A card is a white surface with a thin edge.
@@ -98,7 +107,8 @@ so one idea always has the same picture. Add new icons in `icon.tsx`. Screen rea
 because the text beside them says it.
 
 **An icon has a visible label.** `IconButton` puts the word below the picture. `labelHidden` is
-allowed only for an X inside the thing it clears or removes: a search or a tag.
+allowed only for an X inside the thing it clears or removes: a search or a tag. The heart of a
+recipe says "Do ulubionych" or "Ulubiony".
 
 ## Components
 
@@ -117,8 +127,10 @@ All are in `apps/web/src/components/ui`.
 | Yes or no, saved later           | `Checkbox`                                                               |
 | On or off, at once               | `Switch`                                                                 |
 | Narrowing a list                 | `FilterChip` in a `ChipList`                                             |
+| Opening the filters or the order | `ListControl`                                                            |
 | A tag of a recipe                | `TagChip`, with `onRemove` while editing                                 |
 | A recipe in a list               | `RecipeCard`, `RecipeCardSkeleton` while loading                         |
+| Marking a favourite              | `FavouriteButton`, as the `action` of a `RecipeCard`                     |
 | A photograph                     | `RecipeImage`, which falls back to `ImagePlaceholder`                    |
 | Headings                         | `AppTitle`, `PageHeading`, `SectionHeading`                              |
 | A short task                     | `Dialog`                                                                 |
@@ -130,6 +142,7 @@ All are in `apps/web/src/components/ui`.
 | Nothing there yet                | `EmptyState`                                                             |
 | Extra text                       | `ExpandableSection`                                                      |
 | Appearance and text size         | `DisplaySettings` in `src/components`                                    |
+| A part that is not built yet     | `UnfinishedPage` in `src/components/shell`                               |
 
 Behaviour that is easy to break:
 
@@ -153,6 +166,7 @@ The target is WCAG 2.2 AA.
 - Nothing depends on hovering. Hover only changes a colour or underlines.
 - Use the native element first: `button`, `a`, `select`, `dialog`, `fieldset`.
 - Every field has a visible label. Hints stay visible, so placeholders are not used for them.
+  The search on the first page is the exception: its label is hidden and repeats its placeholder.
 - Headings follow their order. Components accept `headingLevel` for this.
 - The page works at 320 px width, which equals 400% zoom on a computer.
 

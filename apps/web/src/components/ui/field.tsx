@@ -6,6 +6,8 @@ import { Icon } from "./icon";
 
 type FieldTexts = {
   label: string;
+  /** Only for a search, whose picture and placeholder already say what it is. */
+  labelHidden?: boolean;
   /** Help that stays visible, unlike a placeholder. */
   hint?: string;
   /** What is wrong and how to fix it. */
@@ -22,6 +24,7 @@ type ControlProps = {
 
 function Field({
   label,
+  labelHidden = false,
   hint,
   error,
   optional,
@@ -34,7 +37,7 @@ function Field({
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-label font-bold">
+      <label htmlFor={id} className={labelHidden ? "sr-only" : "text-label font-bold"}>
         {label}
         {optional && (
           <span className="font-normal text-text-secondary"> (nieobowiązkowe)</span>
@@ -55,7 +58,7 @@ function Field({
   );
 }
 
-export function FieldError({ id, children }: { id: string; children: ReactNode }) {
+export function FieldError({ id, children }: { id?: string; children: ReactNode }) {
   return (
     <p id={id} className="flex items-start gap-2 text-label font-bold text-destructive">
       <Icon name="error" />
@@ -149,6 +152,7 @@ type SearchInputProps = Omit<
 
 export function SearchInput({
   label,
+  labelHidden,
   hint,
   error,
   optional,
@@ -159,7 +163,7 @@ export function SearchInput({
   const input = useRef<HTMLInputElement>(null);
 
   return (
-    <Field {...{ label, hint, error, optional }}>
+    <Field {...{ label, labelHidden, hint, error, optional }}>
       {(control) => (
         <div className="relative">
           <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-text-secondary">
@@ -174,7 +178,7 @@ export function SearchInput({
             type="search"
             value={value}
             onChange={(event) => onChange(event.target.value)}
-            className={`${CONTROL} min-h-14 appearance-none py-2 pr-14 pl-13`}
+            className={`${CONTROL} min-h-16 appearance-none py-2 pl-12 text-ellipsis ${value ? "pr-14" : "pr-3"}`}
           />
           {value && (
             <span className="absolute inset-y-0 right-1 flex items-center">

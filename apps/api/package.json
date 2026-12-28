@@ -10,7 +10,8 @@
     "typecheck": "tsc",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "devices": "tsx --env-file-if-exists=../../.env src/cli/devices.ts"
+    "devices": "tsx --env-file-if-exists=../../.env src/cli/devices.ts",
+    "fixtures": "tsx --env-file-if-exists=../../.env src/cli/fixtures.ts"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.6",

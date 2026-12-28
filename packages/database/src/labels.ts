@@ -12,6 +12,15 @@ export function listCategories(db: DatabaseClient): Promise<Category[]> {
   return db.category.findMany({ orderBy: [{ position: "asc" }, { id: "asc" }] });
 }
 
+/** The categories that hold at least one published recipe outside the trash. */
+export async function listUsedCategoryIds(db: DatabaseClient): Promise<string[]> {
+  const used = await db.category.findMany({
+    where: { recipes: { some: { recipe: { status: "PUBLISHED", deletedAt: null } } } },
+    select: { id: true },
+  });
+  return used.map(({ id }) => id);
+}
+
 export function createCategory(db: DatabaseClient, name: string): Promise<Category> {
   return inTransaction(db, async (tx) => {
     const { _max } = await tx.category.aggregate({ _max: { position: true } });

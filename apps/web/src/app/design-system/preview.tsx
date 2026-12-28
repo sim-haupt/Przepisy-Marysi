@@ -15,12 +15,11 @@ import {
 import { SearchInput, Select, TextArea, TextInput } from "@/components/ui/field";
 import { AppTitle, PageHeading, SectionHeading } from "@/components/ui/headings";
 import { BottomSheet, ConfirmDialog, Dialog } from "@/components/ui/modal";
-import { RecipeCard, RecipeCardSkeleton } from "@/components/ui/recipe-card";
+import { FavouriteButton } from "@/components/ui/favourite-button";
+import { RECIPE_GRID, RecipeCard, RecipeCardSkeleton } from "@/components/ui/recipe-card";
 import { ImagePlaceholder, RecipeImage } from "@/components/ui/recipe-image";
 import { useToast } from "@/components/ui/toast";
 import { applePieTip, categories, cheesecake, recipes, tags } from "./fixtures";
-
-const CARD_GRID = "grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-4";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
@@ -48,9 +47,14 @@ export function DesignSystemPreview() {
         <DisplaySettings />
       </Section>
       <Section title="Karty przepisów">
-        <div className={CARD_GRID}>
-          {recipes.map((recipe) => (
-            <RecipeCard key={recipe.title} href="/design-system" {...recipe} />
+        <div className={RECIPE_GRID}>
+          {recipes.map(({ isFavourite = false, ...recipe }) => (
+            <RecipeCard
+              key={recipe.title}
+              href="/design-system"
+              {...recipe}
+              action={<FavouriteToggle title={recipe.title} initially={isFavourite} />}
+            />
           ))}
         </div>
       </Section>
@@ -63,7 +67,7 @@ export function DesignSystemPreview() {
       <Messages />
       <Section title="Wczytywanie">
         <LoadingIndicator>Wczytuję przepisy…</LoadingIndicator>
-        <div className={CARD_GRID}>
+        <div className={RECIPE_GRID}>
           <RecipeCardSkeleton />
           <RecipeCardSkeleton />
         </div>
@@ -107,6 +111,17 @@ export function DesignSystemPreview() {
         </div>
       </Section>
     </div>
+  );
+}
+
+function FavouriteToggle({ title, initially }: { title: string; initially: boolean }) {
+  const [isFavourite, setIsFavourite] = useState(initially);
+  return (
+    <FavouriteButton
+      title={title}
+      isFavourite={isFavourite}
+      onToggle={() => setIsFavourite(!isFavourite)}
+    />
   );
 }
 

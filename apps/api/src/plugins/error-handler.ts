@@ -1,3 +1,4 @@
+import { RecordNotFoundError } from "@przepisy/database";
 import type { ErrorCode, ErrorResponse } from "@przepisy/shared";
 import type { FastifyError, FastifyInstance } from "fastify";
 import { AppError } from "../lib/app-error";
@@ -34,6 +35,9 @@ export function handleErrors(app: FastifyInstance) {
 
 function toAppError(error: FastifyError | AppError): AppError {
   if (error instanceof AppError) return error;
+  if (error instanceof RecordNotFoundError) {
+    return new AppError("NOT_FOUND", error.message, { cause: error });
+  }
 
   // Fastify's own 4xx errors, such as malformed JSON or a body that is too large.
   const status = error.statusCode ?? 500;

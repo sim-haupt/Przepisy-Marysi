@@ -1,6 +1,7 @@
 import {
   publishedRecipeSchema,
   type RecipeContent,
+  type RecipeOrder,
   type RecipeStatus,
   toErrorIssues,
 } from "@przepisy/shared";
@@ -10,7 +11,7 @@ import {
   RecordNotFoundError,
   VersionConflictError,
 } from "./errors";
-import type { Prisma } from "./generated/client";
+import { Prisma } from "./generated/client";
 import { type DatabaseClient, inTransaction, type Transaction } from "./transaction";
 
 const byPosition = { orderBy: { position: "asc" } } as const;
@@ -73,6 +74,76 @@ export function listRecipes(
     where: { status, deletedAt: inTrash ? { not: null } : null },
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
   });
+}
+
+export interface RecipeSelection {
+  /** Every word has to occur in the name or in an ingredient, in any order. */
+  search?: string;
+  /** Recipes in any of these categories. Empty for all recipes. */
+  categoryIds?: string[];
+  onlyFavourites?: boolean;
+  order?: RecipeOrder;
+  offset?: number;
+  limit: number;
+}
+
+/**
+ * One part of the recipe collection: published recipes outside the trash, with what a list
+ * shows of them. `total` counts all matching recipes.
+ */
+export async function findRecipes(
+  db: DatabaseClient,
+  {
+    search = "",
+    categoryIds = [],
+    onlyFavourites = false,
+    order = "edited",
+    offset = 0,
+    limit,
+  }: RecipeSelection,
+) {
+  const conditions = [Prisma.sql`status = 'PUBLISHED' AND deleted_at IS NULL`];
+  if (onlyFavourites) conditions.push(Prisma.sql`is_favourite`);
+  if (categoryIds.length > 0) {
+    conditions.push(Prisma.sql`EXISTS (
+      SELECT FROM recipe_category link
+      WHERE link.recipe_id = recipe.id AND link.category_id = ANY(${categoryIds}::uuid[]))`);
+  }
+  for (const word of search.split(/\s+/).filter(Boolean)) {
+    // The user's own "%" and "_" are ordinary characters.
+    const pattern = `%${word.replace(/[\\%_]/g, "\\$&")}%`;
+    conditions.push(Prisma.sql`(
+      search_text(name) LIKE search_text(${pattern})
+      OR EXISTS (
+        SELECT FROM ingredient
+        JOIN ingredient_group ON ingredient_group.id = ingredient.group_id
+        WHERE ingredient_group.recipe_id = recipe.id
+          AND search_text(ingredient.text) LIKE search_text(${pattern})))`);
+  }
+  const where = Prisma.join(conditions, " AND ");
+  // The collation is named, because the default one depends on the server.
+  const orderBy =
+    order === "name"
+      ? Prisma.sql`name COLLATE "pl-x-icu", id`
+      : Prisma.sql`updated_at DESC, id DESC`;
+
+  const [counted] = await db.$queryRaw<{ total: number }[]>`
+    SELECT count(*)::int AS total FROM recipe WHERE ${where}`;
+  const page = await db.$queryRaw<{ id: string }[]>`
+    SELECT id FROM recipe WHERE ${where}
+    ORDER BY ${orderBy} LIMIT ${limit} OFFSET ${offset}`;
+
+  const rows = await db.recipe.findMany({
+    where: { id: { in: page.map(({ id }) => id) } },
+    include: { categories: recipeInclude.categories },
+  });
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const recipes = page.flatMap(({ id }) => {
+    const row = byId.get(id);
+    if (!row) return [];
+    return { ...row, categories: row.categories.map((link) => link.category) };
+  });
+  return { recipes, total: counted?.total ?? 0 };
 }
 
 export async function createRecipe(

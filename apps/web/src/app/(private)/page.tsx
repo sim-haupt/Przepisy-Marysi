@@ -1,13 +1,11 @@
-import { ConnectionStatus } from "@/components/connection-status";
-import { AppTitle } from "@/components/ui/headings";
+import { Suspense } from "react";
+import { RecipeCollection } from "@/components/recipes/recipe-collection";
 
-/** Temporary page. The recipe list replaces it. */
 export default function HomePage() {
   return (
-    <>
-      <AppTitle>Przepisy Marysi</AppTitle>
-      <p className="mt-6 mb-10">Tu powstaje Twoja książka kucharska.</p>
-      <ConnectionStatus />
-    </>
+    // The search is part of the address, which only the browser knows.
+    <Suspense>
+      <RecipeCollection />
+    </Suspense>
   );
 }

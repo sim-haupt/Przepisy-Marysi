@@ -76,6 +76,9 @@ return values, and only their hashes are stored.
 Imports and image generation have tables but no functions yet. The phases that build those
 features add them.
 
+`findRecipes` returns one part of the collection for the screen. `listRecipes` returns all recipes
+and is meant for offline copies.
+
 ### Versions and dates
 
 - `version` grows with every change to what a recipe shows, including favourites, photographs
@@ -117,7 +120,8 @@ features add them.
 ### Search
 
 `search_text()` removes accents and capitals, so "zurek" matches "Żurek". Trigram indexes on
-recipe names and ingredients use it. A query must use the same function to use the index:
+recipe names and ingredients use it. `findRecipes` finds every word inside a name or an ingredient. Spelling tolerance is prepared but
+not used yet. A query must use the same function to use the index:
 
 ```sql
 SELECT id FROM recipe WHERE search_text('zurrek') <% search_text(name);

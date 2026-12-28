@@ -13,6 +13,8 @@ const DESIGN_SYSTEM = "**/design-system.spec.ts";
  */
 export default defineConfig({
   testDir: "./e2e",
+  // Adds the example recipes, and removes them after the tests if they were not there.
+  globalSetup: "./e2e/example-recipes.ts",
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
   reporter: [["list"], ["html", { open: "never" }]],

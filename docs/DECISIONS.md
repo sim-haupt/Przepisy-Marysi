@@ -159,3 +159,26 @@ neither the page nor its fixtures. A check inside the page would still ship its 
 2026-12-28. `next/font` downloads Lora and Atkinson Hyperlegible during the build and serves them
 from our own address. The browser never contacts Google. The cost is that a build needs access to
 Google Fonts.
+
+## 026: The navigation is at the bottom on every device
+
+2026-12-28. A computer usually has it at the top. One place for everything is easier to learn, and
+on a tablet in the kitchen the bottom is closer to the hand.
+
+## 027: The address holds the search, memory holds the loaded recipes
+
+2026-12-28. Together with the browser's own scroll restoration, this returns the user to the same
+place without code that saves and restores positions. The cost is that a reload, or a tab that the
+phone has closed, starts at the top of the same search.
+
+## 028: Pages of the list are counted with an offset
+
+2026-12-28. A cursor would not shift when a recipe is added while the list is open, but it is
+harder to combine with the Polish alphabet. One person rarely does both at once, and the web app
+drops recipes that arrive twice.
+
+## 029: Example recipes are a command, not part of the app
+
+2026-12-28. The pages always show the real API and database. Example recipes are written into a
+local development database through the normal access layer, carry a note that marks them, and can
+be removed by it.

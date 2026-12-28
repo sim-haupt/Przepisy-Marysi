@@ -1,11 +1,17 @@
 import {
+  ALargeSmall,
+  Archive,
+  ArrowDownUp,
   ArrowLeft,
   BookOpen,
   Check,
   ChevronDown,
+  ChevronRight,
   CircleAlert,
   CircleCheck,
+  Ellipsis,
   Heart,
+  LayoutGrid,
   LoaderCircle,
   type LucideIcon,
   Moon,
@@ -16,6 +22,7 @@ import {
   SlidersHorizontal,
   Smartphone,
   Sun,
+  Tag,
   Trash2,
   X,
 } from "lucide-react";
@@ -24,6 +31,8 @@ import {
 const ICONS = {
   add: Plus,
   back: ArrowLeft,
+  backup: Archive,
+  category: LayoutGrid,
   check: Check,
   close: X,
   dark: Moon,
@@ -36,10 +45,15 @@ const ICONS = {
   filter: SlidersHorizontal,
   light: Sun,
   loading: LoaderCircle,
+  more: Ellipsis,
+  open: ChevronRight,
+  order: ArrowDownUp,
   recipe: BookOpen,
   retry: RotateCw,
   search: Search,
   success: CircleCheck,
+  tag: Tag,
+  "text-size": ALargeSmall,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;

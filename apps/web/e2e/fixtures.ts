@@ -1,16 +1,14 @@
 import { execFileSync } from "node:child_process";
 import { type Browser, test as base } from "@playwright/test";
 
-/** Runs the real administrative command against the database of the test servers. */
-export function devices(...args: string[]): string {
-  return execFileSync(
-    "pnpm",
-    ["--filter", "@przepisy/api", "--silent", "devices", ...args],
-    {
-      encoding: "utf8",
-    },
-  );
+/** Runs a real command of the API against the database of the test servers. */
+export function runCommand(...args: string[]): string {
+  return execFileSync("pnpm", ["--filter", "@przepisy/api", "--silent", ...args], {
+    encoding: "utf8",
+  });
 }
+
+const devices = (...args: string[]) => runCommand("devices", ...args);
 
 /** The names start with "E2E", so that leftovers are easy to recognize. */
 export function createSetupLink(name: string): string {

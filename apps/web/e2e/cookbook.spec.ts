@@ -1,0 +1,304 @@
+import AxeBuilder from "@axe-core/playwright";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+
+// The database can also hold other recipes of a developer, so these tests look for the
+// example recipes by name and do not count on being alone.
+
+const cards = (page: Page) =>
+  page.getByRole("list", { name: "Przepisy" }).locator("article");
+const recipe = (page: Page, name: string) =>
+  page.getByRole("link", { name, exact: true });
+const search = (page: Page) => page.getByRole("searchbox");
+
+async function openBook(page: Page, path = "/") {
+  await page.goto(path);
+  await expect(cards(page).first()).toBeVisible();
+}
+
+async function answerList(page: Page, recipes: object[]) {
+  await page.route("**/api/recipes?*", (route) =>
+    route.fulfill({ json: { recipes, total: recipes.length } }),
+  );
+}
+
+async function problems(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`);
+}
+
+test("the first page shows the recipes at once", async ({ page }) => {
+  await openBook(page);
+  await expect(page.locator("html")).toHaveAttribute("lang", "pl");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Przepisy Marysi" }),
+  ).toBeVisible();
+  await expect(search(page)).toHaveAttribute(
+    "placeholder",
+    "Szukaj przepisu lub składnika…",
+  );
+  await expect(cards(page)).toHaveCount(24);
+  expect(await problems(page)).toEqual([]);
+});
+
+test("the way back leads to the same search, filter and place", async ({ page }) => {
+  await openBook(page);
+  await page.getByRole("button", { name: "Sortowanie" }).click();
+  await page.getByText("Według nazwy").click();
+  await page.getByRole("button", { name: "Zamknij" }).click();
+  await expect(page).toHaveURL("/?kolejnosc=nazwa");
+
+  const more = page.getByRole("button", { name: "Pokaż więcej" });
+  await more.click();
+  await expect(cards(page).nth(24)).toBeVisible();
+  const count = await cards(page).count();
+  const card = cards(page).nth(26);
+  await card.scrollIntoViewIfNeeded();
+  const name = await card.getByRole("link").innerText();
+  const place = await page.evaluate(() => window.scrollY);
+  expect(place).toBeGreaterThan(1000);
+
+  // Anywhere on the card, for example on the picture.
+  await card.click({ position: { x: 60, y: 60 } });
+  await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  await expect(page).toHaveURL(/\/przepisy\/[0-9a-f-]{36}$/);
+  const back = page.getByRole("button", { name: "Wstecz" });
+  await expect(back, "the start of the page is visible").toBeInViewport({ ratio: 1 });
+  await back.click();
+
+  await expect(page).toHaveURL("/?kolejnosc=nazwa");
+  await expect(cards(page)).toHaveCount(count);
+  await expect
+    .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - place))
+    .toBeLessThan(5);
+});
+
+test("a recipe opened directly leads back to the collection", async ({ page }) => {
+  await openBook(page);
+  const address = await cards(page).first().getByRole("link").getAttribute("href");
+  await page.goto("about:blank");
+  await page.goto(address!);
+  await page.getByRole("button", { name: "Wstecz" }).click();
+  await expect(page).toHaveURL("/");
+  await expect(cards(page).first()).toBeVisible();
+});
+
+test("search finds names and ingredients, and can be undone", async ({ page }) => {
+  await openBook(page);
+  await search(page).fill("zurek");
+  await expect(recipe(page, "Żurek na domowym zakwasie")).toBeVisible();
+  await expect(recipe(page, "Bigos")).toBeHidden();
+  await expect(page).toHaveURL("/?szukaj=zurek");
+  await expect(page.locator("main").getByRole("status")).toContainText("Znaleziono:");
+
+  await search(page).fill("rodzynek 1 kg twarogu");
+  await expect(recipe(page, "Sernik z rodzynkami")).toBeVisible();
+  await page.reload();
+  await expect(search(page)).toHaveValue("rodzynek 1 kg twarogu");
+  await expect(recipe(page, "Sernik z rodzynkami")).toBeVisible();
+
+  await search(page).fill("qqqq");
+  await expect(
+    page.getByRole("heading", { name: "Nie ma takiego przepisu" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Pokaż wszystkie przepisy" }).click();
+  await expect(search(page)).toHaveValue("");
+  await expect(cards(page)).toHaveCount(24);
+  await expect(page).toHaveURL("/");
+});
+
+test("filters narrow the list and stay visible in the button", async ({ page }) => {
+  await openBook(page);
+  await page.getByRole("button", { name: "Filtry" }).click();
+  const sheet = page.getByRole("dialog", { name: "Filtry" });
+  await sheet.getByRole("button", { name: "Dania rybne" }).click();
+  await sheet.getByRole("button", { name: "Pokaż przepisy" }).click();
+  await expect(page.getByRole("button", { name: "Filtry (1)" })).toBeVisible();
+  await expect(recipe(page, "Ryba po grecku")).toBeVisible();
+  await expect(recipe(page, "Bigos")).toBeHidden();
+
+  // The first destination always leads to the whole collection.
+  await page.getByRole("navigation").getByRole("link", { name: "Przepisy" }).click();
+  await expect(page.getByRole("button", { name: "Filtry", exact: true })).toBeVisible();
+  await expect(cards(page)).toHaveCount(24);
+});
+
+test("a favourite is saved, listed and can be brought back", async ({ page }, info) => {
+  // The projects share one database.
+  const name = info.project.name === "phone" ? "Mizeria" : "Krupnik";
+  const heart = (label: string) =>
+    page.getByRole("button", { name: `${label}: ${name}` });
+  await openBook(page, `/?szukaj=${name}`);
+  if (await heart("Ulubiony").isVisible()) await heart("Ulubiony").click();
+  const saved = page.waitForResponse((response) => response.request().method() === "PUT");
+  await heart("Do ulubionych").click();
+  await expect(heart("Ulubiony")).toBeVisible();
+  expect((await saved).ok()).toBe(true);
+  await expect(page).toHaveURL(/szukaj/);
+
+  await page.getByRole("navigation").getByRole("link", { name: "Ulubione" }).click();
+  await expect(recipe(page, name)).toBeVisible();
+  await page.reload();
+  await heart("Ulubiony").click();
+  await expect(recipe(page, name)).toBeHidden();
+  const undo = page.getByRole("button", { name: "Cofnij" });
+  // The notification does not cover the navigation.
+  const bar = (await page.getByRole("navigation").boundingBox())!;
+  const toast = (await undo.boundingBox())!;
+  expect(toast.y + toast.height).toBeLessThanOrEqual(bar.y);
+  await undo.click();
+  await expect(recipe(page, name)).toBeVisible();
+  await heart("Ulubiony").click();
+  await expect(recipe(page, name)).toBeHidden();
+});
+
+test("an empty book invites to add the first recipe", async ({ page }) => {
+  await answerList(page, []);
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Tu będą Twoje przepisy" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Dodaj pierwszy przepis ręcznie lub zrób zdjęcie przepisu z zeszytu."),
+  ).toBeVisible();
+  expect(await problems(page)).toEqual([]);
+  await page.getByRole("link", { name: "Dodaj pierwszy przepis" }).click();
+  await expect(page).toHaveURL("/dodaj");
+  await expect(page.getByText("Ta część książki nie jest jeszcze gotowa.")).toBeVisible();
+});
+
+test("a photograph fills the picture of the card", async ({ page }) => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="90"><rect width="30" height="90" fill="#c8452b"/></svg>`;
+  await answerList(page, [
+    {
+      id: "0198f1f4-0000-7000-8000-000000000001",
+      name: "Barszcz",
+      isFavourite: true,
+      categories: ["Zupy"],
+      photoUrl: `data:image/svg+xml,${encodeURIComponent(svg)}`,
+    },
+  ]);
+  await openBook(page);
+  const { width, height } = (await cards(page).locator("img").boundingBox())!;
+  expect(width / height).toBeCloseTo(4 / 3, 1);
+});
+
+test("a lost connection is explained in Polish and can be retried", async ({ page }) => {
+  await page.route("**/api/recipes?*", (route) => route.abort());
+  await page.goto("/");
+  const retry = page.getByRole("button", { name: "Spróbuj ponownie" });
+  await expect(retry).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator("main").getByRole("alert")).toContainText("Brak połączenia.");
+  expect(await problems(page)).toEqual([]);
+  await page.unroute("**/api/recipes?*");
+  await retry.click();
+  await expect(cards(page).first()).toBeVisible();
+});
+
+test("every destination opens and is marked in the navigation", async ({ page }) => {
+  await openBook(page);
+  const navigation = page.getByRole("navigation", { name: "Główna nawigacja" });
+  const current = navigation.locator("[aria-current]");
+  await expect(navigation.getByRole("link")).toHaveText([
+    "Przepisy",
+    "Ulubione",
+    "Dodaj przepis",
+    "Więcej",
+  ]);
+  for (const name of ["Ulubione", "Dodaj przepis", "Więcej"]) {
+    await navigation.getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(page).toHaveTitle(`${name} – Przepisy Marysi`);
+    await expect(current).toHaveText([name]);
+    expect(await problems(page)).toEqual([]);
+  }
+  for (const name of [
+    "Kategorie",
+    "Tagi",
+    "Wygląd i wielkość tekstu",
+    "Kosz",
+    "Kopia zapasowa",
+  ]) {
+    await page.locator("main").getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(current).toHaveText(["Więcej"]);
+    await page.getByRole("button", { name: "Wstecz" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Więcej" })).toBeVisible();
+  }
+});
+
+test("text size changes from the header, and the appearance in Więcej", async ({
+  page,
+}) => {
+  await openBook(page);
+  const html = page.locator("html");
+  await page.getByRole("button", { name: "Tekst" }).click();
+  await page.getByRole("dialog").getByText("Bardzo duża").click();
+  await expect(html).toHaveAttribute("data-text-size", "extra-large");
+  await page.getByRole("button", { name: "Zamknij" }).click();
+
+  await page.goto("/wiecej/wyglad");
+  await page.getByText("Ciemny", { exact: true }).click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(html).toHaveAttribute("data-text-size", "extra-large");
+});
+
+for (const appearance of ["light", "dark"]) {
+  for (const textSize of ["standard", "large", "extra-large"]) {
+    test(`${appearance}, ${textSize} text: fits every width and is accessible`, async ({
+      page,
+    }, { project }) => {
+      test.skip(project.name === "phone", "This test sets the widths itself.");
+      await page.addInitScript(
+        ([appearance, textSize]) => {
+          localStorage.setItem("appearance", appearance!);
+          localStorage.setItem("text-size", textSize!);
+        },
+        [appearance, textSize],
+      );
+      await openBook(page);
+      for (const [width, columns] of [
+        [320, [1]],
+        [390, [1]],
+        [768, [2, 3]],
+        [1024, [3, 4]],
+        [1440, [3, 4]],
+      ] as const) {
+        await page.setViewportSize({ width, height: 900 });
+        const found = await page.evaluate(() => {
+          const targets = [
+            ...document.querySelectorAll("header a, button, nav a, input"),
+          ];
+          const texts = [...document.querySelectorAll("nav a, nav span, h1, h2")];
+          const grid = document.querySelector("main ul")!;
+          const label = document.querySelector("nav span")!;
+          return {
+            columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length,
+            overflow: document.documentElement.scrollWidth - window.innerWidth,
+            cut: texts
+              .filter(
+                (text) => text.scrollWidth > text.clientWidth + 1 && text.clientWidth,
+              )
+              .map((text) => text.textContent),
+            small: targets
+              .filter((target) => {
+                const { width, height } = target.getBoundingClientRect();
+                return width > 0 && (width < 48 || height < 48);
+              })
+              .map((target) => target.textContent),
+            label: parseFloat(getComputedStyle(label).fontSize),
+          };
+        });
+        expect(found, `at ${width}px`).toMatchObject({ overflow: 0, cut: [], small: [] });
+        expect(found.label).toBeGreaterThanOrEqual(17);
+        // At the largest text, a small computer has the room of a tablet.
+        const allowed: readonly number[] =
+          width === 1024 && textSize !== "standard" ? [2, 3] : columns;
+        expect(allowed, `columns at ${width}px`).toContain(found.columns);
+      }
+      expect(await problems(page)).toEqual([]);
+    });
+  }
+}

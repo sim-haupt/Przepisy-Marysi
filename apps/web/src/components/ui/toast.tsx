@@ -62,7 +62,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="pointer-events-none fixed inset-x-0 bottom-(--navigation-height,0px) z-20 flex justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         {/* These only pause the timer. Nothing here is an action. */}
         {/* eslint-disable-next-line jsx-a11y-x/no-static-element-interactions */}
         <div
