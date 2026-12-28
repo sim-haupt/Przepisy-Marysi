@@ -1,4 +1,5 @@
 import {
+  type EndpointBody,
   type EndpointContract,
   type EndpointResponse,
   type ErrorCode,
@@ -20,24 +21,36 @@ export class ApiError extends Error {
 }
 
 export interface ApiClientOptions {
+  /** Put in front of every path. */
   baseUrl: string;
   timeoutMs?: number;
 }
+
+/** An endpoint with a body cannot be called without one. */
+type RequestArguments<T extends EndpointContract> =
+  EndpointBody<T> extends undefined
+    ? [options?: { signal?: AbortSignal; body?: undefined }]
+    : [options: { signal?: AbortSignal; body: EndpointBody<T> }];
 
 export function createApiClient({ baseUrl, timeoutMs = 20_000 }: ApiClientOptions) {
   return {
     /** Calls an endpoint and returns its validated body. Every failure is an ApiError. */
     async request<T extends EndpointContract>(
       endpoint: T,
-      { signal }: { signal?: AbortSignal } = {},
+      ...[options]: RequestArguments<T>
     ): Promise<EndpointResponse<T>> {
+      const { signal, body: requestBody } = options ?? {};
       const timeout = AbortSignal.timeout(timeoutMs);
       let response: Response;
       let body: unknown;
       try {
-        response = await fetch(new URL(endpoint.path, baseUrl), {
+        response = await fetch(`${baseUrl}${endpoint.path}`, {
           method: endpoint.method,
-          headers: { accept: "application/json" },
+          headers: {
+            accept: "application/json",
+            ...(requestBody !== undefined && { "content-type": "application/json" }),
+          },
+          body: requestBody === undefined ? undefined : JSON.stringify(requestBody),
           signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         });
         const text = await response.text();

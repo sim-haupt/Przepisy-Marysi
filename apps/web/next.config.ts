@@ -1,10 +1,28 @@
 import type { NextConfig } from "next";
 
+/** Address of the API. Read here, on the server, and never sent to the browser. */
+function apiUrl(): string {
+  const value = process.env.API_URL ?? "";
+  const url = URL.canParse(value) ? new URL(value) : undefined;
+  const isLocal = url?.hostname === "localhost" || url?.hostname === "127.0.0.1";
+  if (url?.origin !== value || !(url.protocol === "https:" || isLocal)) {
+    throw new Error(
+      "API_URL must be the address of the API, such as https://api.example.com, " +
+        "with https and without a path. See apps/web/.env.example.",
+    );
+  }
+  return value;
+}
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Instructions for coding agents live in the AGENTS.md at the repository root.
   agentRules: false,
   transpilePackages: ["@przepisy/shared"],
+  // The browser reaches the API only through this address, so the session cookie belongs
+  // to the site itself. docs/AUTHORIZATION.md explains why that matters.
+  rewrites: () =>
+    Promise.resolve([{ source: "/api/:path*", destination: `${apiUrl()}/:path*` }]),
   headers: () =>
     Promise.resolve([
       {

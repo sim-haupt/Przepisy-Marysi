@@ -1,4 +1,4 @@
-import { healthEndpoint } from "@przepisy/shared";
+import { activateDeviceEndpoint, healthEndpoint } from "@przepisy/shared";
 import { describe, expect, it, vi } from "vitest";
 import { createApiClient } from "./client";
 
@@ -16,8 +16,25 @@ describe("api client", () => {
     const fetchMock = stubFetch(() => Promise.resolve(Response.json(healthy)));
     await expect(client.request(healthEndpoint)).resolves.toEqual(healthy);
     expect(fetchMock).toHaveBeenCalledWith(
-      new URL("http://api.test/health"),
+      "http://api.test/health",
       expect.objectContaining({ method: "GET" }),
+    );
+  });
+
+  it("sends a body as JSON", async () => {
+    const answer = { status: "authorized" };
+    const fetchMock = stubFetch(() => Promise.resolve(Response.json(answer)));
+    const body = { token: "a".repeat(43) };
+    await client.request(activateDeviceEndpoint, { body });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://api.test/device-session",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify(body),
+        headers: expect.objectContaining({
+          "content-type": "application/json",
+        }) as unknown,
+      }),
     );
   });
 

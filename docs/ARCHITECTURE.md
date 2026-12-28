@@ -4,15 +4,17 @@
 
 ```
 Browser ── HTTPS ──► apps/web   Next.js, on Vercel
-   │
-   └────── REST ───► apps/api   Fastify, on Railway
+                        │  /api/* is passed on
+                        ▼
+                     apps/api   Fastify, on Railway
                         ├──► PostgreSQL on Railway     (packages/database)
                         ├──► private S3 storage        (planned)
                         └──► OpenAI API                (planned)
 ```
 
-The browser calls the API directly. Only the API holds credentials and reaches the
-database, storage and OpenAI.
+The browser uses one address for the pages and the API. Only the API holds credentials and
+reaches the database, storage and OpenAI. It answers only authorized devices:
+[AUTHORIZATION.md](AUTHORIZATION.md) explains how.
 
 ## Repository
 
@@ -47,8 +49,8 @@ export const healthEndpoint = defineEndpoint({
 - The web app calls `api.request(healthEndpoint)`. The result is typed and validated again
   on arrival. TanStack Query handles caching, loading states and retries.
 
-Contracts cover only `GET` without parameters so far. The first phase that needs request
-bodies or path parameters extends `EndpointContract` and the client together.
+Contracts cover `GET`, and `POST` with a body. The first phase that needs path parameters or
+other methods extends `EndpointContract` and the client together.
 
 ### Validation
 
@@ -76,7 +78,7 @@ Every failed API response has the same shape:
 
 The API writes JSON lines with Pino, and readable text in development. Each request gets an
 id, which is also sent as the `x-request-id` header and in error bodies. Authorization
-headers and cookies are redacted. `console` is a lint error.
+headers and cookies are redacted. Request bodies are never logged. `console` is a lint error.
 
 ### Environment variables
 
@@ -85,8 +87,9 @@ headers and cookies are redacted. `console` is a lint error.
 | `.env`                | `apps/api`, `packages/database` | yes              |
 | `apps/web/.env.local` | `apps/web`                      | never            |
 
-Both apps validate their variables with `parseEnv`. The API refuses to start and the web
-build stops when one is missing or wrong. The message names the variable but not its value.
+The API validates its variables with `parseEnv`, and `next.config.ts` checks the only one of
+the web app. The API refuses to start and the web build stops when one is missing or wrong.
+The message names the variable but not its value.
 `.env.example` and `apps/web/.env.example` describe every variable.
 
 ### Database
@@ -102,14 +105,15 @@ first query, so the API starts without a database and recovers when the database
 
 ## Tests
 
-| Kind        | Tool       | Location                                               | Needs PostgreSQL |
-| ----------- | ---------- | ------------------------------------------------------ | ---------------- |
-| Unit        | Vitest     | `test/` in each package, beside the code in `apps/web` | no               |
-| Integration | Vitest     | `packages/database/test/integration`                   | yes              |
-| End to end  | Playwright | `apps/web/e2e`                                         | yes              |
+| Kind        | Tool       | Location                                                 | Needs PostgreSQL |
+| ----------- | ---------- | -------------------------------------------------------- | ---------------- |
+| Unit        | Vitest     | `test/` in each package, beside the code in `apps/web`   | no               |
+| Integration | Vitest     | `test/integration` in `packages/database` and `apps/api` | yes              |
+| End to end  | Playwright | `apps/web/e2e`                                           | yes              |
 
 End-to-end tests run against the production builds at desktop and phone size in Chromium.
-They include an automated accessibility check with axe.
+They include an automated accessibility check with axe. `e2e/fixtures.ts` provides a browser
+that is already authorized. Tests that need a new visitor import from Playwright directly.
 
 ## Deployment
 
@@ -128,12 +132,16 @@ services.
 
 **Vercel, web app** (root directory: `apps/web`)
 
-| Setting   | Value                                                                                                                                 |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Framework | Next.js, with default commands                                                                                                        |
-| Variables | `NEXT_PUBLIC_API_URL` (address of the API), `ENABLE_EXPERIMENTAL_COREPACK=1` so that Vercel uses the pnpm version from `package.json` |
+| Setting   | Value                                                                                                                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Framework | Next.js, with default commands                                                                                            |
+| Variables | `API_URL` (address of the API), `ENABLE_EXPERIMENTAL_COREPACK=1` so that Vercel uses the pnpm version from `package.json` |
 
-Changing `NEXT_PUBLIC_API_URL` requires a new build.
+Changing `API_URL` requires a new build. Run one instance of the API: rate limits are counted
+in its memory.
 
-Until private device authorization exists, anyone who knows the API address can call it. Do
-not put real recipes in a deployed version before that phase.
+Preview deployments on Vercel have their own addresses. Activation and changes work there only
+if the address is in `WEB_ORIGIN`. Do not connect previews to the database with real recipes.
+
+After the first deployment, authorize a device as described in
+[AUTHORIZATION.md](AUTHORIZATION.md).

@@ -5,13 +5,6 @@ import { fileURLToPath } from "node:url";
 import type { TestProject } from "vitest/node";
 import { createDatabase } from "../../src";
 
-declare module "vitest" {
-  interface ProvidedContext {
-    /** A database with all migrations applied. Test files copy it and never change it. */
-    templateUrl: string;
-  }
-}
-
 const packageDir = fileURLToPath(new URL("../..", import.meta.url));
 const envFile = fileURLToPath(new URL("../../../../.env", import.meta.url));
 

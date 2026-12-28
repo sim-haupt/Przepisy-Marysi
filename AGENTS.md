@@ -14,6 +14,7 @@ Read these files first:
 3. [docs/PROGRESS.md](docs/PROGRESS.md): what exists, what is verified, what comes next
 4. [docs/DECISIONS.md](docs/DECISIONS.md): why things are the way they are
 5. [docs/DATABASE.md](docs/DATABASE.md): tables, data rules and the access layer
+6. [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md): who may open the cookbook, and how
 
 ## Rules
 
@@ -41,9 +42,12 @@ Read these files first:
 
 **Security and integrations**
 
-- Never expose secrets to the frontend. `apps/web` may read only `NEXT_PUBLIC_*` variables,
-  and those must not hold secrets. Storage, OpenAI and the database are used only by
-  `apps/api`.
+- Never expose secrets to the frontend. `apps/web` has no secrets, and its only variable is
+  the address of the API. Storage, OpenAI and the database are used only by `apps/api`.
+- API routes are closed to unauthorized devices by default. Do not mark a route as `public`
+  unless it reveals nothing private. Never let a shared cache store an answer.
+- Pages with recipes belong in `apps/web/src/app/(private)`, and private data comes only from
+  the API.
 - Never commit secrets or real family recipes and photographs.
 - Never replace working integrations with mock implementations. Fakes belong in tests.
 

@@ -3,6 +3,13 @@ import type { NewMediaAsset, RecipeContent } from "@przepisy/shared";
 import { afterAll, beforeAll, inject } from "vitest";
 import { createDatabase, type Database } from "../../src";
 
+declare module "vitest" {
+  interface ProvidedContext {
+    /** A database with all migrations applied. Test files copy it and never change it. */
+    templateUrl: string;
+  }
+}
+
 /**
  * Gives a test file its own copy of the migrated database. Call it once per file, and
  * use `db.client` inside tests.

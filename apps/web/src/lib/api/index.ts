@@ -1,4 +1,4 @@
-import { env } from "@/env";
 import { createApiClient } from "./client";
 
-export const api = createApiClient({ baseUrl: env.NEXT_PUBLIC_API_URL });
+/** next.config.ts passes this path on to the API. */
+export const api = createApiClient({ baseUrl: "/api" });
