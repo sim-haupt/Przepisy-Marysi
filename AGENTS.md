@@ -15,6 +15,7 @@ Read these files first:
 4. [docs/DECISIONS.md](docs/DECISIONS.md): why things are the way they are
 5. [docs/DATABASE.md](docs/DATABASE.md): tables, data rules and the access layer
 6. [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md): who may open the cookbook, and how
+7. [docs/DESIGN.md](docs/DESIGN.md): colours, type, components and how to use them
 
 ## Rules
 
@@ -32,6 +33,8 @@ Read these files first:
   descriptions and labels read by screen readers.
 - When goals conflict, follow the order of priorities in `docs/PRODUCT.md`. Simplicity
   comes first.
+- Build screens from `apps/web/src/components/ui` and the tokens in `docs/DESIGN.md`. Sizes are
+  in rem, so that the text size setting reaches them.
 - Never change or delete an original photograph as a side effect of another action.
 
 **Data**

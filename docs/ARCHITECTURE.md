@@ -98,6 +98,19 @@ The message names the variable but not its value.
 first query, so the API starts without a database and recovers when the database returns.
 [DATABASE.md](DATABASE.md) describes the tables, their rules and the access functions.
 
+### Interface
+
+`apps/web/src/components/ui` holds the reusable components, and `src/app/tokens.css` the colours
+and the text size setting. [DESIGN.md](DESIGN.md) describes both. Components that know the
+cookbook or the API stay one level up, in `src/components`.
+
+Appearance and text size are saved in `localStorage` on each device. A small script inside the
+page (`src/lib/apply-display-preferences.ts`) applies them before the first drawing, so the page
+never flashes in the wrong colours. If a Content Security Policy is added, it has to allow this
+script.
+
+Files named `page.dev.tsx` are pages only in `next dev`. The design system preview is one.
+
 ### Health
 
 `GET /health` runs a query. It answers 200 when the database responds, and 503 with
@@ -112,6 +125,7 @@ first query, so the API starts without a database and recovers when the database
 | End to end  | Playwright | `apps/web/e2e`                                           | yes              |
 
 End-to-end tests run against the production builds at desktop and phone size in Chromium.
+The tests of the design system use `next dev` on port 3001, where the preview page exists.
 They include an automated accessibility check with axe. `e2e/fixtures.ts` provides a browser
 that is already authorized. Tests that need a new visitor import from Playwright directly.
 

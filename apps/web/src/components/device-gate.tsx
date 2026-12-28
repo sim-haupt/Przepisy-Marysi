@@ -1,12 +1,12 @@
 "use client";
 
-import { CircleAlert, RotateCw } from "lucide-react";
 import type { ReactNode } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import { isNotAuthorized, useDeviceSession } from "@/lib/device-session";
-import { Button } from "./button";
 import { OpeningMessage } from "./opening-message";
 import { PrivateNotice } from "./private-notice";
+import { Button } from "./ui/button";
+import { ErrorMessage } from "./ui/feedback";
 
 /**
  * Shows the cookbook on an authorized device and a short notice on any other. This is only
@@ -21,15 +21,14 @@ export function DeviceGate({ children }: { children: ReactNode }) {
   if (!error) return <OpeningMessage />;
 
   return (
-    <div className="flex flex-col items-start gap-5">
-      <p role="alert" className="flex items-start gap-3">
-        <CircleAlert aria-hidden className="mt-0.5 size-7 shrink-0 text-accent" />
-        {errorMessage(error)}
-      </p>
-      <Button disabled={isFetching} onClick={() => void refetch()}>
-        <RotateCw aria-hidden className="size-6" />
-        Spróbuj ponownie
-      </Button>
-    </div>
+    <ErrorMessage
+      action={
+        <Button icon="retry" pending={isFetching} onClick={() => void refetch()}>
+          Spróbuj ponownie
+        </Button>
+      }
+    >
+      {errorMessage(error)}
+    </ErrorMessage>
   );
 }

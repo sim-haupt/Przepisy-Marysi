@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Instructions for coding agents live in the AGENTS.md at the repository root.
   agentRules: false,
+  experimental: { agentUpgrade: false },
+  // Files named "page.dev.tsx" are pages in `next dev` only. A production build ignores them.
+  pageExtensions:
+    process.env.NODE_ENV === "development" ? ["dev.tsx", "tsx", "ts"] : ["tsx", "ts"],
   transpilePackages: ["@przepisy/shared"],
   // The browser reaches the API only through this address, so the session cookie belongs
   // to the site itself. docs/AUTHORIZATION.md explains why that matters.

@@ -9,16 +9,17 @@ Update this file at the end of every phase.
 | 1     | Foundation, architecture and development infrastructure                                 | Done    |
 | 2     | Database schema, data integrity, migrations and access layer                            | Done    |
 | 3     | Private device authorization                                                            | Done    |
-| 4     | Design system, manual recipe creation and editing, 30-day trash                         | Planned |
-| 5     | Private photo storage, preservation of original photographs                             | Planned |
-| 6     | Recipe recognition, multiple photographs and recipes, translation, review before saving | Planned |
-| 7     | Categories, tags, favourites, search, filters and sorting                               | Planned |
-| 8     | Ingredient checklists, timers, text-to-speech, wake lock, printing                      | Planned |
-| 9     | Dark mode, adjustable text size, offline access                                         | Planned |
-| 10    | Optional AI-generated dish photographs                                                  | Planned |
-| 11    | Backup and restoration, final accessibility and reliability review                      | Planned |
+| 4     | Design system, dark mode, text size, reusable components                                | Done    |
+| 5     | Manual recipe creation and editing, 30-day trash                                        | Planned |
+| 6     | Private photo storage, preservation of original photographs                             | Planned |
+| 7     | Recipe recognition, multiple photographs and recipes, translation, review before saving | Planned |
+| 8     | Categories, tags, favourites, search, filters and sorting                               | Planned |
+| 9     | Ingredient checklists, timers, text-to-speech, wake lock, printing                      | Planned |
+| 10    | Offline access                                                                          | Planned |
+| 11    | Optional AI-generated dish photographs                                                  | Planned |
+| 12    | Backup and restoration, final accessibility and reliability review                      | Planned |
 
-The order of phases 4 to 11 is a proposal. The prompt for each phase decides what is built.
+The order of phases 5 to 12 is a proposal. The prompt for each phase decides what is built.
 
 ## Phase 1: foundation (2026-12-28)
 
@@ -134,3 +135,41 @@ Run on Linux with Node.js 24 and PostgreSQL 16:
   routes are protected without extra code.
 - Revoking cannot delete data from a device that is offline. Nothing is stored offline yet.
 - Rate limits assume one API instance and restart with it.
+
+## Phase 4: design system (2026-12-28)
+
+### Built
+
+- Colour tokens for a light and a dark theme, with a variant for devices that ask for more contrast
+- Lora and Atkinson Hyperlegible, a type scale in rem, and one icon for each meaning
+- The settings "Jasny / Ciemny / Jak w telefonie" and "Standardowa / Duża / Bardzo duża", saved on
+  the device and applied to the whole app
+- Reusable components in `apps/web/src/components/ui`
+- A development-only preview at `/design-system` with invented recipes
+- The existing pages (activation, private notice, errors, start page) in the new look
+- [DESIGN.md](DESIGN.md)
+
+### Verified
+
+Run on Linux with Node.js 24 and PostgreSQL 16:
+
+- Formatting, lint, type checking and both production builds
+- 63 unit tests, 108 integration tests and 33 end-to-end tests in Chromium
+- The preview in both themes and all three text sizes, at 320, 390 and 820 px: no automatically
+  detectable accessibility problem, nothing wider than the screen, no target below 48 px
+- Contrast of every used pair of colours, in both themes and with more contrast
+- Keyboard use of dialogs, focus, reduced motion, and the 404 answer in a production build
+- By eye: screenshots of the preview at 360 and 768 px in both themes and all text sizes, and of
+  the open dialogs, sheet and toast in four of these combinations
+
+### Not verified
+
+- Screen readers (TalkBack, VoiceOver) with a person listening
+- Safari, Firefox, real phones and tablets, and Windows high contrast mode
+- Whether the intended user finds the text sizes and words comfortable
+
+### Known limitations
+
+- No page of the app shows `DisplaySettings` yet, because there is no settings screen. Until then
+  the app follows the device and uses the standard text size.
+- `ErrorMessage`, `EmptyState` and the forms have no real data behind them yet.

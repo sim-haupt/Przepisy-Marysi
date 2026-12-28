@@ -8,9 +8,11 @@ import { api } from "@/lib/api";
 import { errorMessage } from "@/lib/api/error-messages";
 import { ApiError } from "@/lib/api/client";
 import { DEVICE_SESSION_KEY, useDeviceSession } from "@/lib/device-session";
-import { Button } from "./button";
 import { OpeningMessage } from "./opening-message";
 import { PrivateNotice } from "./private-notice";
+import { Button } from "./ui/button";
+import { ErrorMessage } from "./ui/feedback";
+import { AppTitle, PageHeading } from "./ui/headings";
 
 /**
  * Takes the token out of the address, and out of the browser history with it. Returns
@@ -69,7 +71,7 @@ export function ActivateDevice() {
   if (isUnusable) {
     return (
       <div role="alert">
-        <h1 className="font-heading text-4xl">Ten link już nie działa</h1>
+        <PageHeading>Ten link już nie działa</PageHeading>
         <p className="mt-6">Poproś o nowy link aktywacyjny.</p>
       </div>
     );
@@ -77,20 +79,17 @@ export function ActivateDevice() {
 
   return (
     <>
-      <h1 className="font-heading text-4xl">Przepisy Marysi</h1>
+      <AppTitle>Przepisy Marysi</AppTitle>
       <p className="mt-6 mb-10">
         Naciśnij przycisk, aby otwierać książkę kucharską na tym urządzeniu.
       </p>
-      <Button
-        disabled={activation.isPending}
-        onClick={() => activation.mutate({ token })}
-      >
+      <Button pending={activation.isPending} onClick={() => activation.mutate({ token })}>
         Otwórz książkę
       </Button>
       {activation.error && (
-        <p role="alert" className="mt-6">
-          {errorMessage(activation.error)}
-        </p>
+        <div className="mt-6">
+          <ErrorMessage>{errorMessage(activation.error)}</ErrorMessage>
+        </div>
       )}
     </>
   );

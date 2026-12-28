@@ -1,26 +1,154 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
-@theme {
-  --color-paper: #fdf9f1;
-  --color-ink: #2c2420;
-  --color-accent: #9a3412;
-  --color-accent-strong: #7c2d12;
-  --color-success: #2f6b2f;
-  --font-heading: Georgia, "Times New Roman", serif;
+/*
+ * "initial" removes the default palette and scales of Tailwind, so that only the values of
+ * the design system exist. A class such as "text-sm" or "bg-gray-100" does nothing.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-soft: var(--soft);
+  --color-soft-hover: var(--soft-hover);
+  --color-border: var(--border);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-on-destructive: var(--on-destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-overlay: var(--overlay);
+
+  --font-*: initial;
+  --font-heading: var(--font-lora), Georgia, serif;
+  --font-sans: var(--font-atkinson), Verdana, sans-serif;
+
+  --text-*: initial;
+  --text-app-title: 2rem;
+  --text-app-title--line-height: 1.2;
+  --text-page: clamp(1.75rem, 1.5rem + 1.25vw, 2.125rem);
+  --text-page--line-height: 1.25;
+  --text-section: 1.5rem;
+  --text-section--line-height: 1.3;
+  --text-recipe: 1.375rem;
+  --text-recipe--line-height: 1.3;
+  --text-instruction: 1.3125rem;
+  --text-instruction--line-height: 1.65;
+  --text-body: 1.1875rem;
+  --text-body--line-height: 1.6;
+  --text-button: 1.1875rem;
+  --text-button--line-height: 1.3;
+  --text-label: 1.125rem;
+  --text-label--line-height: 1.4;
+  --text-secondary: 1.0625rem;
+  --text-secondary--line-height: 1.5;
+  --text-initial: 3.5rem;
+  --text-initial--line-height: 1;
+
+  --radius-*: initial;
+  --radius-mark: 0.5rem;
+  --radius-image: 0.625rem;
+  --radius-control: 1rem;
+  --radius-panel: 1.5rem;
+
+  --shadow-*: initial;
 }
 
 @layer base {
   html {
-    /* A percentage keeps the text size chosen in the browser settings. */
-    font-size: 125%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   body {
-    @apply bg-paper font-sans leading-relaxed text-ink;
+    @apply bg-background font-sans text-body text-text;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 3px solid var(--primary);
     outline-offset: 3px;
+  }
+
+  /* The page behind an open dialog stays where it is. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  /* A focused control must not end up under a notification. */
+  html:has([data-toast]) {
+    scroll-padding-bottom: 12rem;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* A page of a squared school notebook with its margin. Only for things not filled in yet. */
+@utility notebook-page {
+  position: relative;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--paper-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--paper-line) 1px, transparent 1px);
+  background-size: 0.875rem 0.875rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 1.75rem;
+    width: 2px;
+    background-color: var(--accent);
+  }
+}
+
+@utility animate-sheet {
+  animation: sheet-in 220ms ease-out;
+}
+
+@utility animate-appear {
+  animation: appear 160ms ease-out;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(3rem);
+    opacity: 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
   }
 }
