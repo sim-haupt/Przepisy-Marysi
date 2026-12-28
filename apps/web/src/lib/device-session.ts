@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { api } from "./api";
 import { ApiError } from "./api/client";
+import { removeAllTimers } from "./cooking/timers";
 import { removeAllDrafts } from "./recipe-drafts";
 
 export const DEVICE_SESSION_KEY = ["device-session"];
@@ -47,6 +48,7 @@ export function createQueryClient(): QueryClient {
       // its stored recipes here too.
       queryClient.removeQueries({ predicate: (query) => !isSessionKey(query.queryKey) });
       removeAllDrafts();
+      removeAllTimers();
     } else {
       void queryClient.invalidateQueries({ queryKey: DEVICE_SESSION_KEY });
     }

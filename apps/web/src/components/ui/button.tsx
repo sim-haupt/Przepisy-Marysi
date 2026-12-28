@@ -77,6 +77,27 @@ export function Button({
   );
 }
 
+/** An action with words that lies on a photograph. */
+export function PhotoButton({
+  icon,
+  children,
+  ...props
+}: { icon: IconName; children: ReactNode } & Omit<
+  ComponentProps<"button">,
+  "className" | "style"
+>) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={`${BASE} min-h-12 surface-photo px-5 py-2 font-normal text-ink hover:bg-surface-solid active:bg-surface-solid`}
+    >
+      <Icon name={icon} />
+      <span className="min-w-0">{children}</span>
+    </button>
+  );
+}
+
 /** Looks like a button and leads to another page. */
 export function ButtonLink({
   variant = "primary",
@@ -105,6 +126,35 @@ type IconButtonProps = Omit<
   labelHidden?: boolean;
 };
 
+/**
+ * One of the four controls in a bar above the navigation. Where their words do not fit side by side,
+ * only the pictures stay, because a second row would hide the page. Needs a `@container`.
+ */
+export function BarButton({
+  icon,
+  label,
+  onClick,
+  ...props
+}: Omit<IconButtonProps, "about" | "labelHidden">) {
+  return (
+    <button
+      type="button"
+      {...props}
+      aria-label={label}
+      title={label}
+      onClick={props["aria-disabled"] === true ? undefined : onClick}
+      className={CAPTIONED}
+    >
+      <span className={CIRCLE}>
+        <Icon name={icon} />
+      </span>
+      <span aria-hidden className="hidden @min-[20rem]:inline">
+        {label}
+      </span>
+    </button>
+  );
+}
+
 const CAPTIONED =
   "group inline-flex min-w-16 cursor-pointer flex-col items-center gap-1 rounded-control px-1 py-1 text-small text-ink disabled:cursor-not-allowed disabled:text-ink-muted aria-disabled:cursor-not-allowed aria-disabled:text-ink-muted";
 
@@ -120,12 +170,15 @@ export function IconButton({
   label,
   about,
   labelHidden = false,
+  onClick,
   ...props
 }: IconButtonProps) {
+  const isDisabled = props["aria-disabled"] === true;
   return (
     <button
       type="button"
       {...props}
+      onClick={isDisabled ? undefined : onClick}
       aria-label={about ? `${label}: ${about}` : labelHidden ? label : undefined}
       className={labelHidden ? BARE : CAPTIONED}
     >

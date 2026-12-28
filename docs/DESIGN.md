@@ -136,7 +136,7 @@ lighter on a dark device. No gradients, no shadows, no subtitle.
 - **The capsule** (`AppNavigation`) floats at the bottom on every device: Przepisy, Ulubione, Dodaj,
   Więcej, always all four and always in this order. The current one is an olive pill with its name, the
   others are round. From the text size "Duża", all four show their names below the icons.
-- It measures its own height (`--navigation-height`), so that no content, save button or notification
+- `AppShell` measures its height (`--navigation-height`), so that no content, save button or notification
   is hidden behind it. While the keyboard of a phone is open it is not there (`watch-keyboard.ts`).
 - **`AppHeader`** is on the three pages without a page behind them: logo, name and "Aa".
 - **`TopBar`** is on all others: the round button "Wstecz", where the page belongs, and round controls.
@@ -168,14 +168,24 @@ first letter of the name.
 - Each step has its own surface with its number in a circle: 01, 02, 03.
 - From 44rem of width, ingredients take 42% and steps 58%. With larger text it returns to one column.
 
-**Prepared, but not built.** The mockups also show cooking tools that the app does not have yet. When
-they are built, they belong here:
+**Cooking tools.** They are on the same page, and none of them is in the way of the text.
 
-- "Czytaj na głos": on a phone a `surface-photo` pill in the lower left corner of the photograph, and
-  below the title when there is none. From 44rem a primary button beside the title.
+- "Czytaj na głos": on a phone a `PhotoButton` in the lower left corner of the photograph, and below
+  the title when there is none. From 44rem a primary button beside the title. It asks what to read.
 - "Nie wygaszaj ekranu": a `Switch` in one `surface-default` row below the title.
-- Timers: small olive pills inside the text of a step.
-- Printing and deleting: beside "Popraw przepis" at the end of the page.
+- "Uruchom minutnik — 30 min": a secondary button below the text of its step. A running timer takes its
+  place, with the time that is left and its controls.
+- The step that is being read has an olive edge and a loudspeaker in place of its number.
+- "Drukuj przepis": beside "Popraw przepis" at the end of the page. Deleting belongs there, too.
+
+**Bars above the navigation** (`CookingDock`). A running timer is there on every page, and the controls
+of the voice while it reads. Each is one `surface-panel`. When four words do not fit side by side, for
+example with larger text on a phone, `BarButton` shows only the pictures, because a second row would hide
+the recipe. On a phone on its side, the bars lie beside the navigation. All measure into
+`--navigation-height`.
+
+**Paper** (`src/app/print.css`) is the one place without tokens: black on white, in points, whatever the
+theme and the text size are.
 
 ## Search and filters
 
@@ -198,44 +208,46 @@ moves.
 
 All are in `apps/web/src/components/ui`.
 
-| Need                             | Use                                                                          |
-| -------------------------------- | ---------------------------------------------------------------------------- |
-| The main action, once per screen | `Button`                                                                     |
-| Other actions                    | `Button variant="secondary"`, `"text"` for the least important               |
-| Deleting                         | `Button variant="destructive"` in a question, `"destructive-soft"` on a page |
-| Going to another page            | `ButtonLink`                                                                 |
-| A round control without a word   | `RoundButton`, `RoundLink`                                                   |
-| A small action with a picture    | `IconButton`                                                                 |
-| Saving a file on the device      | `IconDownloadLink`                                                           |
-| Typing                           | `TextInput`, `TextArea`, `SearchInput`                                       |
-| One of many                      | `Select`                                                                     |
-| One of a few                     | `RadioGroup`                                                                 |
-| An ingredient or a step          | `TextArea`, with `compact` for one line and an X in its `corner`             |
-| A whole text to paste            | `TextArea` with `large`                                                      |
-| Saving a long form               | `ActionBar` around the `Button`, always in view                              |
-| Yes or no, saved later           | `Checkbox`                                                                   |
-| On or off, at once               | `Switch`                                                                     |
-| Choosing several                 | `FilterChip` in a `ChipList`                                                 |
-| Choosing one view                | `TabChip`                                                                    |
-| A tag or a chosen filter         | `TagChip`, with `onRemove` to take it away                                   |
-| An existing tag to add           | `SuggestionChip`                                                             |
-| A recipe in a list               | `RecipeCard`, `RecipeCardSkeleton` while loading                             |
-| Marking a favourite              | `FavouriteButton`                                                            |
-| A photograph                     | `RecipeImage`, which falls back to a plate with the first letter             |
-| Headings                         | `AppTitle`, `PageHeading`, `RecipeTitle`, `SectionHeading`                   |
-| A short task                     | `Dialog`                                                                     |
-| Looking at one thing closely     | `FullscreenDialog`                                                           |
-| Settings that apply at once      | `BottomSheet`, which is in the middle of screens from 48rem                  |
-| A question before something big  | `ConfirmDialog`                                                              |
-| Good news                        | `useToast()`                                                                 |
-| A problem                        | `ErrorMessage`                                                               |
-| Waiting                          | `LoadingIndicator`, with `Skeleton` below it                                 |
-| Progress that can be measured    | `ProgressBar`                                                                |
-| Nothing there yet                | `EmptyState`                                                                 |
-| Extra text                       | `ExpandableSection`                                                          |
-| Something uncertain in an import | `DoubtNote` in a `DOUBT_AREA`, in `src/components/recipes/import`            |
-| Appearance and text size         | `DisplaySettings` in `src/components`                                        |
-| A part that is not built yet     | `UnfinishedPage` in `src/components/shell`                                   |
+| Need                                    | Use                                                                          |
+| --------------------------------------- | ---------------------------------------------------------------------------- |
+| The main action, once per screen        | `Button`                                                                     |
+| Other actions                           | `Button variant="secondary"`, `"text"` for the least important               |
+| Deleting                                | `Button variant="destructive"` in a question, `"destructive-soft"` on a page |
+| Going to another page                   | `ButtonLink`                                                                 |
+| A round control without a word          | `RoundButton`, `RoundLink`                                                   |
+| A small action with a picture           | `IconButton`                                                                 |
+| An action with words on a photograph    | `PhotoButton`                                                                |
+| A control in a bar above the navigation | `BarButton`                                                                  |
+| Saving a file on the device             | `IconDownloadLink`                                                           |
+| Typing                                  | `TextInput`, `TextArea`, `SearchInput`                                       |
+| One of many                             | `Select`                                                                     |
+| One of a few                            | `RadioGroup`                                                                 |
+| An ingredient or a step                 | `TextArea`, with `compact` for one line and an X in its `corner`             |
+| A whole text to paste                   | `TextArea` with `large`                                                      |
+| Saving a long form                      | `ActionBar` around the `Button`, always in view                              |
+| Yes or no, saved later                  | `Checkbox`                                                                   |
+| On or off, at once                      | `Switch`                                                                     |
+| Choosing several                        | `FilterChip` in a `ChipList`                                                 |
+| Choosing one view                       | `TabChip`                                                                    |
+| A tag or a chosen filter                | `TagChip`, with `onRemove` to take it away                                   |
+| An existing tag to add                  | `SuggestionChip`                                                             |
+| A recipe in a list                      | `RecipeCard`, `RecipeCardSkeleton` while loading                             |
+| Marking a favourite                     | `FavouriteButton`                                                            |
+| A photograph                            | `RecipeImage`, which falls back to a plate with the first letter             |
+| Headings                                | `AppTitle`, `PageHeading`, `RecipeTitle`, `SectionHeading`                   |
+| A short task                            | `Dialog`                                                                     |
+| Looking at one thing closely            | `FullscreenDialog`                                                           |
+| Settings that apply at once             | `BottomSheet`, which is in the middle of screens from 48rem                  |
+| A question before something big         | `ConfirmDialog`                                                              |
+| Good news                               | `useToast()`                                                                 |
+| A problem                               | `ErrorMessage`                                                               |
+| Waiting                                 | `LoadingIndicator`, with `Skeleton` below it                                 |
+| Progress that can be measured           | `ProgressBar`                                                                |
+| Nothing there yet                       | `EmptyState`                                                                 |
+| Extra text                              | `ExpandableSection`                                                          |
+| Something uncertain in an import        | `DoubtNote` in a `DOUBT_AREA`, in `src/components/recipes/import`            |
+| Appearance and text size                | `DisplaySettings` in `src/components`                                        |
+| A part that is not built yet            | `UnfinishedPage` in `src/components/shell`                                   |
 
 Behaviour that is easy to break:
 

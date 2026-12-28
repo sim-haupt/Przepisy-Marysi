@@ -62,10 +62,12 @@ When two goals conflict, the higher one wins.
 ### Cooking
 
 - Ingredients as plain text, one on each line, exactly as they were written
-- Cooking timers
-- Polish text-to-speech
+- Cooking timers for the times that a step names
+- Polish text-to-speech with the voice of the device, never a paid service
 - Screen wake lock
-- Printing
+- Printing on A4, with or without the photograph
+
+All of these are on the page of the recipe. There is no separate cooking mode.
 
 ### Comfort
 

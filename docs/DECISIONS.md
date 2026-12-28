@@ -435,3 +435,37 @@ in the row therefore replaces the choice. The panel "Filtry" still combines cate
 
 2026-12-28. No browser says that its keyboard is open. `watch-keyboard.ts` compares the visible height
 with the largest one while a text field has the focus. A mistake would only show or hide the navigation.
+
+## 072: A timer is only the moment when it ends
+
+2026-12-28. Counting down would be wrong as soon as a phone sleeps. The end is saved in `localStorage`, so
+a timer is right again after a reload, and a page that was closed says when the time was up.
+
+No website can ring while the phone sleeps. Push messages could, but they need a server, a permission and
+on an iPhone an installed app. The page says plainly that the alarm may stay silent.
+
+## 073: A missing timer is better than a wrong one
+
+2026-12-28. `findDurations` needs a unit of time beside the number. It leaves out "co 10 minut", "10 minut
+przed końcem" and "20 minut na każdy kilogram", where a timer would mislead, and everything over 24 hours.
+
+## 074: Pausing the voice means stopping it
+
+2026-12-28. `speechSynthesis.pause()` does not work on Android. The reader stops, remembers the sentence and
+starts it again. Texts go to the voice sentence by sentence, because Chrome falls silent in long ones.
+Without a Polish voice nothing is read, since another one would read nonsense. A voice on the device
+itself is preferred. Some voices of Chrome on computers are online, and then the browser sends them the text.
+
+## 075: The switch for the screen shows what the device does
+
+2026-12-28. "Nie wygaszaj ekranu" is on only while the device has granted it. It ends with the recipe, and is
+not remembered, so that no phone stays lit by surprise.
+
+## 076: An alarm pauses the voice
+
+2026-12-28. Both at once cannot be understood. "Kontynuuj" goes on with the same sentence.
+
+## 077: Paper gets its own copy of the recipe
+
+2026-12-28. Hiding parts of the page for print would depend on every later change of it. A plain copy is
+put beside the app when printing starts, and `print.css` shows only this one. A photograph is loaded for it only when it was chosen.

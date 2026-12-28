@@ -2,19 +2,30 @@
 
 import { type ReactNode, useEffect } from "react";
 import { watchKeyboard } from "@/lib/watch-keyboard";
+import { useMeasuredHeight } from "@/lib/use-measured-height";
+import { CookingDock } from "../recipes/cooking/cooking-dock";
 import { AppHeader } from "./app-header";
 import { AppNavigation } from "./app-navigation";
 
 /** Surrounds every page of the cookbook. Its widest content is four recipe cards. */
 export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => watchKeyboard(), []);
+  // Notifications and the scroll position of a focused control keep clear of it.
+  const bottom = useMeasuredHeight<HTMLDivElement>("--navigation-height");
   return (
     <div className="flex min-h-dvh flex-col">
       <div className="mx-auto w-full max-w-[80rem] grow pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-8 pl-[max(1rem,env(safe-area-inset-left))] md:px-8 md:pt-6">
         <AppHeader />
         <main>{children}</main>
       </div>
-      <AppNavigation />
+      {/* Only what lies in it can be pressed. The page stays usable beside it. */}
+      <div
+        ref={bottom}
+        className="pointer-events-none sticky bottom-0 z-10 flex flex-col items-center gap-2 px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] *:pointer-events-auto in-data-[keyboard]:hidden [@media(max-height:30rem)]:flex-row [@media(max-height:30rem)]:items-end [@media(max-height:30rem)]:justify-center"
+      >
+        <CookingDock />
+        <AppNavigation />
+      </div>
     </div>
   );
 }

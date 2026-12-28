@@ -184,7 +184,7 @@ test("a recipe is written, saved once and still there after a reload", async ({
     ]);
     await expect(ingredients.getByRole("heading", { name: "Krem" })).toBeVisible();
     await expect(section(page, "Sposób przygotowania").getByRole("listitem")).toHaveText([
-      "01Piec 45 minut.",
+      "01Piec 45 minut.Uruchom minutnik — 45 min",
       "02Ubić krem.",
       "03Wystudzić.",
       /^04Przełożyć kremem\.\s+Podać na zimno\.$/,

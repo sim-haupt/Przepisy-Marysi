@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useMeasuredHeight } from "@/lib/use-measured-height";
 import { Icon, type IconName } from "../ui/icon";
 
 const DESTINATIONS: {
@@ -35,17 +34,13 @@ const LABEL =
 
 export function AppNavigation() {
   const pathname = usePathname();
-  // Notifications and the scroll position of a focused control keep clear of the bar.
-  const bar = useMeasuredHeight<HTMLElement>("--navigation-height");
 
   return (
-    // Only the capsule can be pressed. The page stays usable beside it.
     <nav
-      ref={bar}
       aria-label="Główna nawigacja"
-      className="pointer-events-none sticky bottom-0 z-10 flex justify-center px-3 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] in-data-[keyboard]:hidden"
+      className="flex max-w-full large-text:w-full large-text:max-w-md"
     >
-      <ul className="pointer-events-auto flex gap-1 rounded-full bg-navigation p-1.5 shadow-floating min-[22.5rem]:gap-2 md:gap-3 md:p-2 large-text:w-full large-text:max-w-md large-text:gap-1 large-text:rounded-card">
+      <ul className="flex gap-1 rounded-full bg-navigation p-1.5 shadow-floating min-[22.5rem]:gap-2 md:gap-3 md:p-2 large-text:w-full large-text:gap-1 large-text:rounded-card">
         {DESTINATIONS.map(({ href, label, icon, section }) => {
           const isHere = pathname === href;
           const isActive = isHere || Boolean(section && pathname.startsWith(section));

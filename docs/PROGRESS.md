@@ -20,11 +20,11 @@ Update this file at the end of every phase.
 | 12    | Optional AI-generated dish photographs                                                         | Done    |
 | 13    | Redesign of the whole app from two mockups                                                     | Done    |
 | 14    | 30-day trash                                                                                   | Planned |
-| 15    | Timers, text-to-speech, wake lock, printing                                                    | Planned |
+| 15    | Timers, text-to-speech, wake lock, printing                                                    | Done    |
 | 16    | Offline access                                                                                 | Planned |
 | 17    | Backup and restoration, final accessibility and reliability review                             | Planned |
 
-The order of phases 14 to 17 is a proposal. The prompt for each phase decides what is built.
+The order of the planned phases is a proposal. The prompt for each phase decides what is built.
 
 ## Phase 1: foundation (2026-12-28)
 
@@ -591,3 +591,49 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
 - In the mockups, dishes on small cards have no background. The app shows the photograph as it is,
   because stored copies have no transparency and backgrounds must not be removed.
 - A dish photograph is stored as 4:3, so the wide frame on a tablet shows its middle.
+
+## Phase 15: cooking tools (2026-12-28)
+
+### Built
+
+- Timers for the times in the steps, also "pół godziny" and "1 godzinę i 20 minut", with a choice for
+  ranges. Several at once, with pausing, more and less time, cancelling and "Cofnij". They are above the
+  navigation on every page, survive a reload and ring
+- "Nie wygaszaj ekranu", which is on only while the device really keeps the screen on
+- "Czytaj na głos" with a Polish voice of the device: everything, the ingredients, the steps or one step.
+  The current step is marked. Abbreviations, fractions, temperatures and units become spoken words
+- "Drukuj przepis" on A4, with or without the photograph and the notes
+
+Not built: the checklist of ingredients from the same brief. The redesign of the same day had removed
+checkboxes for good, so the owner has to decide first. Ingredients stay plain text.
+
+### Verified
+
+Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Gateway:
+
+- Formatting, lint, type checking and both production builds
+- 455 unit tests, 282 integration tests and 178 end-to-end tests in Chromium. They use a stand-in for
+  the voice and for the wake lock, and count the tones of the alarm
+- By eye: phone, tablet and a phone on its side, light and dark, 320 px with the largest text
+- By eye: a PDF from Chromium, one page with a photograph and all Polish letters
+
+### Not verified
+
+These need a real phone, best an iPhone and one with Android:
+
+- Whether the alarm is heard, also with the switch for silence, headphones or music
+- What happens to the alarm when the screen is off or another app is open
+- How the Polish voice sounds, whether it says all words well, and whether pausing works
+- Whether the screen really stays on, and what a nearly empty battery does
+- Printing from the phone, and saving as PDF there. Safari may print its own header and footer
+- Safari and Firefox at all
+
+### Known limitations
+
+- A website cannot ring reliably while the phone sleeps. The page says so beside each running timer.
+- After a reload the browser allows sound only after a press. The bar then says "Dotknij, żeby włączyć
+  dźwięk".
+- While a dialog is open, the bar with "Wyłącz" lies behind it. The alarm stops after a minute.
+- Without words for its unit, a time is not found. Neither are "kilka minut", days, or "całą noc".
+- The voice still says some forms wrongly, such as cases that depend on the whole sentence.
+- Where four words do not fit side by side, the controls of the voice are pictures without words.

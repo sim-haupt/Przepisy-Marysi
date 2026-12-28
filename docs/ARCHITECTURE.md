@@ -164,11 +164,26 @@ The components are in `src/components/recipes/form`, and `useSaveRecipe` sends t
 - Validation happens twice: `findErrors` explains problems in Polish, and the API checks
   `recipeInputSchema`.
 
-Places for later phases:
+### Cooking tools
 
-| Phase         | Where                                                                                  |
-| ------------- | -------------------------------------------------------------------------------------- |
-| Cooking tools | `Actions` and `RecipeText` on the recipe page. Ids of ingredients and steps are stable |
+Everything happens in the browser, without a request to the API and without a paid service.
+`src/lib/cooking` holds the rules, `src/components/recipes/cooking` the interface.
+
+| File               | Task                                                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------- |
+| `durations.ts`     | Finds times in the text of a step. Rather finds none than a wrong one                    |
+| `timers.ts`        | The timers of this device, in `localStorage`. A running one is only its end              |
+| `alarm-sound.ts`   | The sound, made with Web Audio                                                           |
+| `wake-lock.ts`     | Keeps the screen on, and knows whether that is true                                      |
+| `spoken-polish.ts` | "1/2 łyż." becomes "pół łyżki", only for the voice                                       |
+| `reader.ts`        | Reads sentence by sentence with `speechSynthesis`                                        |
+| `print-recipe.tsx` | A second, plain version of the recipe beside the app. `src/app/print.css` prints only it |
+
+- Timers and the voice are module stores, so that `CookingDock` in the shell and the recipe page show the
+  same. Leaving the recipe ends the reading and lets the screen go dark. Timers go on.
+- The id of a timer is the step and its time. A corrected time gets a new timer, and the old one stays in
+  the bar until it ends or is cancelled.
+- A device that has lost its access also forgets its timers.
 
 ### Importing a recipe
 

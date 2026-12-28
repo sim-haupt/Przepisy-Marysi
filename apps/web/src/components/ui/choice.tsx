@@ -57,7 +57,9 @@ export function Switch({ label, description, ...props }: ChoiceTexts & InputProp
   const id = useId();
   return (
     <label className={ROW}>
-      <Texts id={id} label={label} description={description} />
+      <span className="flex min-w-0 flex-1 self-center">
+        <Texts id={id} label={label} description={description} />
+      </span>
       <span className="grid shrink-0 items-center">
         <input
           {...props}

@@ -1,0 +1,94 @@
+/*
+ * A recipe on paper: A4, black on white, in points. The recipe page puts a second, plain version of
+ * the recipe beside the app, and only this one is printed. It does not follow the theme or the text
+ * size setting.
+ */
+@page {
+  size: A4;
+  margin: 16mm 18mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff;
+  }
+
+  body::before {
+    display: none;
+  }
+
+  body:has(> [data-print]) > :not([data-print]) {
+    display: none !important;
+  }
+
+  [data-print] {
+    color: #000000;
+    font-size: 12.5pt;
+    line-height: 1.45;
+    letter-spacing: 0;
+    white-space: pre-line;
+    orphans: 3;
+    widows: 3;
+  }
+
+  [data-print] :is(h1, h2, h3) {
+    font-weight: 600;
+    line-height: 1.2;
+    break-after: avoid;
+    break-inside: avoid;
+  }
+
+  [data-print] h1 {
+    margin-bottom: 5mm;
+    font-size: 24pt;
+  }
+
+  [data-print] h2 {
+    margin: 7mm 0 2.5mm;
+    font-size: 15pt;
+  }
+
+  [data-print] h3 {
+    margin-bottom: 1.5mm;
+    font-size: 12.5pt;
+  }
+
+  [data-print] img {
+    display: block;
+    max-width: 95mm;
+    max-height: 70mm;
+    border-radius: 3mm;
+    break-inside: avoid;
+  }
+
+  [data-print] [data-columns] {
+    columns: 2;
+    column-gap: 10mm;
+  }
+
+  [data-print] section + section {
+    margin-top: 4mm;
+  }
+
+  [data-print] :is(li, p) {
+    break-inside: avoid;
+  }
+
+  [data-print] ul li + li {
+    margin-top: 1mm;
+  }
+
+  [data-print] ol {
+    padding-left: 8mm;
+    list-style: decimal;
+  }
+
+  [data-print] ol li {
+    padding-left: 1.5mm;
+  }
+
+  [data-print] :is(ol li + li, p + p) {
+    margin-top: 2.5mm;
+  }
+}

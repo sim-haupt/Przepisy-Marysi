@@ -2,20 +2,26 @@
 
 import type { RecipeDetails } from "@przepisy/shared";
 import { useParams } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
+import { spokenStepId, useReading } from "@/lib/cooking/reader";
 import { photoSources } from "@/lib/photos";
 import { useFavourite, useRecipe } from "@/lib/recipes";
 import { RecipeOriginals } from "../photos/recipe-originals";
 import { AppearanceButton } from "../shell/appearance-button";
 import { TopBar } from "../shell/top-bar";
-import { Button, ButtonLink } from "../ui/button";
+import { Button, ButtonLink, PhotoButton } from "../ui/button";
 import { ChipList, TagChip } from "../ui/chips";
 import { FavouriteButton } from "../ui/favourite-button";
 import { ErrorMessage, LoadingIndicator } from "../ui/feedback";
 import { FieldError } from "../ui/field";
 import { RecipeTitle, SectionHeading } from "../ui/headings";
+import { Icon } from "../ui/icon";
 import { RecipeImage } from "../ui/recipe-image";
+import { KeepScreenOn } from "./cooking/keep-screen-on";
+import { PrintRecipe } from "./cooking/print-recipe";
+import { ReadAloudSheet } from "./cooking/read-aloud";
+import { StepTimers } from "./cooking/step-timers";
 import { UnfinishedEdit } from "./form/edit-recipe";
 
 /** One recipe, to read while cooking. Nothing is folded away. */
@@ -24,6 +30,13 @@ export function RecipePage() {
   // What the list knew is on the screen at once, while the rest is still loading.
   const { data: recipe, summary, error, isFetching, refetch } = useRecipe(id);
   const favourite = useFavourite();
+  const [isChoosingReading, setIsChoosingReading] = useState(false);
+  const readAloud = {
+    icon: "read",
+    "aria-haspopup": "dialog",
+    onClick: () => setIsChoosingReading(true),
+    children: "Czytaj na głos",
+  } as const;
 
   return (
     <div className="@container mx-auto max-w-[64rem]">
@@ -40,28 +53,58 @@ export function RecipePage() {
       <article className="flex flex-col gap-7">
         {summary && (
           <header className="flex flex-col gap-4">
-            <div className="aspect-4/3 overflow-hidden rounded-photo @min-[44rem]:aspect-[2.2]">
+            <div className="relative aspect-4/3 overflow-hidden rounded-photo @min-[44rem]:aspect-[2.2]">
               <RecipeImage
                 title={summary.name}
                 sizes="(min-width: 68rem) 64rem, 100vw"
                 {...(summary.dishPhoto && photoSources(summary.dishPhoto))}
               />
+              {recipe && summary.dishPhoto && (
+                <div
+                  data-read-aloud
+                  className="absolute bottom-3 left-3 @min-[44rem]:hidden"
+                >
+                  <PhotoButton {...readAloud} />
+                </div>
+              )}
             </div>
             {favourite.failedId && (
               <div role="alert">
                 <FieldError>{errorMessage(favourite.error)}</FieldError>
               </div>
             )}
-            <div className="flex flex-col gap-2">
-              <RecipeTitle>{summary.name}</RecipeTitle>
-              <Labels categories={summary.categories} tags={recipe?.tags ?? []} />
+            <div className="flex flex-col items-start gap-4 @min-[44rem]:flex-row @min-[44rem]:justify-between">
+              <div className="flex max-w-full min-w-0 flex-col gap-2">
+                <RecipeTitle>{summary.name}</RecipeTitle>
+                <Labels categories={summary.categories} tags={recipe?.tags ?? []} />
+              </div>
+              {recipe && (
+                <>
+                  <div data-read-aloud className="hidden shrink-0 @min-[44rem]:block">
+                    <Button {...readAloud} />
+                  </div>
+                  {!summary.dishPhoto && (
+                    <div data-read-aloud className="@min-[44rem]:hidden">
+                      <Button variant="secondary" {...readAloud} />
+                    </div>
+                  )}
+                </>
+              )}
             </div>
+            {recipe && <KeepScreenOn key={`screen-${id}`} />}
             <UnfinishedEdit key={id} id={id} />
           </header>
         )}
         {!summary && <h1 className="sr-only">Przepis</h1>}
         {recipe ? (
-          <RecipeText recipe={recipe} />
+          <>
+            <RecipeText recipe={recipe} />
+            <ReadAloudSheet
+              recipe={recipe}
+              open={isChoosingReading}
+              onClose={() => setIsChoosingReading(false)}
+            />
+          </>
         ) : error ? (
           <ErrorMessage
             action={
@@ -122,17 +165,7 @@ function RecipeText({ recipe }: { recipe: RecipeDetails }) {
         <Section id="steps" title="Sposób przygotowania">
           <ol className="flex flex-col gap-2.5">
             {recipe.steps.map((step, index) => (
-              <li
-                key={step.id}
-                className="flex items-start gap-3.5 rounded-tile surface-default p-3 pr-4"
-              >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-small tabular-nums">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <p className="min-w-0 self-center py-1 text-instruction whitespace-pre-line">
-                  {step.text}
-                </p>
-              </li>
+              <Step key={step.id} recipe={recipe} step={step} number={index + 1} />
             ))}
           </ol>
         </Section>
@@ -167,7 +200,7 @@ function RecipeText({ recipe }: { recipe: RecipeDetails }) {
         </Section>
       )}
 
-      {/* What can be done with the whole recipe. Later actions, such as printing, belong here. */}
+      {/* What can be done with the whole recipe. */}
       <div className="flex flex-wrap gap-3 border-t border-divider pt-5">
         <ButtonLink
           variant="secondary"
@@ -176,8 +209,61 @@ function RecipeText({ recipe }: { recipe: RecipeDetails }) {
         >
           Popraw przepis
         </ButtonLink>
+        <PrintRecipe recipe={recipe} />
       </div>
     </>
+  );
+}
+
+/** The step that is being read has an edge and a loudspeaker, and comes into view. */
+function Step({
+  recipe,
+  step,
+  number,
+}: {
+  recipe: RecipeDetails;
+  step: { id: string; text: string };
+  number: number;
+}) {
+  const isSpoken = spokenStepId(useReading()) === step.id;
+  const row = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!isSpoken) return;
+    // The controls above the navigation have to be there first, because they cover a part.
+    const timeout = setTimeout(() => {
+      const element = row.current;
+      if (!element) return;
+      const isTall = element.offsetHeight > window.innerHeight * 0.4;
+      element.scrollIntoView({ block: isTall ? "start" : "center", behavior: "smooth" });
+    }, 100);
+    return () => clearTimeout(timeout);
+  }, [isSpoken]);
+
+  return (
+    <li
+      ref={row}
+      aria-current={isSpoken ? "step" : undefined}
+      className={`flex scroll-mt-4 flex-col gap-3 rounded-tile surface-default p-3 ${isSpoken ? "outline-3 outline-accent" : ""}`}
+    >
+      <div className="flex items-start gap-3.5 pr-1">
+        <span
+          className={`flex size-10 shrink-0 items-center justify-center rounded-full text-small tabular-nums ${isSpoken ? "bg-accent text-on-accent" : "bg-surface-elevated"}`}
+        >
+          {isSpoken ? (
+            <>
+              <Icon name="read" />
+              <span className="sr-only">{number}</span>
+            </>
+          ) : (
+            String(number).padStart(2, "0")
+          )}
+        </span>
+        <p className="min-w-0 self-center py-1 text-instruction whitespace-pre-line">
+          {step.text}
+        </p>
+      </div>
+      <StepTimers recipe={recipe} step={step} stepNumber={number} />
+    </li>
   );
 }
 
