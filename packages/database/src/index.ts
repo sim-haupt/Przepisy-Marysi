@@ -6,6 +6,7 @@ export * from "./errors";
 export * from "./labels";
 export * from "./media";
 export * from "./recipes";
+export * from "./similar-recipes";
 export { type DatabaseClient, inTransaction, type Transaction } from "./transaction";
 
 export interface Database {

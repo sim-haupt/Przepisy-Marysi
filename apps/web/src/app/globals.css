@@ -65,6 +65,11 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /*
+     * Chrome would follow the end of a recipe page while its text loads, and open the recipe
+     * at the bottom. Safari has no such anchoring, so nothing may depend on it anyway.
+     */
+    overflow-anchor: none;
   }
 
   body {
@@ -93,15 +98,19 @@
   }
 
   /*
-   * A focused control must not end up under the navigation or a notification. The
-   * navigation measures itself, because its labels can take a second line.
+   * A focused control must not end up under the navigation, the save button of a form or a
+   * notification. The bars measure themselves, because their labels can take a second line.
    */
   html {
-    scroll-padding-bottom: calc(var(--navigation-height, 0px) + 1rem);
+    scroll-padding-bottom: calc(
+      var(--navigation-height, 0px) + var(--action-bar-height, 0px) + 1rem
+    );
   }
 
   html:has([data-toast]) {
-    scroll-padding-bottom: calc(var(--navigation-height, 0px) + 12rem);
+    scroll-padding-bottom: calc(
+      var(--navigation-height, 0px) + var(--action-bar-height, 0px) + 12rem
+    );
   }
 
   input[type="search"]::-webkit-search-cancel-button {

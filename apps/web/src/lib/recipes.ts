@@ -1,11 +1,16 @@
 import {
   categoriesEndpoint,
+  createRecipeEndpoint,
   type EndpointResponse,
   favouriteEndpoint,
+  type RecipeDetails,
   recipeEndpoint,
+  type RecipeInput,
   type RecipeOrder,
   recipesEndpoint,
   type RecipeSummary,
+  tagsEndpoint,
+  updateRecipeEndpoint,
 } from "@przepisy/shared";
 import {
   type InfiniteData,
@@ -16,6 +21,9 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { api } from "./api";
+import { ApiError } from "./api/client";
+import type { RecipeDraft } from "./recipe-drafts";
+import { fingerprint, formFromRecipe } from "./recipe-form";
 
 export type RecipeSelection = {
   search: string;
@@ -35,6 +43,8 @@ type RecipePages = InfiniteData<EndpointResponse<typeof recipesEndpoint>, number
 
 const LISTS_KEY = ["recipes"];
 const listKey = (selection: RecipeSelection) => [...LISTS_KEY, selection];
+const CATEGORIES_KEY = ["categories"];
+const TAGS_KEY = ["tags"];
 const recipeKey = (id: string) => ["recipe", id];
 
 /*
@@ -81,28 +91,115 @@ export function useRecipes(selection: RecipeSelection) {
   };
 }
 
-/** One recipe. What a list has already loaded appears at once. */
+const requestRecipe = (id: string, signal?: AbortSignal) =>
+  api.request(recipeEndpoint, { signal, params: { id } });
+
+/** One recipe. `summary` is what a list has already loaded, and appears at once. */
 export function useRecipe(id: string) {
   const queryClient = useQueryClient();
-  return useQuery({
+  const query = useQuery({
     ...OPTIONS,
     queryKey: recipeKey(id),
-    queryFn: ({ signal }) => api.request(recipeEndpoint, { signal, params: { id } }),
-    initialData: () =>
-      queryClient
-        .getQueriesData<RecipePages>({ queryKey: LISTS_KEY })
-        .flatMap(([, data]) => data?.pages ?? [])
-        .flatMap((page) => page.recipes)
-        .find((recipe) => recipe.id === id),
-    initialDataUpdatedAt: 0,
+    queryFn: ({ signal }) => requestRecipe(id, signal),
+  });
+  const summary: RecipeSummary | undefined =
+    query.data ??
+    queryClient
+      .getQueriesData<RecipePages>({ queryKey: LISTS_KEY })
+      .flatMap(([, data]) => data?.pages ?? [])
+      .flatMap((page) => page.recipes)
+      .find((recipe) => recipe.id === id);
+  return { ...query, summary };
+}
+
+/**
+ * The recipe as it is at this moment, for its form. Asked for every time the form opens, and
+ * never again while it is open.
+ */
+export function useRecipeToEdit(id: string) {
+  return useQuery({
+    queryKey: ["recipe-to-edit", id],
+    queryFn: ({ signal }) => requestRecipe(id, signal),
+    networkMode: "always",
+    staleTime: Infinity,
+    gcTime: 0,
+  });
+}
+
+type SaveRequest = {
+  id: string;
+  recipe: RecipeInput;
+  /** What the form started with. Null for a new recipe. */
+  base: RecipeDraft["base"];
+  /** Save a new recipe even if a similar one exists. */
+  allowSimilar: boolean;
+};
+
+export type SaveResult =
+  | EndpointResponse<typeof createRecipeEndpoint>
+  /** Nothing was saved, because someone has changed the recipe since the form opened. */
+  | { status: "changed"; newest: RecipeDetails };
+
+async function saveRecipe({
+  id,
+  recipe,
+  base,
+  allowSimilar,
+}: SaveRequest): Promise<SaveResult> {
+  const update = async (version: number) => ({
+    status: "saved" as const,
+    recipe: await api.request(updateRecipeEndpoint, {
+      params: { id },
+      body: { version, recipe },
+    }),
+  });
+  try {
+    if (base) return await update(base.version);
+    return await api.request(createRecipeEndpoint, {
+      body: { id, recipe, allowSimilar },
+    });
+  } catch (error) {
+    if (!(error instanceof ApiError && error.code === "VERSION_CONFLICT")) throw error;
+    const newest = await requestRecipe(id);
+    // A new favourite or a renamed category also raises the version. The text is the same,
+    // so there is nothing to ask.
+    if (base?.fingerprint === fingerprint(formFromRecipe(newest))) {
+      return await update(newest.version);
+    }
+    return { status: "changed", newest };
+  }
+}
+
+/** Saves the form of a recipe. `onSaved` also runs when the user has left the form. */
+export function useSaveRecipe(onSaved: (recipe: RecipeDetails) => void) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    networkMode: "always",
+    mutationFn: saveRecipe,
+    onSuccess: (result) => {
+      if (result.status !== "saved") return;
+      onSaved(result.recipe);
+      queryClient.setQueryData(recipeKey(result.recipe.id), result.recipe);
+      for (const queryKey of [LISTS_KEY, CATEGORIES_KEY, TAGS_KEY]) {
+        void queryClient.invalidateQueries({ queryKey });
+      }
+    },
   });
 }
 
 export function useCategories() {
   return useQuery({
     ...OPTIONS,
-    queryKey: ["categories"],
+    queryKey: CATEGORIES_KEY,
     queryFn: ({ signal }) => api.request(categoriesEndpoint, { signal }),
+  });
+}
+
+export function useTags() {
+  return useQuery({
+    ...OPTIONS,
+    queryKey: TAGS_KEY,
+    queryFn: ({ signal }) => api.request(tagsEndpoint, { signal }),
   });
 }
 
@@ -114,7 +211,7 @@ export function useFavourite(onSaved?: (recipe: RecipeSummary) => void) {
   const queryClient = useQueryClient();
 
   function show(id: string, isFavourite: boolean) {
-    const change = (recipe: RecipeSummary) =>
+    const change = <T extends RecipeSummary>(recipe: T): T =>
       recipe.id === id ? { ...recipe, isFavourite } : recipe;
     queryClient.setQueriesData<RecipePages>(
       { queryKey: LISTS_KEY },
@@ -127,7 +224,7 @@ export function useFavourite(onSaved?: (recipe: RecipeSummary) => void) {
           })),
         },
     );
-    queryClient.setQueryData<RecipeSummary>(
+    queryClient.setQueryData<RecipeDetails>(
       recipeKey(id),
       (recipe) => recipe && change(recipe),
     );
@@ -148,6 +245,8 @@ export function useFavourite(onSaved?: (recipe: RecipeSummary) => void) {
     onError: (_error, { id, isFavourite }) => show(id, !isFavourite),
     onSuccess: (recipe) => {
       onSaved?.(recipe);
+      // Its version has grown.
+      void queryClient.invalidateQueries({ queryKey: recipeKey(recipe.id) });
       return queryClient.invalidateQueries({
         queryKey: LISTS_KEY,
         predicate: ({ queryKey }) => (queryKey[1] as RecipeSelection).onlyFavourites,

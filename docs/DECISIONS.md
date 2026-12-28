@@ -77,6 +77,8 @@ handwritten SQL that Prisma does not show in its schema.
 
 ## 011: Saving a recipe replaces its lists
 
+The part about ids is replaced by 030.
+
 2026-12-28. An update deletes and rewrites ingredients, steps and tips in one transaction. It
 is simple and cannot leave a wrong order. Their ids change with every save, so nothing may
 refer to them for long. An ingredient checklist, for example, must expect that.
@@ -182,3 +184,36 @@ drops recipes that arrive twice.
 2026-12-28. The pages always show the real API and database. Example recipes are written into a
 local development database through the normal access layer, carry a note that marks them, and can
 be removed by it.
+
+## 030: Ingredients, groups and steps keep their ids
+
+2026-12-28. Replaces a part of 011. The form sends the id of each line, and saving still deletes
+and rewrites the lists, but with the old ids. A checklist can then remember an ingredient. An id
+that does not belong to the recipe is ignored, so a wrong one can never touch another recipe.
+
+## 031: The form chooses the id of a new recipe
+
+2026-12-28. A second tap, or a second try after a lost answer, sends the same id and gets the same
+recipe back. A disabled button alone cannot protect against a lost answer.
+
+## 032: Drafts are in localStorage
+
+2026-12-28. It writes at once, also in the moment when the page closes. IndexedDB does not promise
+that. A draft is short text, so the small space is enough. Drafts are removed when the device
+loses its access, like everything else it has loaded.
+
+## 033: Similar recipes are compared in the API, not in SQL
+
+2026-12-28. Comparing names and ingredients without amounts, units and Polish endings is easier to
+read and test in TypeScript. It loads the ingredients of all recipes, which is fine for hundreds.
+
+## 034: Conflicts are judged by the text, not only by the version
+
+2026-12-28. A heart or a renamed category raises the version too. If the text is still what the
+form started with, the web app saves again without asking. The user is asked only when there is
+something to lose.
+
+## 035: Tags are created together with the recipe
+
+2026-12-28. The form sends names, and the API creates missing tags in the same transaction. A form
+that is never saved leaves no unused tags behind.

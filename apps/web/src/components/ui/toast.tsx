@@ -20,9 +20,12 @@ type ToastContent = {
 
 const VISIBLE_FOR_MS = 8_000;
 
-const ToastContext = createContext<((toast: ToastContent) => void) | null>(null);
+const ToastContext = createContext<((toast: ToastContent | null) => void) | null>(null);
 
-/** Returns a function that shows a toast. Only for good news: errors use `ErrorMessage`. */
+/**
+ * Returns a function that shows a toast. Only for good news: errors use `ErrorMessage`. Null
+ * takes the toast away, for example when its "Cofnij" can no longer do anything.
+ */
 export function useToast() {
   const show = useContext(ToastContext);
   if (!show) throw new Error("useToast needs a ToastProvider");
@@ -39,10 +42,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const lastId = useRef(0);
   const focusBefore = useRef<HTMLElement | null>(null);
 
-  const show = useCallback((content: ToastContent) => {
+  const show = useCallback((content: ToastContent | null) => {
     lastId.current += 1;
     setIsHeld(false);
-    setToast({ ...content, id: lastId.current });
+    setToast(content && { ...content, id: lastId.current });
   }, []);
 
   // The time starts again when the pointer or the focus leaves.
@@ -62,7 +65,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-(--navigation-height,0px) z-20 flex justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--navigation-height,0px)+var(--action-bar-height,0px))] z-20 flex justify-center p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         {/* These only pause the timer. Nothing here is an action. */}
         {/* eslint-disable-next-line jsx-a11y-x/no-static-element-interactions */}
         <div

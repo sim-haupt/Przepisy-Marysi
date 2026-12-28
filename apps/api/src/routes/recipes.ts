@@ -1,19 +1,33 @@
 import {
   type Database,
+  ensureTags,
   findRecipes,
+  findSimilarRecipes,
   getRecipe,
+  inTransaction,
   listCategories,
+  listTags,
   listUsedCategoryIds,
+  publishNewRecipe,
+  type Recipe,
+  type RecipeChange,
   RecordNotFoundError,
   setFavourite,
+  type Transaction,
+  updateRecipe,
 } from "@przepisy/database";
 import {
   categoriesEndpoint,
+  createRecipeEndpoint,
   favouriteEndpoint,
+  type RecipeDetails,
   recipeEndpoint,
+  type RecipeInput,
   RECIPES_PER_PAGE,
   recipesEndpoint,
   type RecipeSummary,
+  tagsEndpoint,
+  updateRecipeEndpoint,
 } from "@przepisy/shared";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "../plugins/validation";
@@ -51,8 +65,56 @@ export function recipeRoutes(app: FastifyInstance, { client }: Pick<Database, "c
       if (recipe.deletedAt || recipe.status !== "PUBLISHED") {
         throw new RecordNotFoundError(`Recipe ${params.id} is not in the collection`);
       }
-      return toSummary(recipe);
+      return toDetails(recipe);
     },
+  });
+
+  routes.route({
+    method: createRecipeEndpoint.method,
+    url: createRecipeEndpoint.path,
+    schema: {
+      body: createRecipeEndpoint.body,
+      response: { 200: createRecipeEndpoint.response },
+    },
+    handler: async ({ body: { id, recipe, allowSimilar } }) => {
+      if (!allowSimilar) {
+        const ingredients = recipe.ingredientGroups.flatMap((group) =>
+          group.ingredients.map(({ text }) => text),
+        );
+        const similar = await findSimilarRecipes(
+          client,
+          { name: recipe.name, ingredients },
+          // A repeated request finds the recipe that the first one saved.
+          { exceptId: id },
+        );
+        if (similar.length > 0) return { status: "similar" as const, similar };
+      }
+      const saved = await inTransaction(client, async (tx) =>
+        publishNewRecipe(tx, id, await toChange(tx, recipe)),
+      );
+      return { status: "saved" as const, recipe: toDetails(saved) };
+    },
+  });
+
+  routes.route({
+    method: updateRecipeEndpoint.method,
+    url: updateRecipeEndpoint.path,
+    schema: {
+      params: updateRecipeEndpoint.params,
+      body: updateRecipeEndpoint.body,
+      response: { 200: updateRecipeEndpoint.response },
+    },
+    handler: ({ params, body }) =>
+      inTransaction(client, async (tx) =>
+        toDetails(
+          await updateRecipe(
+            tx,
+            params.id,
+            body.version,
+            await toChange(tx, body.recipe),
+          ),
+        ),
+      ),
   });
 
   routes.route({
@@ -83,6 +145,35 @@ export function recipeRoutes(app: FastifyInstance, { client }: Pick<Database, "c
       };
     },
   });
+
+  routes.route({
+    method: tagsEndpoint.method,
+    url: tagsEndpoint.path,
+    schema: { response: { 200: tagsEndpoint.response } },
+    handler: async () => ({ tags: await listTags(client) }),
+  });
+}
+
+/** Creates missing tags. In the same transaction, so that a failed save leaves none behind. */
+async function toChange(
+  tx: Transaction,
+  { tags, ...recipe }: RecipeInput,
+): Promise<RecipeChange> {
+  return { ...recipe, tagIds: await ensureTags(tx, tags) };
+}
+
+function toDetails(recipe: Recipe): RecipeDetails {
+  return {
+    ...toSummary(recipe),
+    version: recipe.version,
+    categoryIds: recipe.categories.map((category) => category.id),
+    tags: recipe.tags.map((tag) => tag.name),
+    ingredientGroups: recipe.ingredientGroups,
+    steps: recipe.steps,
+    tips: recipe.tips.map((tip) => tip.text),
+    personalNotes: recipe.personalNotes,
+    originalPhotoUrls: [],
+  };
 }
 
 function toSummary(recipe: {

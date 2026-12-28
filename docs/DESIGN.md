@@ -124,6 +124,8 @@ All are in `apps/web/src/components/ui`.
 | Typing                           | `TextInput`, `TextArea`, `SearchInput`                                   |
 | One of many                      | `Select`                                                                 |
 | One of a few                     | `RadioGroup`                                                             |
+| An ingredient or a step          | `TextArea`, with `compact` for one line and an X in its `corner`         |
+| Saving a long form               | `ActionBar` around the `Button`, always in view                          |
 | Yes or no, saved later           | `Checkbox`                                                               |
 | On or off, at once               | `Switch`                                                                 |
 | Narrowing a list                 | `FilterChip` in a `ChipList`                                             |
@@ -166,7 +168,8 @@ The target is WCAG 2.2 AA.
 - Nothing depends on hovering. Hover only changes a colour or underlines.
 - Use the native element first: `button`, `a`, `select`, `dialog`, `fieldset`.
 - Every field has a visible label. Hints stay visible, so placeholders are not used for them.
-  The search on the first page is the exception: its label is hidden and repeats its placeholder.
+  There are two exceptions with a hidden label: the search on the first page, which repeats it in
+  its placeholder, and fields right below a heading that says the same, such as the ingredients.
 - Headings follow their order. Components accept `headingLevel` for this.
 - The page works at 320 px width, which equals 400% zoom on a computer.
 

@@ -5,6 +5,8 @@ import { Icon } from "./icon";
 
 type ExpandableSectionProps = {
   title: string;
+  /** Adds "(nieobowiązkowe)" to the title. */
+  optional?: boolean;
   children: ReactNode;
   defaultOpen?: boolean;
   headingLevel?: 2 | 3;
@@ -12,6 +14,7 @@ type ExpandableSectionProps = {
 
 export function ExpandableSection({
   title,
+  optional = false,
   children,
   defaultOpen = false,
   headingLevel = 3,
@@ -30,7 +33,12 @@ export function ExpandableSection({
           onClick={() => setIsOpen(!isOpen)}
           className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-control px-5 py-3 text-left font-bold"
         >
-          <span className="min-w-0">{title}</span>
+          <span className="min-w-0">
+            {title}
+            {optional && (
+              <span className="font-normal text-text-secondary"> (nieobowiązkowe)</span>
+            )}
+          </span>
           <span
             className={`text-primary transition-transform ${isOpen ? "rotate-180" : ""}`}
           >

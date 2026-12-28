@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { api } from "./api";
 import { ApiError } from "./api/client";
+import { removeAllDrafts } from "./recipe-drafts";
 
 export const DEVICE_SESSION_KEY = ["device-session"];
 
@@ -45,6 +46,7 @@ export function createQueryClient(): QueryClient {
       // Access has ended: forget what this device has loaded. Offline access will delete
       // its stored recipes here too.
       queryClient.removeQueries({ predicate: (query) => !isSessionKey(query.queryKey) });
+      removeAllDrafts();
     } else {
       void queryClient.invalidateQueries({ queryKey: DEVICE_SESSION_KEY });
     }

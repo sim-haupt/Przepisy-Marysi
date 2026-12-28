@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useMeasuredHeight } from "@/lib/use-measured-height";
 import { Icon, type IconName } from "../ui/icon";
 
 const DESTINATIONS: {
@@ -15,7 +15,13 @@ const DESTINATIONS: {
 }[] = [
   { href: "/", label: "Przepisy", icon: "recipe", section: "/przepisy/" },
   { href: "/ulubione", label: "Ulubione", icon: "favourite" },
-  { href: "/dodaj", label: "Dodaj przepis", icon: "add", prominent: true },
+  {
+    href: "/dodaj",
+    label: "Dodaj przepis",
+    icon: "add",
+    section: "/dodaj/",
+    prominent: true,
+  },
   { href: "/wiecej", label: "Więcej", icon: "more", section: "/wiecej/" },
 ];
 
@@ -31,21 +37,8 @@ const ITEM =
 /** The main destinations, at the bottom of the screen on every device. */
 export function AppNavigation() {
   const pathname = usePathname();
-  const bar = useRef<HTMLElement>(null);
-
   // Notifications and the scroll position of a focused control keep clear of the bar.
-  useEffect(() => {
-    const root = document.documentElement;
-    const observer = new ResizeObserver(([entry]) => {
-      const height = entry?.borderBoxSize[0]?.blockSize ?? 0;
-      root.style.setProperty("--navigation-height", `${height}px`);
-    });
-    if (bar.current) observer.observe(bar.current);
-    return () => {
-      observer.disconnect();
-      root.style.removeProperty("--navigation-height");
-    };
-  }, []);
+  const bar = useMeasuredHeight<HTMLElement>("--navigation-height");
 
   return (
     <nav

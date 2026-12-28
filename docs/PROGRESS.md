@@ -11,10 +11,10 @@ Update this file at the end of every phase.
 | 3     | Private device authorization                                                            | Done    |
 | 4     | Design system, dark mode, text size, reusable components                                | Done    |
 | 5     | Application shell, navigation, recipe collection, basic search, favourites              | Done    |
-| 6     | Manual recipe creation and editing, 30-day trash                                        | Planned |
+| 6     | Manual recipe creation, editing and viewing                                             | Done    |
 | 7     | Private photo storage, preservation of original photographs                             | Planned |
 | 8     | Recipe recognition, multiple photographs and recipes, translation, review before saving | Planned |
-| 9     | Managing categories and tags, filter by tag, autocomplete and spelling tolerance        | Planned |
+| 9     | Managing categories and tags, 30-day trash, filter by tag, autocomplete, misspelling    | Planned |
 | 10    | Ingredient checklists, timers, text-to-speech, wake lock, printing                      | Planned |
 | 11    | Offline access                                                                          | Planned |
 | 12    | Optional AI-generated dish photographs                                                  | Planned |
@@ -215,3 +215,48 @@ Run on Linux with Node.js 24 and PostgreSQL 16:
 - Search finds parts of words without accents, but no misspelled words, and has no suggestions.
 - Filters cover categories. Tags follow when they can be created.
 - After a reload, the list starts with the first 24 recipes again.
+
+## Phase 6: manual recipes (2026-12-28)
+
+### Built
+
+- "Dodaj przepis" with four ways to add a recipe. Typing works. The photograph and pasted text
+  entries have their addresses and say that they are not ready
+- The form for new and saved recipes: one text field for each ingredient and step, ingredient
+  groups, pasting of whole lists, buttons for the order, optional sections, categories and tags
+- Drafts on the device, with the offer to return to them
+- `POST /recipes`, `PUT /recipes/:id`, `GET /tags`, and the whole recipe in `GET /recipes/:id`
+- Protection against repeated saving, similar recipes and overwritten changes
+- The recipe page with ingredients, steps, tips, notes and tags
+- `pnpm fixtures clean`, which removes what the end-to-end tests have written
+
+### Verified
+
+Run on Linux with Node.js 24 and PostgreSQL 16:
+
+- Formatting, lint, type checking and both production builds
+- 87 unit tests, 131 integration tests and 81 end-to-end tests in Chromium, through the real
+  form, API and database
+- In these: a recipe after a reload, ids of lines after an edit, a double tap, simultaneous
+  requests, a lost answer, two windows that edit one recipe, and drafts after a reload
+- The new pages at 320, 390, 768 and 1280 px, in light with standard text and in dark with the
+  largest: nothing wider than the screen, no target below 48 px, no automatically detectable
+  accessibility problem
+- By eye: the new pages at 390 and 820 px
+
+### Not verified
+
+- Safari, Firefox, real phones and tablets, their keyboards and their clipboards. The code for
+  text areas in browsers without `field-sizing` ran only in Chromium with that feature hidden
+- Screen readers with a person listening
+- Whether the suggestions of similar recipes feel right with real family recipes
+
+### Known limitations
+
+- Photographs cannot be added yet. Their places in the form say so.
+- Recipes cannot be deleted in the app yet. The trash was planned for this phase, but was not in
+  its brief.
+- Similar recipes are looked for only when a recipe is added, not when one is edited.
+- There is no drag and drop. Buttons change the order.
+- Ingredient groups cannot be moved as a whole.
+- Drafts stay on the device where they were typed. Losing access to the cookbook deletes them.
