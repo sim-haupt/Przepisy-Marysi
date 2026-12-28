@@ -21,6 +21,9 @@ export const FIXTURE_NOTE = "[przykład] Wymyślony przepis do testów (pnpm fix
 /** Marks what the end-to-end tests write, in the notes of recipes and in names of labels. */
 export const TEST_MARK = "[e2e]";
 
+/** The model of the imports that the end-to-end tests make, with a stand-in for OpenAI. */
+const TEST_MODEL = "e2e";
+
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];
 
 /** Runs one command and returns the exit code of the process. */
@@ -56,6 +59,9 @@ export async function runFixtures(
     return 0;
   }
   if (rest.length === 0 && command === "clean") {
+    await db.importJob.deleteMany({
+      where: { OR: [{ model: TEST_MODEL }, { sourceText: { startsWith: TEST_MARK } }] },
+    });
     const { count } = await db.recipe.deleteMany({
       where: { personalNotes: { startsWith: TEST_MARK } },
     });

@@ -128,6 +128,8 @@ function useFittingHeight() {
 type TextAreaProps = Omit<NativeProps<"textarea">, "ref"> & {
   /** Starts with the height of one line, for an entry in a list. */
   compact?: boolean;
+  /** For a whole text: takes much of the screen from the start. */
+  large?: boolean;
   /** A control inside the field, in its upper right corner: an X that removes it. */
   corner?: ReactNode;
 };
@@ -140,6 +142,7 @@ export function TextArea({
   error,
   optional,
   compact = false,
+  large = false,
   corner,
   onInput,
   ...props
@@ -158,7 +161,7 @@ export function TextArea({
               fit();
               onInput?.(event);
             }}
-            className={`${CONTROL} field-sizing-content resize-none px-4 py-3 ${compact ? "min-h-14" : "min-h-36"} ${corner ? "pr-14" : ""}`}
+            className={`${CONTROL} field-sizing-content resize-none px-4 py-3 ${compact ? "min-h-14" : large ? "min-h-[max(12rem,40dvh)]" : "min-h-36"} ${corner ? "pr-14" : ""}`}
           />
           {corner && <span className="absolute top-1 right-1">{corner}</span>}
         </div>

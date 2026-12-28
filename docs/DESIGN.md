@@ -40,6 +40,8 @@ Everything else stays quiet. Do not use the pattern as a background, on headers 
 | `accent`           | `#DDA45D` | `#DDA45D` | The margin line and list dots. Never text         |
 | `destructive`      | `#A73732` | `#F2A8A0` | Deleting and errors                               |
 | `destructive-soft` | `#F9E9E6` | `#452A28` | Background of an error                            |
+| `warning`          | `#8A5200` | `#F0C06A` | The icon and words of something to check          |
+| `warning-soft`     | `#FBEDCD` | `#43361C` | Behind an uncertain place of an import            |
 | `paper`            | `#FBFCF7` | `#28322B` | The notebook page, with `paper-line` for its grid |
 | `linen`            | `#EEE5D5` | `#302C25` | Behind the notebook in place of a photograph      |
 
@@ -127,6 +129,7 @@ All are in `apps/web/src/components/ui`.
 | One of many                      | `Select`                                                                 |
 | One of a few                     | `RadioGroup`                                                             |
 | An ingredient or a step          | `TextArea`, with `compact` for one line and an X in its `corner`         |
+| A whole text to paste            | `TextArea` with `large`                                                  |
 | Saving a long form               | `ActionBar` around the `Button`, always in view                          |
 | Yes or no, saved later           | `Checkbox`                                                               |
 | On or off, at once               | `Switch`                                                                 |
@@ -148,6 +151,7 @@ All are in `apps/web/src/components/ui`.
 | Progress that can be measured    | `ProgressBar`                                                            |
 | Nothing there yet                | `EmptyState`                                                             |
 | Extra text                       | `ExpandableSection`                                                      |
+| Something uncertain in an import | `DoubtNote` in a `DOUBT_AREA`, in `src/components/recipes/import`        |
 | Appearance and text size         | `DisplaySettings` in `src/components`                                    |
 | A part that is not built yet     | `UnfinishedPage` in `src/components/shell`                               |
 

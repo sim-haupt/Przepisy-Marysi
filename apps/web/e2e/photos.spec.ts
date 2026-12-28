@@ -101,7 +101,7 @@ async function addRecipe(page: Page, count: number) {
   const photos = await makePhotos(page, count);
   await gallery(page).setInputFiles(photos);
   await expect(readyPages(page)).toHaveCount(count);
-  await page.getByRole("button", { name: "Dalej" }).click();
+  await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
   await finishRecipe(page, name);
   return { name, photos };
 }
@@ -157,7 +157,7 @@ test("several pages are chosen, put in order, turned, replaced and saved", async
   const chosen = await order(page);
   expect(chosen).toEqual([c, expect.any(String), b]);
 
-  await page.getByRole("button", { name: "Dalej" }).click();
+  await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Nowy przepis" }),
   ).toBeVisible();
@@ -179,16 +179,33 @@ test("several pages are chosen, put in order, turned, replaced and saved", async
   expect(await problems(page)).toEqual([]);
 });
 
-test("an unfinished recipe keeps its photographs", async ({ page }) => {
+test("photographs that were not sent yet wait on the device", async ({ page }) => {
   await page.goto("/dodaj/zdjecie");
   const [photo] = await makePhotos(page, 1);
   await gallery(page).setInputFiles(photo!);
   await expect(readyPages(page)).toHaveCount(1);
   const before = await order(page);
   await page.goto("/dodaj");
-  await page.getByRole("link", { name: "Wróć do przepisu" }).click();
+  await page
+    .getByRole("link", { name: /Czekają tu zdjęcia, których jeszcze nie odczytano/ })
+    .click();
   await expect(readyPages(page)).toHaveCount(1);
   expect(await order(page)).toEqual(before);
+
+  // Another recipe that is not finished must not disappear without a question.
+  await page.evaluate(() => {
+    const photos = localStorage.getItem("recipe-draft:photos")!;
+    localStorage.setItem("recipe-draft:new", photos);
+  });
+  await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
+  await page.getByRole("button", { name: "Zostaw przepis" }).click();
+  await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
+  await page.getByRole("button", { name: "Usuń go i zacznij nowy" }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Nowy przepis" }),
+  ).toBeVisible();
+  expect(await order(page)).toEqual(before);
+
   // A photograph that the API does not know any more is explained and taken out.
   await page.route("**/api/photos/renew", (route) =>
     route.fulfill({ json: { photos: [] } }),
@@ -231,7 +248,7 @@ test("a lost connection is survived, and a wrong file is explained", async ({ pa
   await expect(item.getByRole("alert")).toContainText("Brak połączenia.");
   expect(await problems(page)).toEqual([]);
   // Nothing gets lost by going on too early.
-  await page.getByRole("button", { name: "Dalej" }).click();
+  await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
   await expect(page.getByText("Nie wszystkie zdjęcia się dodały.")).toBeVisible();
   await page.unroute("**/api/photos?*");
   await retry.click();

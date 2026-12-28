@@ -2,6 +2,7 @@ import {
   DuplicateNameError,
   RecipeIncompleteError,
   RecordNotFoundError,
+  ReviewIncompleteError,
   VersionConflictError,
 } from "@przepisy/database";
 import type { ErrorCode, ErrorResponse } from "@przepisy/shared";
@@ -48,6 +49,9 @@ function toAppError(error: FastifyError | AppError): AppError {
   }
   if (error instanceof DuplicateNameError) {
     return new AppError("NAME_TAKEN", error.message, { cause: error });
+  }
+  if (error instanceof ReviewIncompleteError) {
+    return new AppError("VALIDATION_FAILED", error.message, { cause: error });
   }
   if (error instanceof RecipeIncompleteError) {
     const { issues } = error;

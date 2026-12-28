@@ -12,6 +12,7 @@ import {
   type Import,
   RecordNotFoundError,
   releaseImport,
+  retryImport,
 } from "@przepisy/database";
 import type { FastifyBaseLogger } from "fastify";
 import type { PhotoService } from "../photos/photo-service";
@@ -72,6 +73,12 @@ export function createRecognitionService({
   const inFuture = (ms: number) => new Date(Date.now() + ms);
   const claimEnd = () => inFuture(times.claimMs);
 
+  /** Announces a job that is due now. */
+  function lookForJobs() {
+    wakeUp.abort();
+    wakeUp = new AbortController();
+  }
+
   async function workOnJobs() {
     while (!signal.aborted) {
       let job: ClaimedImport | null = null;
@@ -116,10 +123,19 @@ export function createRecognitionService({
     const { recipes, warnings } = readExtraction(answer, source);
     await completeImport(client, job, {
       warnings,
-      drafts: recipes.map(({ content, photoIndexes }) => ({
-        content,
-        photoIds: photoIndexes.map((index) => job.media[index]!.assetId),
-      })),
+      drafts: recipes.map(({ content, photoIndexes, doubtPhotoIndexes }) => {
+        const idOf = (index: number) => job.media[index]!.assetId;
+        return {
+          content: {
+            ...content,
+            uncertainties: content.uncertainties.map((uncertainty, index) => {
+              const photo = doubtPhotoIndexes[index] ?? null;
+              return { ...uncertainty, photoId: photo === null ? null : idOf(photo) };
+            }),
+          },
+          photoIds: photoIndexes.map(idOf),
+        };
+      }),
     });
     log.info(
       { jobId: job.id, recipes: recipes.length, ...usage },
@@ -242,8 +258,14 @@ export function createRecognitionService({
           )
           .digest("hex"),
       });
-      wakeUp.abort();
-      wakeUp = new AbortController();
+      lookForJobs();
+      return job;
+    },
+
+    /** Reads the same again after a failure, or at once instead of later. */
+    async retry(id: string): Promise<Import> {
+      const job = await retryImport(client, id);
+      lookForJobs();
       return job;
     },
 

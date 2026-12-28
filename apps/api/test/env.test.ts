@@ -40,6 +40,7 @@ describe("loadEnv", () => {
     ["storage without HTTPS in production", { S3_ENDPOINT: "http://storage.example" }],
     ["a photo limit that is not a number", { MAX_PHOTO_MEGABYTES: "dużo" }],
     ["a wildcard web origin", { WEB_ORIGIN: "*" }],
+    ["a stand-in for OpenAI in production", { OPENAI_BASE_URL: "http://localhost:4010" }],
   ])("rejects %s", (_name, change) => {
     expect(() => loadEnv({ ...valid, ...change })).toThrow(Object.keys(change)[0]);
   });

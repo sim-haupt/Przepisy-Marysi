@@ -1,8 +1,15 @@
 "use client";
 
-import type { Photo, RecipeDetails, SimilarRecipe } from "@przepisy/shared";
+import type {
+  Photo,
+  RecipeDetails,
+  Recognition,
+  RecognitionDraft,
+  SimilarRecipe,
+  Uncertainty,
+} from "@przepisy/shared";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import {
   type DraftName,
@@ -22,30 +29,40 @@ import {
   moveLine,
   newGroup,
   newLine,
-  photoIds,
   placePhoto,
   type RecipeForm as FormValues,
   removeGroup,
   restoreIngredient,
   toRecipeInput,
   updatePhotos,
-  withoutPhotos,
   withRequiredFields,
 } from "@/lib/recipe-form";
 import { useCategories } from "@/lib/labels";
-import { renewPhotos } from "@/lib/photos";
+import {
+  type Doubt,
+  isOpen,
+  readDoubts,
+  reviewMark,
+  settledIds,
+} from "@/lib/import-review";
+import { importPath, useSaveReview } from "@/lib/recognitions";
 import { useSaveRecipe } from "@/lib/recipes";
 import { returnToPage } from "@/lib/return-to-page";
 import { uploadProblem, usePhotoUploads } from "@/lib/use-photo-uploads";
+import { LOST_PHOTOS, useStoredPhotos } from "@/lib/use-stored-photos";
 import { useUndo } from "@/lib/use-undo";
 import { DishPhoto } from "../../photos/dish-photo";
 import { OriginalPhotos } from "../../photos/original-photos";
-import { Button } from "../../ui/button";
+import { Button, ButtonLink } from "../../ui/button";
 import { ExpandableSection } from "../../ui/expandable-section";
 import { FieldError, TextArea, TextInput } from "../../ui/field";
 import { SectionHeading } from "../../ui/headings";
 import { ActionBar } from "../../ui/page";
 import { useToast } from "../../ui/toast";
+import { DOUBT_AREA, DoubtNote } from "../import/doubt-note";
+import { ReviewActions } from "../import/review-actions";
+import { ReviewIntro } from "../import/review-intro";
+import { SourceButton, SourcePanel, SourceViewer } from "../import/source-view";
 import { CategoryField, TagField } from "./label-fields";
 import { LineList } from "./line-list";
 import { ChangedRecipeDialog, SimilarRecipesDialog } from "./save-dialogs";
@@ -53,20 +70,31 @@ import { ChangedRecipeDialog, SimilarRecipesDialog } from "./save-dialogs";
 /** A form in which nothing is written yet. */
 const NOTHING = fingerprint(emptyForm());
 
+/** The review of a recipe that the AI has read. */
+export type ReviewTask = {
+  recognition: Recognition;
+  draft: RecognitionDraft;
+  /** What the form holds when nothing was changed on this device. */
+  start: RecipeDraft;
+};
+
 type RecipeFormProps = {
   draftName: DraftName;
   /** What the form starts with: an empty recipe, a saved one, or an unfinished one. */
   initial: RecipeDraft;
+  /** Missing for a recipe that the user writes. */
+  review?: ReviewTask;
 };
 
-/** The form of a new or a saved recipe. Everything typed is kept on the device at once. */
-export function RecipeForm({ draftName, initial }: RecipeFormProps) {
+/** The form of a new, a saved or a recognized recipe. Everything typed is kept on the device at once. */
+export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
   const router = useRouter();
   const showToast = useToast();
   const categories = useCategories().data;
 
   const [form, setForm] = useState(initial.form);
   const [base, setBase] = useState(initial.base);
+  const [confirmed, setConfirmed] = useState(initial.confirmed ?? []);
   const [showErrors, setShowErrors] = useState(false);
   const [isOrdering, setIsOrdering] = useState({ ingredients: false, steps: false });
   const [announcement, setAnnouncement] = useState("");
@@ -74,7 +102,10 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
   const [newest, setNewest] = useState<RecipeDetails | null>(null);
   /** The user wanted to save while photographs were still on their way. */
   const [showUploadProblem, setShowUploadProblem] = useState(false);
-  const [lostPhotos, setLostPhotos] = useState(false);
+  /** The user wanted to save while something uncertain was not settled. */
+  const [showOpenDoubts, setShowOpenDoubts] = useState(false);
+  const [isSourceOpen, setIsSourceOpen] = useState(false);
+  const [sourcePage, setSourcePage] = useState(0);
 
   const content = useRef<HTMLDivElement>(null);
   /** A selector of what gets the focus once the next change is on the screen. */
@@ -85,27 +116,35 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
   const isStored = useRef(true);
   const undo = useUndo();
 
-  const save = useSaveRecipe(() => {
+  function finish(message: string) {
     isSaved.current = true;
     undo.forget();
     removeDraft(draftName);
-    showToast({ message: "Przepis został zapisany." });
+    showToast({ message });
+  }
+  const saveRecipe = useSaveRecipe(() => finish("Przepis został zapisany."));
+  const saveReview = useSaveReview((recipe) => {
+    finish(recipe ? "Przepis został zapisany." : "Przepis jest sprawdzony.");
+    const list = review && isOneOfSeveral ? importPath(review.recognition.id) : "/";
+    returnToPage(router, recipe && !isOneOfSeveral ? `/przepisy/${recipe.id}` : list);
   });
+  const save = review ? saveReview : saveRecipe;
 
   const errors = showErrors ? findErrors(form) : null;
 
   // --- Keeping the draft ----------------------------------------------------
 
   const { recipeId } = initial;
+  const [startMark] = useState(() => review && reviewMark(review.start));
   useEffect(() => {
     if (isSaved.current) return;
-    if (fingerprint(form) === (base?.fingerprint ?? NOTHING)) {
-      removeDraft(draftName);
-      isStored.current = true;
-    } else {
-      isStored.current = writeDraft(draftName, { form, base, recipeId });
-    }
-  }, [form, base, recipeId, draftName]);
+    const draft = { form, base, recipeId, ...(startMark && { confirmed }) };
+    const isUnchanged = startMark
+      ? reviewMark(draft) === startMark
+      : fingerprint(form) === (base?.fingerprint ?? NOTHING);
+    if (isUnchanged) removeDraft(draftName);
+    isStored.current = isUnchanged || writeDraft(draftName, draft);
+  }, [form, base, recipeId, draftName, confirmed, startMark]);
 
   useEffect(() => {
     function warn(event: BeforeUnloadEvent) {
@@ -124,25 +163,8 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
       originalPhotos: placePhoto(form.originalPhotos, id, photo),
     })),
   );
+  const lostPhotos = useStoredPhotos(initial.form, setForm);
   const photosProblem = showUploadProblem ? uploadProblem(uploads) : null;
-
-  // Photographs that no recipe uses are deleted after a while. This starts the time again.
-  const [firstPhotoIds] = useState(() => photoIds(initial.form));
-  useEffect(() => {
-    if (firstPhotoIds.length === 0) return;
-    const stop = new AbortController();
-    renewPhotos(firstPhotoIds, stop.signal).then(
-      (stored) => {
-        const found = new Set(stored.map((photo) => photo.id));
-        const missing = new Set(firstPhotoIds.filter((id) => !found.has(id)));
-        setForm((form) => withoutPhotos(updatePhotos(form, stored), missing));
-        setLostPhotos(missing.size > 0);
-      },
-      // Without a connection the form works as before, and saving reports what is wrong.
-      () => undefined,
-    );
-    return () => stop.abort();
-  }, [firstPhotoIds]);
 
   // --- Focus ----------------------------------------------------------------
 
@@ -153,6 +175,57 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
   });
 
   const fieldOf = (id: string) => `[data-line="${id}"] textarea`;
+
+  // --- Uncertain places of a recipe that the AI has read ----------------------
+
+  const isOneOfSeveral = review !== undefined && review.recognition.drafts.length > 1;
+  const doubts = review ? readDoubts(review.draft.content, { form, confirmed }) : [];
+  const openDoubts = doubts.filter(isOpen);
+  const originals = form.originalPhotos.flatMap(({ photo }) => photo ?? []);
+  const source = { photos: originals, text: review?.recognition.text ?? null };
+  const sourceProps = {
+    source,
+    page: Math.min(sourcePage, Math.max(originals.length - 1, 0)),
+    onPage: setSourcePage,
+  };
+
+  function showSource({ photoId }: Uncertainty) {
+    const page = originals.findIndex((photo) => photo.id === photoId);
+    if (page >= 0) setSourcePage(page);
+    setIsSourceOpen(true);
+  }
+
+  function confirmDoubt({ id }: Uncertainty) {
+    focusNext.current = `[data-doubt="${id}"]`;
+    setConfirmed((confirmed) => [...confirmed, id]);
+  }
+
+  function showDoubts(of: (doubt: Doubt) => boolean) {
+    const here = doubts.filter((doubt) => of(doubt) && doubt.state !== "removed");
+    if (here.length === 0) return null;
+    return {
+      hasOpen: here.some(isOpen),
+      notes: (
+        <div className="flex flex-col gap-4">
+          {here.map((doubt) => (
+            <DoubtNote
+              key={doubt.id}
+              doubt={doubt}
+              source={source.text === null ? "photos" : "text"}
+              onShowSource={() => showSource(doubt)}
+              onConfirm={() => confirmDoubt(doubt)}
+            />
+          ))}
+        </div>
+      ),
+    };
+  }
+  const doubtsOfLine = (id: string) => showDoubts(({ lineId }) => lineId === id);
+  const doubtsOfPart = (part: Uncertainty["part"]) =>
+    showDoubts((doubt) => doubt.part === part);
+  const nameDoubts = doubtsOfPart("name");
+  const tipDoubts = doubtsOfPart("tip");
+  const recipeDoubts = doubtsOfPart("recipe");
 
   // --- Changes --------------------------------------------------------------
 
@@ -246,13 +319,37 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
 
   // --- Saving ---------------------------------------------------------------
 
-  function send(options: { base?: RecipeDraft["base"]; allowSimilar?: boolean } = {}) {
+  function send({
+    publish = true,
+    ...options
+  }: { base?: RecipeDraft["base"]; allowSimilar?: boolean; publish?: boolean } = {}) {
     if (isSending.current) return;
     isSending.current = true;
     setSimilar(null);
     setNewest(null);
     const recipe = toRecipeInput(form);
-    save.mutate(
+    if (review) {
+      return saveReview.mutate(
+        {
+          recognitionId: review.recognition.id,
+          draftId: review.draft.id,
+          recipe,
+          settled: settledIds(doubts),
+          publish,
+          allowSimilar: options.allowSimilar ?? false,
+        },
+        {
+          onSuccess: (result) => {
+            if (result.status === "similar") setSimilar(result.similar[0]?.recipes ?? []);
+          },
+          onSettled: (result) => {
+            isSending.current =
+              result?.status === "saved" || result?.status === "reviewed";
+          },
+        },
+      );
+    }
+    saveRecipe.mutate(
       {
         id: recipeId,
         base: options.base ?? base,
@@ -281,11 +378,18 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
     );
   }
 
-  function handleSave() {
+  function handleSave({ publish = true } = {}) {
     const checked = withRequiredFields(form);
     if (!findErrors(checked)) {
+      setShowErrors(false);
       setShowUploadProblem(uploadProblem(uploads) !== null);
-      return uploadProblem(uploads) ? undefined : send();
+      if (uploadProblem(uploads)) return;
+      if (openDoubts.length === 0) return send({ publish });
+      // A new object, so that the focus moves also at the second press.
+      setForm({ ...form });
+      setShowOpenDoubts(true);
+      focusNext.current = "[data-open-doubt] button";
+      return;
     }
     setForm(checked);
     setShowErrors(true);
@@ -304,28 +408,45 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
 
   const showRotated = (photo: Photo) => setForm((form) => updatePhotos(form, [photo]));
 
-  const isBusy = save.isPending || save.data?.status === "saved";
+  const isBusy =
+    save.isPending || save.data?.status === "saved" || save.data?.status === "reviewed";
+  const taken = saveReview.data?.status === "taken" ? saveReview.data : null;
   const allIngredients = form.groups.flatMap((group) => group.ingredients);
 
-  return (
-    <form noValidate onSubmit={(event) => event.preventDefault()} className="mt-6">
+  const formElement = (
+    <form
+      noValidate
+      onSubmit={(event) => event.preventDefault()}
+      className={review ? "min-w-0" : "mt-6"}
+    >
       {/* While saving, nothing can be typed that would not be saved. */}
       <div ref={content} inert={isBusy} className="flex flex-col gap-10 pb-10">
         <div role="alert" className="empty:hidden">
-          {lostPhotos && (
-            <FieldError>
-              Niektórych zdjęć już nie ma, bo przepis długo czekał na zapisanie. Dodaj je
-              jeszcze raz.
-            </FieldError>
-          )}
+          {lostPhotos && <FieldError>{LOST_PHOTOS}</FieldError>}
         </div>
-        <TextInput
-          label="Nazwa przepisu"
-          autoComplete="off"
-          value={form.name}
-          error={errors?.name}
-          onChange={(event) => change({ name: event.target.value })}
-        />
+        {review && (
+          <ReviewIntro
+            recognition={review.recognition}
+            draft={review.draft}
+            form={form}
+            openCount={openDoubts.length}
+          />
+        )}
+        {recipeDoubts && (
+          <div className={recipeDoubts.hasOpen ? DOUBT_AREA : undefined}>
+            {recipeDoubts.notes}
+          </div>
+        )}
+        <div className={`flex flex-col gap-3 ${nameDoubts?.hasOpen ? DOUBT_AREA : ""}`}>
+          <TextInput
+            label="Nazwa przepisu"
+            autoComplete="off"
+            value={form.name}
+            error={errors?.name}
+            onChange={(event) => change({ name: event.target.value })}
+          />
+          {nameDoubts?.notes}
+        </div>
 
         <DishPhoto
           title={form.name}
@@ -383,6 +504,7 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
                         })
                       }
                     />
+                    <GroupDoubts doubts={doubtsOfLine(group.id)} />
                     <div className="-ml-3">
                       <Button
                         variant="text"
@@ -399,6 +521,7 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
                 )}
                 <LineList
                   kind="ingredient"
+                  doubts={doubtsOfLine}
                   lines={group.ingredients}
                   errors={errors?.lines}
                   start={firstIndex + 1}
@@ -455,6 +578,7 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
           </p>
           <LineList
             kind="step"
+            doubts={doubtsOfLine}
             lines={form.steps}
             errors={errors?.lines}
             isOrdering={isOrdering.steps && form.steps.length > 1}
@@ -482,6 +606,11 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
         </section>
 
         <div className="flex flex-col gap-3">
+          {tipDoubts && (
+            <div className={tipDoubts.hasOpen ? DOUBT_AREA : undefined}>
+              {tipDoubts.notes}
+            </div>
+          )}
           <ExpandableSection
             title="Wskazówki"
             optional
@@ -548,6 +677,18 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
             />
           </ExpandableSection>
         </div>
+        {review && (
+          <ReviewActions
+            recognition={review.recognition}
+            draft={review.draft}
+            form={form}
+            open={openDoubts}
+            onReplaced={() => {
+              isSaved.current = true;
+              removeDraft(draftName);
+            }}
+          />
+        )}
       </div>
 
       <p role="status" className="sr-only">
@@ -558,10 +699,48 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
           {save.isError && <FieldError>{errorMessage(save.error)}</FieldError>}
           {errors && <FieldError>Sprawdź zaznaczone pola.</FieldError>}
           {photosProblem && <FieldError>{photosProblem}</FieldError>}
+          {showOpenDoubts && openDoubts.length > 0 && !errors && (
+            <FieldError>
+              Popraw zaznaczone miejsca albo potwierdź, że są dobre. Zostało:{" "}
+              {openDoubts.length}.
+            </FieldError>
+          )}
+          {taken && (
+            <FieldError>
+              Ten przepis jest już zapisany w książce, z innym tekstem. Otwórz go i popraw
+              tam.
+            </FieldError>
+          )}
         </div>
-        <Button fullWidth pending={isBusy} onClick={handleSave}>
-          {isBusy ? "Zapisuję…" : "Zapisz przepis"}
-        </Button>
+        {taken?.recipeId && (
+          <ButtonLink
+            variant="secondary"
+            icon="recipe"
+            href={`/przepisy/${taken.recipeId}`}
+          >
+            Zobacz zapisany przepis
+          </ButtonLink>
+        )}
+        <div className="flex flex-wrap gap-3 *:grow *:basis-52">
+          {review && (
+            <div className="flex @min-[52rem]:hidden">
+              <SourceButton source={source} onOpen={() => setIsSourceOpen(true)} />
+            </div>
+          )}
+          {isOneOfSeveral && (
+            <Button
+              variant="secondary"
+              icon="check"
+              pending={isBusy}
+              onClick={() => handleSave({ publish: false })}
+            >
+              Sprawdzone, zapiszę później
+            </Button>
+          )}
+          <Button pending={isBusy} onClick={() => handleSave()}>
+            {isBusy ? "Zapisuję…" : "Zapisz przepis"}
+          </Button>
+        </div>
       </ActionBar>
 
       <SimilarRecipesDialog
@@ -577,6 +756,28 @@ export function RecipeForm({ draftName, initial }: RecipeFormProps) {
       />
     </form>
   );
+  if (!review) return formElement;
+  return (
+    <div className="mx-auto mt-6 grid max-w-3xl items-start gap-8 @min-[52rem]:max-w-none @min-[52rem]:grid-cols-2">
+      <SourcePanel {...sourceProps} />
+      {formElement}
+      <SourceViewer
+        {...sourceProps}
+        isOpen={isSourceOpen}
+        onClose={() => setIsSourceOpen(false)}
+      />
+    </div>
+  );
+}
+
+/** Below the name of a group, which has other fields beside it in the same frame. */
+function GroupDoubts({
+  doubts,
+}: {
+  doubts: { notes: ReactNode; hasOpen: boolean } | null;
+}) {
+  if (!doubts) return null;
+  return <div className={doubts.hasOpen ? DOUBT_AREA : undefined}>{doubts.notes}</div>;
 }
 
 const replaceGroup = (groups: IngredientGroup[], changed: IngredientGroup) =>

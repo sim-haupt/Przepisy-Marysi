@@ -11,6 +11,8 @@ const originSchema = z
 export const recognitionSettings = {
   /** Without it, the cookbook works, but cannot read recipes from photographs. */
   OPENAI_API_KEY: z.string().optional(),
+  /** Only for tests, which run a stand-in on this computer. */
+  OPENAI_BASE_URL: z.url({ protocol: /^https?$/ }).optional(),
   OPENAI_MODEL: z.string().default("gpt-6.3-astra"),
   OPENAI_REASONING_EFFORT: z
     .enum(["none", "low", "medium", "high", "xhigh", "max"])
@@ -51,6 +53,10 @@ const envSchema = z
     ({ NODE_ENV, S3_ENDPOINT }) =>
       NODE_ENV !== "production" || S3_ENDPOINT.startsWith("https://"),
     { path: ["S3_ENDPOINT"], message: "Must use https:// when NODE_ENV is production" },
+  )
+  .refine(
+    ({ NODE_ENV, OPENAI_BASE_URL }) => NODE_ENV !== "production" || !OPENAI_BASE_URL,
+    { path: ["OPENAI_BASE_URL"], message: "Must not be set when NODE_ENV is production" },
   );
 
 export type Env = z.output<typeof envSchema>;

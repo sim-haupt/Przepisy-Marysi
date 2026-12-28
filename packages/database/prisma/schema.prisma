@@ -325,6 +325,8 @@ model ImportJob {
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   startedAt  DateTime? @map("started_at") @db.Timestamptz(3)
   finishedAt DateTime? @map("finished_at") @db.Timestamptz(3)
+  /// The user does not want to go on with it.
+  closedAt   DateTime? @map("closed_at") @db.Timestamptz(3)
 
   media  ImportJobMedia[]
   drafts ImportDraft[]
@@ -352,6 +354,8 @@ enum ImportDraftStatus {
   PENDING_REVIEW
   SAVED
   DISCARDED
+  /// The user has merged or split it. Kept as the record of what the AI has read.
+  REPLACED
 
   @@map("import_draft_status")
 }
@@ -364,6 +368,9 @@ model ImportDraft {
   status    ImportDraftStatus @default(PENDING_REVIEW)
   /// The recognized text, in the shape of importDraftContentSchema in packages/shared.
   content   Json
+  /// The recipe as the user has checked it, in the shape of recipeInputSchema. Only this can be
+  /// saved.
+  review    Json?
   /// The recipe it was saved as.
   recipeId  String?           @map("recipe_id") @db.Uuid
   createdAt DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)

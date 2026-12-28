@@ -3,7 +3,20 @@ import { PrismaClient } from "./generated/client";
 
 export * from "./devices";
 export * from "./errors";
-export * from "./imports";
+export * from "./import-review";
+export {
+  type ClaimedImport,
+  claimImport,
+  ClaimLostError,
+  completeImport,
+  continueImport,
+  createImport,
+  failImport,
+  getImport,
+  type Import,
+  type NewImport,
+  releaseImport,
+} from "./imports";
 export * from "./labels";
 export * from "./media";
 export * from "./recipes";

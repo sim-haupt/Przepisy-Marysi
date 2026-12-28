@@ -23,6 +23,8 @@
   --color-destructive-hover: var(--destructive-hover);
   --color-on-destructive: var(--on-destructive);
   --color-destructive-soft: var(--destructive-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-overlay: var(--overlay);
   --color-paper: var(--paper);
   --color-paper-line: var(--paper-line);

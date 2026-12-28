@@ -1,22 +1,34 @@
 # Recipe recognition
 
 The API reads recipes from photographs and pasted text with OpenAI. The result is a set of drafts
-for a later review. Nothing here creates or publishes a recipe, and no screen uses it yet.
+for the review by the user. Nothing here publishes a recipe by itself. ARCHITECTURE.md describes the
+screens.
 
-| Part (`apps/api/src/recognition`)    | Task                                                     |
-| ------------------------------------ | -------------------------------------------------------- |
-| `prompt.ts`                          | The instructions for the model, and their version        |
-| `extraction.ts`                      | The schema of the answer, and every check of its content |
-| `recipe-reader.ts`                   | The only code that talks to OpenAI                       |
-| `recognition-service.ts`             | The queue: claims, retries, restarts                     |
-| `errors.ts`                          | How often each kind of failure is repeated               |
-| `packages/database/src/imports.ts`   | Every write to the tables of imports                     |
-| `packages/shared/src/recognition.ts` | The endpoints and the shape of a draft                   |
+| Part (`apps/api/src/recognition`)        | Task                                                     |
+| ---------------------------------------- | -------------------------------------------------------- |
+| `prompt.ts`                              | The instructions for the model, and their version        |
+| `extraction.ts`                          | The schema of the answer, and every check of its content |
+| `recipe-reader.ts`                       | The only code that talks to OpenAI                       |
+| `recognition-service.ts`                 | The queue: claims, retries, restarts                     |
+| `errors.ts`                              | How often each kind of failure is repeated               |
+| `packages/database/src/imports.ts`       | Every write to the tables of imports                     |
+| `packages/database/src/import-review.ts` | The review, merging, splitting and saving                |
+| `packages/shared/src/recognition.ts`     | The endpoints and the shape of a draft                   |
 
 ## Endpoints
 
 - `POST /recognitions` queues a job for photographs or for a text, and answers at once.
-- `GET /recognitions/:id` returns its status, and the drafts when it has finished.
+- `GET /recognitions/:id` returns its status, its photographs, and the drafts when it has finished.
+- `GET /recognitions` returns the jobs that the user has not finished.
+- `POST /recognitions/:id/retry` runs a failed job again, or a waiting one at once.
+- `POST /recognitions/:id/close` puts a job aside. Photographs and saved recipes stay.
+- `POST /recognitions/:id/drafts` puts drafts in the place of others, to merge or split them. Without
+  others, it adds a recipe that the user types because nothing was found.
+- `PUT /recognitions/:id/drafts/:draftId/review` stores the recipe as the user has checked it. It is
+  refused while an uncertainty is not settled.
+- `PUT /recognitions/:id/drafts/:draftId/exclusion` leaves a draft out, or takes it back.
+- `POST /recognitions/:id/save` publishes checked drafts, all or none. It answers `similar`, and saves
+  nothing, if the cookbook or another of these drafts has a similar recipe.
 
 All photographs of a job go to the model in one request, in the order of the user. The model
 decides which belong together. One job can therefore hold one recipe on several pages, several
@@ -47,11 +59,12 @@ keeps as much as possible and records what is wrong:
 | A number that a pasted text does not contain       | An uncertainty is added                                |
 
 The model names places as paths, such as `steps[1].text`. The API gives each group and line a
-lasting id and stores that instead, so an uncertainty stays with its line when lines are moved.
+lasting id and stores that instead, so an uncertainty stays with its line when lines are moved. It also names
+the photograph that shows the place, if the model said it.
 
 **A text without an uncertainty can still be wrong.** The model does not notice all of its mistakes,
-and for photographs the API cannot check numbers. The review has to show the photograph beside the
-text.
+and for photographs the API cannot check numbers. The review shows the photograph beside the
+text, or one press away.
 
 ## Jobs
 
@@ -75,8 +88,8 @@ text.
 
 1. The caller chooses the id of the job. A repeated request finds the same job.
 2. A job with the same model, prompt and photographs in the same order, or the same text, is returned
-   instead of a new one. This ends when one of its drafts is saved or discarded. Failed jobs do not
-   count.
+   instead of a new one. This ends when one of its drafts is saved or discarded. Failed and closed
+   jobs do not count.
 3. The request runs in the background at OpenAI, and its id is stored. After a restart or a lost
    connection, the API asks for the same result again, which is free.
 4. One gap remains: if the connection breaks or the API crashes after OpenAI has accepted a request

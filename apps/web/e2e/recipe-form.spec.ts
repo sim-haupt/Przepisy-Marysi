@@ -66,24 +66,19 @@ async function problems(page: Page) {
   return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`);
 }
 
-test("offers four ways to add a recipe, and says which is not ready", async ({
-  page,
-}) => {
+test("offers four ways to add a recipe", async ({ page }) => {
   await page.goto("/dodaj");
   const ways = page.locator("main").getByRole("listitem");
   await expect(ways).toHaveText([
     "Zrób zdjęcieZrób zdjęcie przepisu z zeszytu lub książki.",
     "Wybierz zdjęciaWybierz jedno lub kilka zdjęć z telefonu.",
-    "Wklej tekstWklej skopiowany przepis.Jeszcze niegotowe",
+    "Wklej tekstWklej skopiowany przepis.",
     "Wpisz ręcznieDodaj przepis samodzielnie.",
   ]);
   expect(await problems(page)).toEqual([]);
   for (const name of ["Zrób zdjęcie", "Wybierz zdjęcia", "Wklej tekst"]) {
     await ways.getByRole("link", { name }).click();
     await expect(title(page, name)).toBeVisible();
-    await expect(page.getByText("Ta część książki nie jest jeszcze gotowa.")).toBeVisible(
-      { visible: name === "Wklej tekst" },
-    );
     await page.getByRole("button", { name: "Wstecz" }).click();
   }
   await ways.getByRole("link", { name: "Wpisz ręcznie" }).click();

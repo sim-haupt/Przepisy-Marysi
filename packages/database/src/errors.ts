@@ -30,6 +30,11 @@ export class RecipeIncompleteError extends Error {
   }
 }
 
+/** The user has not checked everything yet, so the import must not become a recipe. */
+export class ReviewIncompleteError extends Error {
+  override name = "ReviewIncompleteError";
+}
+
 function hasCode(error: unknown, code: string): boolean {
   return error instanceof Prisma.PrismaClientKnownRequestError && error.code === code;
 }

@@ -8,7 +8,7 @@ import {
   renewPhotosEndpoint,
   rotatePhotoEndpoint,
 } from "@przepisy/shared";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, API_PATH } from "./api";
 import { ApiError, readAnswer } from "./api/client";
 import { changeLoadedRecipes, refreshRecipes } from "./recipes";
@@ -103,6 +103,16 @@ function sendFile(
 export const renewPhotos = async (ids: string[], signal: AbortSignal) =>
   (await api.request(renewPhotosEndpoint, { signal, body: { ids } })).photos;
 
+/** The photograph of a dish in a review. Null for none, also when it no longer exists. */
+export const useDishPhoto = (id: string | null) =>
+  useQuery({
+    networkMode: "always",
+    staleTime: Infinity,
+    queryKey: ["dish-photo", id],
+    queryFn: async ({ signal }) =>
+      id === null ? null : ((await renewPhotos([id], signal))[0] ?? null),
+  });
+
 const NEXT_ROTATION: Record<PhotoRotation, PhotoRotation> = {
   0: 90,
   90: 180,
@@ -132,6 +142,8 @@ export function useRotatePhoto(onRotated: (photo: Photo) => void) {
         }),
       }));
       refreshRecipes(queryClient);
+      // Imports show the same photographs.
+      void queryClient.invalidateQueries({ queryKey: ["recognitions"] });
     },
   });
 }

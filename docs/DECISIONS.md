@@ -345,3 +345,32 @@ answer that does not have the shape of the schema is refused.
 
 2026-12-28. The cookbook has to open when the key is missing. Only reading recipes then answers with
 `RECOGNITION_UNAVAILABLE`.
+
+## 057: The review is stored beside what was read
+
+2026-12-28. `import_draft.review` holds the checked recipe, and saving reads only that. So neither a
+mistake in a screen nor a direct request to the API can publish something that nobody has reviewed, and
+a `CHECK` in the database says the same. What the AI has read stays as evidence.
+
+## 058: Uncertain places block saving
+
+2026-12-28. The user has to correct, confirm or remove each one. The API refuses a review with open
+places. A hint that can be passed over would let "[?] g cukru" into the cookbook unnoticed. The guess of
+the AI is shown as words and never filled in.
+
+## 059: Corrections stay on the device until the recipe is checked
+
+2026-12-28. They use the same storage as every other form, which writes at once and without a
+connection. Sending each change to the API would need a way to join two versions, for one user with
+usually one device. The cost: an unfinished review cannot go on at another device.
+
+## 060: Merging and splitting replace drafts on the server
+
+2026-12-28. The list of found recipes has to be the same after a reload and on every device. Replaced
+drafts are kept. Both halves of a split keep all photographs, because an extra page does less harm than
+a missing one. A dropped title becomes the heading of the ingredients or a note.
+
+## 061: End-to-end tests run against a stand-in for OpenAI
+
+2026-12-28. `OPENAI_BASE_URL` points the real SDK at a small server. Everything else is real. The
+API refuses the setting in production, where it could send photographs elsewhere.

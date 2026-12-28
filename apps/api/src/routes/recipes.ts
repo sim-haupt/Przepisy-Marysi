@@ -5,9 +5,7 @@ import {
   findSimilarRecipes,
   getRecipe,
   inTransaction,
-  type Media,
   publishNewRecipe,
-  type Recipe,
   type RecipeChange,
   RecordNotFoundError,
   setFavourite,
@@ -18,18 +16,16 @@ import {
 import {
   createRecipeEndpoint,
   favouriteEndpoint,
-  type RecipeDetails,
   recipeEndpoint,
   type RecipeInput,
   RECIPES_PER_PAGE,
   recipesEndpoint,
-  type RecipeSummary,
   suggestionsEndpoint,
   updateRecipeEndpoint,
 } from "@przepisy/shared";
 import type { FastifyInstance } from "fastify";
-import { toPhoto } from "../photos/photo-response";
 import type { ZodTypeProvider } from "../plugins/validation";
+import { toDetails, toSummary } from "./recipe-response";
 
 /** The recipe collection. All routes are closed to unauthorized devices by default. */
 export function recipeRoutes(app: FastifyInstance, { client }: Pick<Database, "client">) {
@@ -149,36 +145,5 @@ async function toChange(
     ...recipe,
     tagIds: await ensureTags(tx, tags),
     photos: { dishPhotoId, originalPhotoIds },
-  };
-}
-
-function toDetails(recipe: Recipe): RecipeDetails {
-  return {
-    ...toSummary(recipe),
-    version: recipe.version,
-    categoryIds: recipe.categories.map((category) => category.id),
-    tags: recipe.tags.map((tag) => tag.name),
-    ingredientGroups: recipe.ingredientGroups,
-    steps: recipe.steps,
-    tips: recipe.tips.map((tip) => tip.text),
-    personalNotes: recipe.personalNotes,
-    originalPhotos: recipe.originalPhotos.map(toPhoto),
-  };
-}
-
-function toSummary(recipe: {
-  id: string;
-  name: string | null;
-  isFavourite: boolean;
-  categories: { name: string }[];
-  dishPhoto: Media | null;
-}): RecipeSummary {
-  return {
-    id: recipe.id,
-    // Only drafts can lack a name.
-    name: recipe.name ?? "",
-    isFavourite: recipe.isFavourite,
-    categories: recipe.categories.map((category) => category.name),
-    dishPhoto: recipe.dishPhoto && toPhoto(recipe.dishPhoto),
   };
 }

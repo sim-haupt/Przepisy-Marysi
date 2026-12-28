@@ -31,11 +31,13 @@ function contrast(one: string, other: string) {
 }
 
 const TEXT_PAIRS = [
-  ...["background", "surface", "soft", "soft-hover", "paper"].flatMap((behind) => [
-    ["text", behind],
-    ["primary", behind],
-    ["text-secondary", behind],
-  ]),
+  ...["background", "surface", "soft", "soft-hover", "paper", "warning-soft"].flatMap(
+    (behind) => [
+      ["text", behind],
+      ["primary", behind],
+      ["text-secondary", behind],
+    ],
+  ),
   ["on-primary", "primary"],
   ["on-primary", "primary-hover"],
   ["on-destructive", "destructive"],
@@ -43,6 +45,7 @@ const TEXT_PAIRS = [
   ["destructive", "background"],
   ["destructive", "surface"],
   ["text", "destructive-soft"],
+  ["destructive", "warning-soft"],
   ["background", "text"],
 ];
 
@@ -51,6 +54,8 @@ const CONTROL_PAIRS = [
   ["control", "surface"],
   ["control", "soft"],
   ["destructive", "destructive-soft"],
+  ["warning", "warning-soft"],
+  ["control", "warning-soft"],
 ];
 
 it.each([

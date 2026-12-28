@@ -29,6 +29,7 @@ const doubt = (fieldPath: string) => ({
   originalFragment: "?",
   suggestedReading: null,
   reason: "Niewyraźne pismo.",
+  sourceImageIndex: 0,
 });
 
 describe("readExtraction", () => {
@@ -76,7 +77,7 @@ describe("readExtraction", () => {
       name: null,
     };
     expect(content.uncertainties).toEqual([
-      expect.objectContaining({ part, id: ids[part as keyof typeof ids] }),
+      expect.objectContaining({ part, lineId: ids[part as keyof typeof ids] }),
     ]);
   });
 
@@ -88,14 +89,18 @@ describe("readExtraction", () => {
     expect(content.steps).toHaveLength(1);
     expect(content.uncertainties[0]).toMatchObject({
       part: "step",
-      id: content.steps[0]!.id,
+      lineId: content.steps[0]!.id,
     });
   });
 
   it("keeps an uncertainty whose place does not exist", () => {
     const { content } = read({ uncertainties: [doubt("steps[9].text")] })[0]!;
     expect(content.uncertainties).toEqual([
-      expect.objectContaining({ part: "recipe", id: null, reason: "Niewyraźne pismo." }),
+      expect.objectContaining({
+        part: "recipe",
+        lineId: null,
+        reason: "Niewyraźne pismo.",
+      }),
     ]);
   });
 
@@ -116,7 +121,7 @@ describe("readExtraction", () => {
       { text },
     )[0]!;
     expect(content.uncertainties).toEqual([
-      expect.objectContaining({ id: content.steps[1]!.id }),
+      expect.objectContaining({ lineId: content.steps[1]!.id }),
     ]);
   });
 

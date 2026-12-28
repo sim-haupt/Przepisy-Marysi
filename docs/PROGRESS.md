@@ -16,14 +16,14 @@ Update this file at the end of every phase.
 | 8     | Polish search with suggestions, filters and sorting                                            | Done    |
 | 9     | Private photo storage, preservation of original photographs                                    | Done    |
 | 10    | Recipe recognition in the API: jobs, multiple photographs and recipes, translation, evaluation | Done    |
-| 11    | Adding recipes from photographs and text: progress and review before saving                    | Planned |
+| 11    | Adding recipes from photographs and text: progress and review before saving                    | Done    |
 | 12    | 30-day trash                                                                                   | Planned |
 | 13    | Ingredient checklists, timers, text-to-speech, wake lock, printing                             | Planned |
 | 14    | Offline access                                                                                 | Planned |
 | 15    | Optional AI-generated dish photographs                                                         | Planned |
 | 16    | Backup and restoration, final accessibility and reliability review                             | Planned |
 
-The order of phases 11 to 16 is a proposal. The prompt for each phase decides what is built.
+The order of phases 12 to 16 is a proposal. The prompt for each phase decides what is built.
 
 ## Phase 1: foundation (2026-12-28)
 
@@ -448,8 +448,55 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
 
 ### Known limitations
 
-- No screen uses the recognition yet. The user still types each recipe.
+- No screen uses the recognition yet. The user still types each recipe. (Added in phase 11.)
 - A wrong transcription without an uncertainty can only be found by comparing it with the photograph.
 - One small gap remains in which a request can be charged twice. RECOGNITION.md describes it.
 - Nothing deletes finished jobs and discarded drafts yet, and their photographs stay with them.
 - The API does not limit how much is spent. Set a limit in the OpenAI project.
+
+## Phase 11: importing recipes from photographs and text (2026-12-28)
+
+### Built
+
+- "Zrób zdjęcie" and "Wybierz zdjęcia" with large previews and "Odczytaj przepis", and "Wklej tekst"
+  with "Uporządkuj przepis". "Wpisz ręcznie" stays possible with the same photographs
+- A page that says what is happening without a percentage. The user can leave, and finds unfinished
+  imports on "Dodaj przepis"
+- The review in the usual form. Uncertain places are amber, explained in Polish, and lead to the right
+  photograph. They have to be corrected, confirmed or removed before saving
+- The original beside the form from 52rem of width, and a button for it on smaller screens
+- Several recipes: status of each, leaving out, saving one or all checked ones, merging, splitting
+- Saving in one transaction, after a comparison with the cookbook and with the other recipes of the
+  same import. The original photographs are linked and never changed
+- After a failure: trying again, changing the photographs or the text, or typing the recipe
+- The migration `import_review`, seven endpoints, and the photograph of each uncertainty in the
+  answer of the AI (prompt version 2)
+
+### Verified
+
+- Formatting, lint, type checking, unit tests and both production builds
+- Integration tests with PostgreSQL and S3-compatible storage. Among them: a draft without a review
+  cannot be saved, an open uncertainty is refused, all chosen recipes are saved or none, and the
+  endpoints are closed to unauthorized devices
+- End-to-end tests at desktop and phone size, from the upload to the saved recipe, with a stand-in for
+  OpenAI: leaving and returning, corrections after a reload, a mark that follows its line, a lost
+  answer while saving, similar recipes, three recipes from two pages with a shared photograph, merging,
+  splitting, nothing found, an overloaded service. They check that nothing is in the cookbook before
+  the user saves
+- The review and the list at 320 to 1280 px, in light, and in dark with the largest text, with axe
+
+### Not verified
+
+- **The real OpenAI, as in phase 10.** No key was available. The changed prompt and schema have only
+  been tested with the stand-in. Run `pnpm evaluate:recognition` first
+- Real phones and tablets, their cameras, Safari and Firefox
+- Whether the user understands the amber places and the list of several recipes without help
+
+### Known limitations
+
+- Corrections stay on the device where they were made until the recipe is checked.
+- Merging and splitting cannot be undone, except by splitting or merging again.
+- Both recipes of a split keep all photographs. Extra ones are removed by hand in the review.
+- A tag that is renamed or deleted between the check and the saving of a recipe comes back with it.
+- A wrong transcription that the AI does not mark can only be found by comparing.
+- Nothing deletes old imports yet, and their photographs stay with them.

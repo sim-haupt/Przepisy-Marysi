@@ -12,14 +12,21 @@ const draftSchema = z.object({
   recipeId: z.uuid(),
   /** Version and fingerprint of the recipe when its form opened. Null for a new recipe. */
   base: z.object({ version: z.int().positive(), fingerprint: z.string() }).nullable(),
+  /** For an import: the uncertain places that the user has confirmed. */
+  confirmed: z.array(z.string()).optional(),
 });
 
 export type RecipeDraft = z.infer<typeof draftSchema>;
 
 const PREFIX = "recipe-draft:";
 
-/** There is one unfinished new recipe at most, and one unfinished edit for each recipe. */
-export type DraftName = "new" | (string & {});
+/**
+ * There is one unfinished new recipe at most, one unfinished edit for each recipe, one review for
+ * each recipe of an import, and one collection of photographs that were not sent yet.
+ */
+export type DraftName = "new" | "photos" | (string & {});
+
+export const reviewDraftName = (draftId: string): DraftName => `import:${draftId}`;
 
 export function readDraft(name: DraftName): RecipeDraft | null {
   try {
@@ -52,6 +59,32 @@ export function removeDraft(name: DraftName) {
     // Without storage there is no draft either.
   }
 }
+
+const PASTED_TEXT = `${PREFIX}pasted-text`;
+
+/** The pasted text that was not sent yet. Not a form, but kept and forgotten like one. */
+export function readPastedText(): string {
+  try {
+    return localStorage.getItem(PASTED_TEXT) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** Returns false when the browser cannot store it. */
+export function writePastedText(text: string): boolean {
+  try {
+    if (text) localStorage.setItem(PASTED_TEXT, text);
+    else localStorage.removeItem(PASTED_TEXT);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** For an import that is over. */
+export const removeReviewDrafts = (draftIds: string[]) =>
+  draftIds.forEach((id) => removeDraft(reviewDraftName(id)));
 
 function draftNames(): DraftName[] {
   try {

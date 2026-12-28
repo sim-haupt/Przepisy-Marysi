@@ -1,10 +1,13 @@
 import { z } from "zod";
 import { defineEndpoint } from "./contract";
-import { MAX_ORIGINAL_PHOTOS } from "./photos";
+import { MAX_ORIGINAL_PHOTOS, photoSchema } from "./photos";
+import { recipeInputSchema } from "./recipe";
+import { recipeDetailsSchema, similarRecipeSchema } from "./recipe-collection";
 
 /*
  * Reading recipes from photographs and pasted text. It runs as a job, because it can take
- * minutes. The result is only a suggestion: nothing here ever becomes a recipe by itself.
+ * minutes. The result is only a suggestion. It becomes a recipe in two steps: the user reviews
+ * a draft, which stores the reviewed recipe beside it, and then saves it.
  */
 
 /** Stands in a text where something could not be read. */
@@ -23,10 +26,14 @@ const text = z.string().trim().min(1).max(MAX_TEXT);
 const lineSchema = z.object({ id: z.uuid(), text });
 
 export const uncertaintySchema = z.object({
+  /** The review names what it has settled by this id. */
+  id: z.uuid(),
   /** What is uncertain. "recipe" when the exact place is not known. */
   part: z.enum(["name", "group", "ingredient", "step", "tip", "recipe"]),
   /** The group or line. Null for the name and the recipe. */
-  id: z.uuid().nullable(),
+  lineId: z.uuid().nullable(),
+  /** The photograph that shows it. Null for a text, or when the AI did not say it. */
+  photoId: z.uuid().nullable(),
   /** What can be seen in the original. Empty if nothing can be made out. */
   originalFragment: z.string(),
   suggestedReading: z.string().nullable(),
@@ -107,25 +114,40 @@ export const recognitionErrorSchema = z.enum([
 
 export type RecognitionErrorCode = z.infer<typeof recognitionErrorSchema>;
 
+const draftSchema = z.object({
+  id: z.uuid(),
+  status: z.enum([
+    "PENDING_REVIEW",
+    /** Published. `recipeId` names the recipe, unless it has been deleted since. */
+    "SAVED",
+    /** The user does not want it. */
+    "DISCARDED",
+  ]),
+  photoIds: z.array(z.uuid()),
+  /** What the AI has read, or what the user made of it by merging and splitting. */
+  content: importDraftContentSchema,
+  /** The recipe as the user has checked it. Only this can be saved. Null before the review. */
+  review: recipeInputSchema.nullable(),
+  recipeId: z.uuid().nullable(),
+});
+
+export type RecognitionDraft = z.infer<typeof draftSchema>;
+
 export const recognitionSchema = z.object({
   id: z.uuid(),
+  createdAt: z.iso.datetime(),
   status: recognitionStatusSchema,
   /** Why the last attempt failed. */
   errorCode: recognitionErrorSchema.nullable(),
   /** In the order of the pages. */
   photoIds: z.array(z.uuid()),
+  /** All photographs of the job and of its drafts. */
+  photos: z.array(photoSchema),
   text: z.string().nullable(),
   /** Remarks of the AI about the whole material, in Polish. */
   warnings: z.array(z.string()),
   /** One for each recipe that was found. Can be empty. */
-  drafts: z.array(
-    z.object({
-      id: z.uuid(),
-      status: z.enum(["PENDING_REVIEW", "SAVED", "DISCARDED"]),
-      photoIds: z.array(z.uuid()),
-      content: importDraftContentSchema,
-    }),
-  ),
+  drafts: z.array(draftSchema),
 });
 
 export type Recognition = z.infer<typeof recognitionSchema>;
@@ -166,4 +188,116 @@ export const recognitionEndpoint = defineEndpoint({
   path: "/recognitions/:id",
   params: z.object({ id: z.uuid() }),
   response: recognitionSchema,
+});
+
+const recognitionIdSchema = z.object({ id: z.uuid() });
+const draftIdSchema = recognitionIdSchema.extend({ draftId: z.uuid() });
+
+/** What the user has not finished yet, the newest first. */
+export const openRecognitionsEndpoint = defineEndpoint({
+  method: "GET",
+  path: "/recognitions",
+  response: z.object({ recognitions: z.array(recognitionSchema) }),
+});
+
+/** Reads the same material again after a failure, or at once instead of later. */
+export const retryRecognitionEndpoint = defineEndpoint({
+  method: "POST",
+  path: "/recognitions/:id/retry",
+  params: recognitionIdSchema,
+  body: z.object({}),
+  response: recognitionSchema,
+});
+
+/** The user does not want the rest of it. Saved recipes and photographs stay. */
+export const closeRecognitionEndpoint = defineEndpoint({
+  method: "POST",
+  path: "/recognitions/:id/close",
+  params: recognitionIdSchema,
+  body: z.object({}),
+  response: recognitionSchema,
+});
+
+/**
+ * Puts new drafts in the place of others: one for several to merge them, several for one to
+ * split it. Without `replaces`, it adds a draft to a job that has found nothing. The new drafts
+ * have to be reviewed like all others. Sending the same request again changes nothing.
+ */
+export const replaceDraftsEndpoint = defineEndpoint({
+  method: "POST",
+  path: "/recognitions/:id/drafts",
+  params: recognitionIdSchema,
+  body: z.object({
+    replaces: z.array(z.uuid()).max(50),
+    /** Uncertainties of the replaced drafts that the user has dealt with. */
+    settled: z.array(z.uuid()),
+    drafts: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          photoIds: z.array(z.uuid()).max(MAX_ORIGINAL_PHOTOS),
+          content: importDraftContentSchema,
+        }),
+      )
+      .min(1)
+      .max(10),
+  }),
+  response: recognitionSchema,
+});
+
+/**
+ * Stores a recipe that the user has checked. Refused while an uncertainty of the draft is not
+ * in `settled`: confirmed, corrected or removed.
+ */
+export const reviewDraftEndpoint = defineEndpoint({
+  method: "PUT",
+  path: "/recognitions/:id/drafts/:draftId/review",
+  params: draftIdSchema,
+  body: z.object({ recipe: recipeInputSchema, settled: z.array(z.uuid()) }),
+  response: recognitionSchema,
+});
+
+/** Leaves a found recipe out, or takes it back in. */
+export const excludeDraftEndpoint = defineEndpoint({
+  method: "PUT",
+  path: "/recognitions/:id/drafts/:draftId/exclusion",
+  params: draftIdSchema,
+  body: z.object({ isExcluded: z.boolean() }),
+  response: recognitionSchema,
+});
+
+/** What a reviewed draft resembles. */
+const similarDraftSchema = z.object({
+  draftId: z.uuid(),
+  name: z.string(),
+  /** Recipes in the cookbook. */
+  recipes: z.array(similarRecipeSchema),
+  /** Names of others that would be saved in the same moment. */
+  drafts: z.array(z.string()),
+});
+
+export type SimilarDraft = z.infer<typeof similarDraftSchema>;
+
+/**
+ * Publishes reviewed drafts, all or none. A draft without a review is refused. One that is
+ * saved already is answered with its recipe and not saved again.
+ */
+export const saveDraftsEndpoint = defineEndpoint({
+  method: "POST",
+  path: "/recognitions/:id/save",
+  params: recognitionIdSchema,
+  body: z.object({
+    draftIds: z.array(z.uuid()).min(1).max(50),
+    /** The user has seen the similar recipes and wants to save anyway. */
+    allowSimilar: z.boolean(),
+  }),
+  response: z.discriminatedUnion("status", [
+    z.object({
+      status: z.literal("saved"),
+      recognition: recognitionSchema,
+      recipes: z.array(recipeDetailsSchema),
+    }),
+    /** Nothing was saved. */
+    z.object({ status: z.literal("similar"), similar: z.array(similarDraftSchema) }),
+  ]),
 });
