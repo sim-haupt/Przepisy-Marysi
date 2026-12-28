@@ -24,12 +24,12 @@ export default function MorePage() {
   return (
     <ReadingColumn>
       <PageHeading>Więcej</PageHeading>
-      <ul className="mt-5 divide-y divide-divider overflow-hidden rounded-card surface-default">
+      <ul className="mt-5 divide-y divide-divider overflow-hidden rounded-card surface-card">
         {PAGES.map(({ href, label, icon, isUnfinished }) => (
           <li key={href}>
             <Link
               href={href}
-              className="flex min-h-16 items-center gap-4 px-5 py-3 transition-colors hover:bg-surface-elevated focus-visible:-outline-offset-3"
+              className="flex min-h-16 items-center gap-4 px-5 py-3 transition-colors hover:bg-surface-card-hover focus-visible:-outline-offset-3"
             >
               <span className="text-accent-text">
                 <Icon name={icon} />

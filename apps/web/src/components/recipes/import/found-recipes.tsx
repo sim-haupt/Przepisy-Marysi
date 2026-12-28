@@ -198,10 +198,10 @@ function FoundRecipe({
     exclude.mutate({ draftId: draft.id, isExcluded });
 
   return (
-    <li className="flex flex-col gap-4 rounded-card surface-default p-5">
+    <li className="flex flex-col gap-4 rounded-card surface-card p-5">
       <div className="flex flex-wrap items-start gap-4">
         {photos[0] && (
-          <div className="aspect-3/4 w-20 shrink-0 overflow-hidden rounded-tile surface-subtle">
+          <div className="aspect-3/4 w-20 shrink-0 overflow-hidden rounded-tile bg-surface-subtle">
             {/* Private photographs come from the API with a cookie, as in RecipeImage. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

@@ -13,13 +13,13 @@ export function ImagePlaceholder({ title }: { title: string }) {
       aria-hidden
       className="size-full bg-surface-subtle font-light select-none"
     >
-      <circle cx="80" cy="60" r="46" className="fill-surface-elevated" />
+      <circle cx="80" cy="60" r="46" className="fill-surface-panel" />
       <circle
         cx="80"
         cy="60"
         r="31"
         strokeWidth="0.75"
-        className="fill-surface-elevated stroke-divider"
+        className="fill-surface-panel stroke-divider"
       />
       <text
         x="80"

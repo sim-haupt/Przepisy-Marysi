@@ -19,7 +19,7 @@ export function FavouriteRecipes() {
 
   return (
     <div className="@container">
-      <TopBar back="/" title="Przepisy">
+      <TopBar back="/">
         <RoundLink href={SEARCH_PATH} label="Szukaj przepisu" icon="search" />
       </TopBar>
       <div ref={heading} tabIndex={-1} className="mb-5 outline-none">

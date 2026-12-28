@@ -3,15 +3,21 @@ import { expect, type Page, test } from "@playwright/test";
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
-async function openPreview(page: Page, appearance = "light", textSize = "standard") {
+async function openPreview(
+  page: Page,
+  appearance = "light",
+  textSize = "standard",
+  colours = "sage",
+) {
   await page.addInitScript(
-    ([appearance, textSize]) => {
+    ([appearance, textSize, colours]) => {
       // Only at first, so that a test can change the settings and reload.
       if (localStorage.length > 0) return;
       localStorage.setItem("appearance", appearance!);
       localStorage.setItem("text-size", textSize!);
+      localStorage.setItem("colour-theme", colours!);
     },
-    [appearance, textSize],
+    [appearance, textSize, colours],
   );
   await page.goto("/design-system");
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
@@ -58,6 +64,14 @@ for (const appearance of ["light", "dark"]) {
       expect(await problems(page)).toEqual([]);
     });
   }
+}
+
+for (const appearance of ["light", "dark"]) {
+  test(`the blue theme, ${appearance}: accessible`, async ({ page }) => {
+    await openPreview(page, appearance, "standard", "nordic");
+    await expect(page.locator("html")).toHaveAttribute("data-palette", "nordic");
+    expect(await problems(page)).toEqual([]);
+  });
 }
 
 test("the settings change the whole page and are remembered", async ({ page }) => {

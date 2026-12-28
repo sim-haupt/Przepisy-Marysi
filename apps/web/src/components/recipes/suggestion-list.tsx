@@ -69,7 +69,7 @@ export function SuggestionList({
                 // Keeps the focus, so that the list does not close before the press counts.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onChoose(suggestion)}
-                className="flex min-h-13 w-full cursor-pointer items-center gap-3 rounded-small px-3 py-2 text-left hover:bg-surface aria-selected:bg-surface aria-selected:outline-3 aria-selected:-outline-offset-3 aria-selected:outline-accent"
+                className="flex min-h-13 w-full cursor-pointer items-center gap-3 rounded-small px-3 py-2 text-left hover:bg-surface-hover aria-selected:bg-surface-hover aria-selected:outline-3 aria-selected:-outline-offset-3 aria-selected:outline-accent"
               >
                 <span className="text-ink-muted">
                   <Icon name={icon} />

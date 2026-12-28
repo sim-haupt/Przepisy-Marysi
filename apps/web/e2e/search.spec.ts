@@ -214,7 +214,7 @@ test("a suggested tag becomes a filter", async ({ page }) => {
 test("search, filters, order and place are kept on the way back", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 600 });
   await open(page, "/?szukaj=maka");
-  await button(page, "Filtry").click();
+  await button(page, /^Sortowanie/).click();
   await page.getByText("Najstarsze").click();
   await button(page, "Zamknij").click();
   const card = page.locator("article").nth(5);
@@ -230,7 +230,7 @@ test("search, filters, order and place are kept on the way back", async ({ page 
   await expect
     .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - place))
     .toBeLessThan(5);
-  await button(page, "Filtry").click();
+  await button(page, "Sortowanie: Najstarsze").click();
   await expect(page.getByRole("radio", { name: "Najstarsze" })).toBeChecked();
 });
 

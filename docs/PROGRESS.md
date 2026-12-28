@@ -23,6 +23,7 @@ Update this file at the end of every phase.
 | 15    | Timers, text-to-speech, wake lock, printing                                                    | Done    |
 | 16    | Offline access                                                                                 | Planned |
 | 17    | Backup and restoration, final accessibility and reliability review                             | Planned |
+| 18    | Two colour themes and a refined look from new mockups                                          | Done    |
 
 The order of the planned phases is a proposal. The prompt for each phase decides what is built.
 
@@ -604,8 +605,8 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
   The current step is marked. Abbreviations, fractions, temperatures and units become spoken words
 - "Drukuj przepis" on A4, with or without the photograph and the notes
 
-Not built: the checklist of ingredients from the same brief. The redesign of the same day had removed
-checkboxes for good, so the owner has to decide first. Ingredients stay plain text.
+Not built: the checklist of ingredients from the same brief. The brief for phase 18 says again that
+ingredients have no checkboxes.
 
 ### Verified
 
@@ -637,3 +638,44 @@ These need a real phone, best an iPhone and one with Android:
 - Without words for its unit, a time is not found. Neither are "kilka minut", days, or "całą noc".
 - The voice still says some forms wrongly, such as cases that depend on the whole sentence.
 - Where four words do not fit side by side, the controls of the voice are pictures without words.
+
+## Phase 18: colour themes and a refined look (2026-12-28)
+
+### Built
+
+- Two colour themes, "Naturalna zieleń" (the default) and "Skandynawski błękit", each light and dark. They
+  are chosen under "Wygląd i wielkość tekstu" with small previews, apply at once and are remembered on the
+  device
+- White cards with soft shadows in place of the translucent surfaces, in every component and on every page
+- The first page: a simpler search, pictures on the categories, the number of recipes, and sorting beside
+  "Moje przepisy" again. It is no longer in "Filtry"
+- One form of recipe card: photograph, name, category with a picture. Terracotta hearts
+- The recipe page: category pills, pictures beside headings, the number of ingredients, all ingredients in
+  one surface with bolder amounts, steps with tinted numbers
+- The navigation as a dark capsule in the colour of the theme, with a light pill for the current place
+- The cooking tools, forms, dialogs, imports and photographs in the same look
+
+Data, API and all functions are unchanged. [DESIGN.md](DESIGN.md) describes the new look.
+
+### Verified
+
+Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Gateway:
+
+- Formatting, lint, type checking and both production builds
+- 505 unit tests, 282 integration tests and 182 end-to-end tests in Chromium
+- Contrast of all colours on all surfaces, for both themes, light and dark, and with more contrast
+- By eye, beside the mockups: the first page, favourites and a recipe on a phone, in both colour themes,
+  light and dark, and on wider screens in light
+- By eye, each in one or two of the looks: adding, forms, categories, filters, sorting, suggestions, a
+  running timer, the bar of the voice, finished imports, original photographs, a question before deleting,
+  a notification, and the largest text
+
+### Not verified
+
+- Safari and Firefox, real phones and tablets
+- By eye: the review of a recipe before it is saved, and the viewer of photographs. Their tests pass
+
+### Known limitations
+
+- A category gets its picture from its name. Names without a rule get a fork and a knife.
+- With the largest text, favourites have one column on a phone, because two would cut the words.

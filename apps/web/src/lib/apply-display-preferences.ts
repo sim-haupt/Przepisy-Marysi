@@ -1,22 +1,27 @@
+import type { ColourTheme } from "./colour-themes";
+
 export type DisplayPreferences = {
+  colourTheme: ColourTheme;
   appearance: "light" | "dark" | "system";
   textSize: "standard" | "large" | "extra-large";
 };
 
 /**
- * Puts the saved appearance and text size on <html>. Without an argument it reads them from
+ * Puts the saved colour theme, appearance and text size on <html>. Without an argument it reads them from
  * the browser's storage.
  *
  * This function is also copied into the page as text, to run before anything is drawn. It
  * must not use anything from outside its own body.
  */
 export function applyDisplayPreferences(preferences?: DisplayPreferences) {
+  let colourTheme: string | null = null;
   let appearance: string | null = null;
   let textSize: string | null = null;
   if (preferences) {
-    ({ appearance, textSize } = preferences);
+    ({ colourTheme, appearance, textSize } = preferences);
   } else {
     try {
+      colourTheme = localStorage.getItem("colour-theme");
       appearance = localStorage.getItem("appearance");
       textSize = localStorage.getItem("text-size");
     } catch {
@@ -24,22 +29,27 @@ export function applyDisplayPreferences(preferences?: DisplayPreferences) {
     }
   }
 
+  // The colours of the browser's own bars on a phone: --background-top, light and dark. A saved
+  // name that is not here counts as the first theme.
+  const bars = { sage: ["#f5f5ef", "#141b17"], nordic: ["#f1f4f7", "#13191f"] };
+  const palette = colourTheme === "nordic" ? colourTheme : "sage";
+
   const isDark =
     appearance === "dark" ||
     (appearance !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
   const root = document.documentElement;
+  root.dataset.palette = palette;
   root.dataset.theme = isDark ? "dark" : "light";
   root.dataset.textSize =
     textSize === "large" || textSize === "extra-large" ? textSize : "standard";
 
-  // The colour of the browser's own bars on a phone. Same values as --background-top.
   let bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!bar) {
     bar = document.createElement("meta");
     bar.name = "theme-color";
     document.head.append(bar);
   }
-  bar.content = isDark ? "#171e25" : "#dce3ea";
+  bar.content = bars[palette][isDark ? 1 : 0]!;
 }
 
 export const displayPreferencesScript = `(${applyDisplayPreferences.toString()})()`;

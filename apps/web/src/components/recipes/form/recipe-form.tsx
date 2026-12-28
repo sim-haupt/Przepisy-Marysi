@@ -488,7 +488,7 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
                 data-group={group.id}
                 role="group"
                 aria-label={group.name?.trim() || "Składniki"}
-                className={`flex flex-col gap-3 ${group.name === null ? "" : "rounded-tile surface-default p-4"}`}
+                className={`flex flex-col gap-3 ${group.name === null ? "" : "rounded-tile surface-card p-4"}`}
               >
                 {group.name !== null && (
                   <>

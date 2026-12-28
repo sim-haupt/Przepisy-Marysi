@@ -94,7 +94,7 @@ export function PrintRecipe({ recipe }: { recipe: RecipeDetails }) {
       </Button>
       <BottomSheet open={isOpen} onClose={close} title="Drukuj przepis">
         {hasChoice && (
-          <div className="flex flex-col gap-1 rounded-tile surface-default p-1">
+          <div className="flex flex-col gap-1 rounded-tile surface-card p-1">
             {recipe.dishPhoto && (
               <Checkbox
                 label="Zdjęcie potrawy"

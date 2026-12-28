@@ -24,7 +24,7 @@ export function ExpandableSection({
   const Heading = `h${headingLevel}` as const;
 
   return (
-    <div className="rounded-tile surface-default">
+    <div className="rounded-tile surface-card">
       <Heading>
         <button
           type="button"

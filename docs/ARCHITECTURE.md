@@ -104,7 +104,7 @@ first query, so the API starts without a database and recovers when the database
 and the text size setting. [DESIGN.md](DESIGN.md) describes both. Components that know the
 cookbook or the API stay one level up, in `src/components`.
 
-Appearance and text size are saved in `localStorage` on each device. A small script inside the
+The colour theme, light or dark, and the text size are saved in `localStorage` on each device. A small script inside the
 page (`src/lib/apply-display-preferences.ts`) applies them before the first drawing, so the page
 never flashes in the wrong colours. If a Content Security Policy is added, it has to allow this
 script.

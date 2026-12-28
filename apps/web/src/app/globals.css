@@ -18,27 +18,35 @@
   --color-accent: var(--accent-primary);
   --color-accent-hover: var(--accent-hover);
   --color-accent-active: var(--accent-active);
-  --color-accent-soft: var(--accent-soft);
   --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
   --color-on-accent: var(--on-accent);
+  --color-secondary: var(--secondary);
+  --color-on-secondary: var(--on-secondary);
+  --color-favourite: var(--favourite);
+  --color-background-top: var(--background-top);
+  --color-background-bottom: var(--background-bottom);
+  --color-surface-panel: var(--surface-panel);
+  --color-surface-card: var(--surface-card);
+  --color-surface-card-hover: var(--surface-card-hover);
+  --color-surface-control: var(--surface-control);
+  --color-surface-control-hover: var(--surface-control-hover);
+  --color-surface-control-active: var(--surface-control-active);
   --color-surface-subtle: var(--surface-subtle);
-  --color-surface: var(--surface-default);
-  --color-surface-elevated: var(--surface-elevated);
-  --color-surface-strong: var(--surface-strong);
-  --color-surface-solid: var(--surface-solid);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-field: var(--surface-field);
   --color-surface-photo: var(--surface-photo);
-  --color-border-subtle: var(--border-subtle);
-  --color-border: var(--border-default);
-  --color-border-strong: var(--border-strong);
+  --color-surface-photo-hover: var(--surface-photo-hover);
   --color-divider: var(--border-divider);
+  --color-border-field: var(--border-field);
   --color-outline: var(--border-control);
-  --color-selected: var(--selected);
-  --color-on-selected: var(--on-selected);
   --color-navigation: var(--navigation-background);
-  --color-navigation-active: var(--navigation-active);
-  --color-navigation-inactive: var(--navigation-inactive);
-  --color-navigation-icon: var(--navigation-icon);
   --color-navigation-text: var(--navigation-text);
+  --color-navigation-hover: var(--navigation-hover);
+  --color-navigation-active: var(--navigation-active);
+  --color-navigation-active-text: var(--navigation-active-text);
+  --color-brand-book: var(--brand-book);
+  --color-brand-leaves: var(--brand-leaves);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
@@ -96,12 +104,10 @@
   --radius-control: 1rem;
   --radius-tile: 1.25rem;
   --radius-card: 1.5rem;
-  --radius-photo: 1.625rem;
-  --radius-panel: 1.875rem;
+  --radius-panel: 1.75rem;
 
   --shadow-*: initial;
-  --shadow-soft: 0 0.125rem 0.75rem rgb(var(--shadow-color) / 7%);
-  --shadow-floating: 0 0.75rem 2rem rgb(var(--shadow-color) / 18%);
+  --shadow-floating: var(--elevation-floating);
 
   --ease-*: initial;
   --ease-soft: cubic-bezier(0.3, 0.7, 0.3, 1);
@@ -114,7 +120,7 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     /* Seen only where a browser lets the page be pulled beyond its end. */
-    background-color: var(--background-middle);
+    background-color: var(--background-top);
     /*
      * Chrome would follow the end of a recipe page while its text loads, and open the recipe
      * at the bottom. Safari has no such anchoring, so nothing may depend on it anyway.
@@ -137,14 +143,7 @@
     position: fixed;
     inset: 0;
     z-index: -1;
-    background:
-      radial-gradient(ellipse at 12% 5%, var(--background-glow), transparent 58%),
-      linear-gradient(
-        165deg,
-        var(--background-top) 0%,
-        var(--background-middle) 48%,
-        var(--background-bottom) 100%
-      );
+    background: linear-gradient(175deg, var(--background-top), var(--background-bottom));
   }
 
   button,
@@ -224,48 +223,63 @@
 }
 
 /*
- * The surfaces. The background is a smooth gradient, so blurring it would change nothing that
- * can be seen. Only surfaces with something behind them are blurred.
+ * The surfaces. White and opaque, with a soft shadow and no edge. White on white would disappear, so
+ * a surface gives everything inside it the tinted "inset" values. That is why a button or a group
+ * needs no variant for the place where it lies. The ring appears only when more contrast is asked
+ * for, and Windows high contrast mode removes shadows, so a border takes over there.
  */
 
-/* Chips, secondary buttons and other quiet controls. */
-@utility surface-subtle {
-  background-color: var(--surface-subtle);
-  border: 1px solid var(--border-default);
+/* Cards, preparation steps, groups of settings. */
+@utility surface-card {
+  background-color: var(--surface-card);
+  box-shadow: var(--card-shadow, 0 0 0 1px var(--border-surface), var(--elevation-card));
+  @apply inset-colours forced-colors:border;
 }
 
-/* Cards, preparation steps, groups of settings. */
-@utility surface-default {
-  background-color: var(--surface-default);
-  border: 1px solid var(--border-default);
+/* Dialogs, menus and bars that float above other content. */
+@utility surface-panel {
+  background-color: var(--surface-panel);
+  box-shadow:
+    0 0 0 1px var(--border-surface),
+    var(--elevation-floating);
+  @apply inset-colours;
+}
+
+/* Chips, round controls and secondary buttons. */
+@utility surface-control {
+  background-color: var(--surface-control);
+  box-shadow: var(
+    --control-shadow,
+    0 0 0 1px var(--border-surface),
+    var(--elevation-control)
+  );
+  @apply forced-colors:border;
 }
 
 /* Controls that lie on a photograph. */
 @utility surface-photo {
   background-color: var(--surface-photo);
-  border: 1px solid var(--border-default);
-  backdrop-filter: blur(8px);
+  box-shadow:
+    0 0 0 1px var(--border-surface),
+    var(--elevation-photo);
+  @apply forced-colors:border;
 }
 
-/*
- * Dialogs, menus and bars that float above other content. They are opaque, because text behind
- * them would disturb reading. What lies inside uses the same tokens as elsewhere, which get
- * values that are visible here.
- */
-@utility surface-panel {
-  --surface-subtle: var(--panel-subtle);
-  --surface-default: var(--panel-default);
-  --surface-elevated: var(--panel-elevated);
-  --surface-strong: var(--panel-elevated);
-  --border-subtle: var(--panel-border);
-  --border-default: var(--panel-border);
-  --border-strong: var(--panel-border);
-  background-color: var(--surface-solid);
-  box-shadow: 0 0.75rem 2rem rgb(var(--shadow-color) / 18%);
+/* What lies in a surface. */
+@utility inset-colours {
+  & > * {
+    --surface-card: var(--inset-card);
+    --surface-card-hover: var(--inset-card-hover);
+    --surface-control: var(--inset-control);
+    --surface-control-hover: var(--inset-control-hover);
+    --surface-control-active: var(--inset-control-active);
+    --card-shadow: 0 0 0 1px var(--border-surface);
+    --control-shadow: 0 0 0 1px var(--border-surface);
+  }
 }
 
 @utility animate-sheet {
-  animation: sheet-in 240ms cubic-bezier(0.3, 0.7, 0.3, 1);
+  animation: sheet-in 200ms cubic-bezier(0.3, 0.7, 0.3, 1);
 }
 
 @utility animate-appear {

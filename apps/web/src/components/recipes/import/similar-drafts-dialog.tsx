@@ -31,7 +31,7 @@ export function SimilarDraftsDialog({
       {similar?.map(({ draftId, name, recipes, drafts }) => (
         <section
           key={draftId}
-          className="flex flex-col gap-3 rounded-tile surface-default p-4"
+          className="flex flex-col gap-3 rounded-tile surface-card p-4"
         >
           <h3 className="text-card font-medium">{name}</h3>
           {recipes.length > 0 && (

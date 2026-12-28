@@ -170,7 +170,7 @@ function Labels({ kind, query, addedId, onTask }: LabelsProps) {
     <ul
       ref={list}
       aria-label={texts.heading}
-      className="divide-y divide-divider overflow-hidden rounded-card surface-default"
+      className="divide-y divide-divider overflow-hidden rounded-card surface-card"
     >
       {query.data.map((label) => (
         // With larger text, the buttons go below the name.
@@ -220,7 +220,7 @@ function LabelName({ id, name, recipeCount }: Label & { recipeCount?: number }) 
   return (
     <Link
       href={selectionAddress({ ...ALL_RECIPES, categoryIds: [id] })}
-      className="flex min-h-14 items-center rounded-control px-3 py-2 transition-colors hover:bg-surface focus-visible:-outline-offset-3"
+      className="flex min-h-14 items-center rounded-control px-3 py-2 transition-colors hover:bg-surface-hover focus-visible:-outline-offset-3"
     >
       <span className="min-w-0">
         <span className="text-accent-text underline decoration-1 underline-offset-4">

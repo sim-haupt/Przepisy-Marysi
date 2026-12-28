@@ -11,11 +11,12 @@ test("the design system page is not part of a production build", async ({ page }
   expect(response?.status()).toBe(404);
 });
 
-test("a saved appearance and text size apply before the page is drawn", async ({ page }, {
+test("a saved look and text size apply before the page is drawn", async ({ page }, {
   project,
 }) => {
   await page.goto("/");
   await page.evaluate(() => {
+    localStorage.setItem("colour-theme", "nordic");
     localStorage.setItem("appearance", "dark");
     localStorage.setItem("text-size", "extra-large");
   });
@@ -27,5 +28,5 @@ test("a saved appearance and text size apply before the page is drawn", async ({
     "font-size",
     project.name === "phone" ? "23.8px" : "26.6px",
   );
-  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(27, 38, 49)");
+  await expect(page.locator("html")).toHaveCSS("background-color", "rgb(19, 25, 31)");
 });

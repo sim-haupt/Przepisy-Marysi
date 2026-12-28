@@ -176,7 +176,7 @@ export function OnePhoto({
         )}
         {state === "loading" && (
           <div className="absolute inset-0 flex items-center justify-center p-4">
-            <div className="rounded-control bg-surface p-4">
+            <div className="rounded-control bg-surface-card p-4">
               <LoadingIndicator>Wczytuję zdjęcie…</LoadingIndicator>
             </div>
           </div>

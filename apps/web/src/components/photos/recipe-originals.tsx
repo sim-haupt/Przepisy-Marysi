@@ -19,7 +19,7 @@ export function RecipeOriginals({ photos }: { photos: Photo[] }) {
             <button
               type="button"
               onClick={() => setOpenIndex(index)}
-              className="flex w-full cursor-zoom-in flex-col gap-2 rounded-card surface-default p-2 text-center font-medium text-accent-text transition-colors hover:bg-surface-elevated"
+              className="flex w-full cursor-zoom-in flex-col gap-2 rounded-card surface-card p-2 text-center font-medium text-accent-text transition-colors hover:bg-surface-card-hover"
             >
               {/* The whole page, because its edges can hold a part of the recipe. */}
               <span className="block aspect-3/4 overflow-hidden rounded-tile bg-surface-subtle">

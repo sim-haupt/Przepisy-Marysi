@@ -24,7 +24,7 @@ export function FavouriteButton({
     >
       <span
         key={String(isFavourite)}
-        className={isFavourite ? "text-accent-text motion-safe:animate-appear" : ""}
+        className={isFavourite ? "text-favourite motion-safe:animate-appear" : ""}
       >
         <Icon name="favourite" filled={isFavourite} />
       </span>

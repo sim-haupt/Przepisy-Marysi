@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useCategories } from "@/lib/labels";
 import { RoundButton } from "../ui/button";
+import { categoryIcon } from "../ui/category-icon";
 import { TabChip } from "../ui/chips";
 import { Icon } from "../ui/icon";
 
@@ -26,7 +27,12 @@ export function CategoryChips({ selected, onChange }: CategoryChipsProps) {
     const element = row.current;
     if (!element) return;
     const hidden = element.scrollWidth - element.clientWidth;
-    const next = { isScrollable: hidden > 1, isAtEnd: element.scrollLeft >= hidden - 1 };
+    // At the end, only the empty space after the last chip can still be hidden.
+    const space = parseFloat(getComputedStyle(element).paddingRight) || 0;
+    const next = {
+      isScrollable: hidden > 1,
+      isAtEnd: element.scrollLeft >= hidden - space - 1,
+    };
     setPlace((place) =>
       place.isScrollable === next.isScrollable && place.isAtEnd === next.isAtEnd
         ? place
@@ -77,10 +83,15 @@ export function CategoryChips({ selected, onChange }: CategoryChipsProps) {
         ref={row}
         aria-label="Kategorie"
         onScroll={look}
-        className={`flex min-w-0 scrollbar-none gap-2.5 overflow-x-auto overscroll-x-contain scroll-smooth ${place.isScrollable ? "grow pr-6" : ""} ${place.isAtEnd ? "" : fade}`}
+        // The space at the edges is for the shadows, which the row would cut off.
+        className={`-my-3 -ml-1 flex min-w-0 scrollbar-none gap-2.5 overflow-x-auto overscroll-x-contain scroll-smooth py-3 pl-1 ${place.isScrollable ? "grow pr-6" : ""} ${place.isAtEnd ? "" : fade}`}
       >
         <li className="shrink-0">
-          <TabChip selected={selected.length === 0} onToggle={() => onChange([])}>
+          <TabChip
+            icon="category"
+            selected={selected.length === 0}
+            onToggle={() => onChange([])}
+          >
             Wszystkie
           </TabChip>
         </li>
@@ -89,6 +100,7 @@ export function CategoryChips({ selected, onChange }: CategoryChipsProps) {
           return (
             <li key={id} className="shrink-0">
               <TabChip
+                icon={categoryIcon(name)}
                 selected={selected.includes(id)}
                 onToggle={() => onChange(isOnly ? [] : [id])}
               >

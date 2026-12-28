@@ -1,12 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { categoryIcon } from "./category-icon";
 import { Skeleton } from "./feedback";
+import { Icon } from "./icon";
 import { RecipeImage } from "./recipe-image";
 
 /*
- * There is one card with two arrangements. "wide" is for the collection on a phone: a large
- * photograph with the name below it. "compact" is for several columns: the name above the
- * photograph and the category on it. "adaptive" is wide in one column and compact in more.
+ * There is one card: the photograph, below it the name, and below that the categories. "adaptive"
+ * is for the collection, with one wide column on a phone. "compact" is for favourites, with two
+ * columns also on a phone and room for longer names.
  *
  * All widths are in rem, so larger text gives fewer columns. The list needs an ancestor with
  * `@container`.
@@ -22,36 +24,24 @@ export const RECIPE_GRID: Record<CardLayout, string> = {
     "grid grid-cols-[repeat(auto-fill,minmax(min(100%,8.25rem),1fr))] gap-3 @min-[30rem]:grid-cols-2 @min-[30rem]:gap-4 @min-[44rem]:gap-5 @min-[50rem]:grid-cols-3 @min-[68rem]:grid-cols-4",
 };
 
-const CARD =
-  "relative flex h-full flex-col surface-default overflow-hidden rounded-card transition-colors";
+const CARD = "relative flex h-full flex-col overflow-hidden rounded-card surface-card";
 
 const PICTURE: Record<CardLayout, string> = {
-  adaptive:
-    "aspect-[1.6] w-full overflow-hidden @min-[30rem]:order-2 @min-[30rem]:mx-2 @min-[30rem]:mb-2 @min-[30rem]:aspect-[1.9] @min-[30rem]:w-auto @min-[30rem]:rounded-tile",
-  compact:
-    "order-2 mx-2 mb-2 aspect-[1.15] overflow-hidden rounded-tile @min-[30rem]:aspect-[1.9]",
+  adaptive: "aspect-video w-full shrink-0 overflow-hidden",
+  compact: "aspect-10/7 w-full shrink-0 overflow-hidden @min-[30rem]:aspect-video",
 };
 
 const TEXT: Record<CardLayout, string> = {
-  adaptive:
-    "flex grow flex-col gap-0.5 bg-surface-strong px-5 pt-3.5 pb-4 @min-[30rem]:min-h-15 @min-[30rem]:bg-transparent @min-[30rem]:px-4 @min-[30rem]:pt-3.5 @min-[30rem]:pb-2.5",
+  adaptive: "flex grow flex-col gap-1 px-5 pt-3 pb-4 @min-[30rem]:px-4",
   compact:
-    "flex min-h-15 grow flex-col px-3 pt-3.5 pb-2 @min-[30rem]:px-4 @min-[30rem]:pb-2.5",
+    // Room for two lines of the name, so that short and long names give cards of one height.
+    "flex min-h-23 grow flex-col gap-1 px-3 pt-2.5 pb-3 @min-[30rem]:min-h-26 @min-[30rem]:px-4 @min-[30rem]:pb-4",
 };
 
-/* Leaves room for the round button in the corner. Longer names use the whole width below it. */
-const CORNER = "before:float-right before:h-10 before:w-10 before:content-['']";
 const TITLE: Record<CardLayout, string> = {
-  adaptive: `text-card font-medium before:hidden @min-[30rem]:font-normal @min-[30rem]:before:block ${CORNER}`,
-  compact: `text-chip leading-tight @min-[22rem]:text-control font-normal @min-[30rem]:text-card ${CORNER}`,
-};
-
-const PILL =
-  "surface-photo w-fit max-w-full truncate rounded-full px-3 py-1 text-small text-ink";
-const CATEGORY: Record<CardLayout, string> = {
-  adaptive:
-    "text-small text-ink-secondary @min-[30rem]:absolute @min-[30rem]:bottom-4 @min-[30rem]:left-4 @min-[30rem]:max-w-[calc(100%-2rem)] @min-[30rem]:truncate @min-[30rem]:rounded-full @min-[30rem]:border @min-[30rem]:border-border @min-[30rem]:bg-surface-photo @min-[30rem]:px-3 @min-[30rem]:py-1 @min-[30rem]:text-ink",
-  compact: `absolute bottom-3.5 left-3.5 max-w-[calc(100%-1.75rem)] ${PILL}`,
+  adaptive: "text-card font-medium",
+  compact:
+    "text-chip leading-tight font-medium @min-[22rem]:text-control @min-[22rem]:leading-tight @min-[30rem]:text-card",
 };
 
 type RecipeCardProps = {
@@ -83,7 +73,7 @@ export function RecipeCard({
 }: RecipeCardProps) {
   const Heading = `h${headingLevel}` as const;
   return (
-    <article className={`${CARD} hover:bg-surface-elevated`}>
+    <article className={`${CARD} transition-colors hover:bg-surface-card-hover`}>
       <div className={PICTURE[layout]}>
         <RecipeImage
           title={title}
@@ -102,7 +92,14 @@ export function RecipeCard({
           </Link>
         </Heading>
         {categories.length > 0 && (
-          <p className={CATEGORY[layout]}>{categories.join(", ")}</p>
+          <p className="flex items-center gap-2 text-small text-ink-secondary">
+            <span className="text-accent-text">
+              <Icon name={categoryIcon(categories[0]!)} size="small" />
+            </span>
+            <span className={layout === "compact" ? "truncate" : "min-w-0"}>
+              {categories.join(", ")}
+            </span>
+          </p>
         )}
         {error}
       </div>
@@ -119,6 +116,7 @@ export function RecipeCardSkeleton({ layout = "adaptive" }: { layout?: CardLayou
         <Skeleton shape="fill" />
       </div>
       <div className={`${TEXT[layout]} gap-2`}>
+        <Skeleton />
         <Skeleton shape="short-line" />
       </div>
     </div>

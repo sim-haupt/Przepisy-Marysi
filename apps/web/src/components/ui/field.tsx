@@ -74,7 +74,7 @@ export function FieldError({ id, children }: { id?: string; children: ReactNode 
 }
 
 const CONTROL =
-  "w-full min-w-0 border border-border bg-surface-elevated text-control text-ink transition-colors placeholder:text-ink-muted focus-visible:border-accent focus-visible:outline-offset-0 aria-invalid:border-danger disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-ink-muted";
+  "w-full min-w-0 border border-border-field bg-surface-field text-control text-ink transition-colors placeholder:text-ink-muted focus-visible:border-accent focus-visible:outline-offset-0 aria-invalid:border-danger disabled:cursor-not-allowed disabled:bg-surface-subtle disabled:text-ink-muted";
 
 type NativeProps<Tag extends "input" | "textarea" | "select"> = FieldTexts &
   Omit<ComponentProps<Tag>, keyof ControlProps | "className" | "style">;
@@ -208,7 +208,7 @@ type SearchInputProps = Omit<
   onChange: (value: string) => void;
   /** A round control inside the field, on the left, such as the one that opens the filters. */
   leading?: ReactNode;
-  /** Adds a round button on the right that submits the form around the field. */
+  /** Adds a button on the right that submits the form around the field. */
   submitLabel?: string;
 };
 
@@ -232,7 +232,7 @@ export function SearchInput({
       {(control) => (
         // The whole pill looks and acts like the field. The outline is around it, too. On a
         // small phone with large text, the words get the place of the round button.
-        <div className="@container flex min-h-13.5 items-center rounded-full surface-default bg-surface-elevated has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-accent">
+        <div className="@container flex min-h-14 items-center rounded-full surface-control pr-1 has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-accent">
           {leading ?? (
             <span className="pl-5 text-ink-secondary">
               <Icon name="search" />
@@ -265,7 +265,7 @@ export function SearchInput({
               type="submit"
               aria-label={submitLabel}
               title={submitLabel}
-              className={`mr-0.5 inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-surface-elevated text-ink transition-colors hover:bg-surface-strong focus-visible:-outline-offset-3 ${value ? "@max-[17rem]:hidden" : ""}`}
+              className={`inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink transition-colors hover:bg-surface-hover focus-visible:-outline-offset-3 ${value ? "@max-[17rem]:hidden" : ""}`}
             >
               <Icon name="search" />
             </button>

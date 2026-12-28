@@ -469,3 +469,28 @@ not remembered, so that no phone stays lit by surprise.
 
 2026-12-28. Hiding parts of the page for print would depend on every later change of it. A plain copy is
 put beside the app when printing starts, and `print.css` shows only this one. A photograph is loaded for it only when it was chosen.
+
+## 078: Two colour themes, and dark mode apart from them
+
+2026-12-28. The owner asked for a green and a blue theme to choose from. This replaces the part of 067 about
+a single look. A colour theme is only two blocks of values in `tokens.css`, so the risk named there, two
+versions that drift apart, stays small: shapes, sizes and components exist once, and `tokens.test.ts` checks
+the contrast of every combination. `data-palette` and `data-theme` are separate attributes, so four looks
+need no third setting. The blocks also match a part of the page, which gives the previews their real colours.
+
+## 079: White surfaces tint what lies inside them
+
+2026-12-28. This replaces the translucent surfaces of 069. White cards on white panels, or white buttons on
+white cards, would disappear, and variants for each place would be forgotten sooner or later. So a surface
+replaces a few tokens for its content. Panels are still opaque, and nothing is blurred any more.
+
+## 080: Sorting is beside the heading again
+
+2026-12-28. The mockups show two arrows beside "Moje przepisy". The same choice moved there from the panel
+"Filtry", so it exists once.
+
+## 081: The amount of an ingredient is marked only when it is certain
+
+2026-12-28. Ingredients are free text. `splitIngredient` cuts it into three parts that together are always
+what was written, and marks a known amount at the start, or a single one with a unit later on. "Mąka typ 500"
+and "śmietana 18%" stay as they are. A missing mark is better than a wrong one. Nothing is stored.

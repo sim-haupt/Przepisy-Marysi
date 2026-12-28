@@ -69,7 +69,7 @@ function StepTimer({
         role="group"
         tabIndex={-1}
         aria-label={`Minutnik, krok ${stepNumber}`}
-        className="flex flex-col gap-3 rounded-control bg-surface-elevated p-3 forced-colors:border"
+        className="flex flex-col gap-3 rounded-tile surface-card p-3"
       >
         <TimerClock timer={timer} now={now} />
         <TimerControls timer={timer} now={now} />

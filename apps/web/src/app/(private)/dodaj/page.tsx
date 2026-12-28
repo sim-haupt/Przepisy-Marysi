@@ -56,9 +56,9 @@ export default function AddRecipePage() {
             <li key={href}>
               <Link
                 href={href}
-                className="flex h-full items-center gap-4 rounded-card surface-default p-4 transition-colors hover:bg-surface-elevated active:bg-surface-strong @min-[40rem]:flex-col @min-[40rem]:items-start @min-[40rem]:p-6"
+                className="flex h-full items-center gap-4 rounded-card surface-card p-4 transition-colors hover:bg-surface-card-hover active:bg-surface-card-hover @min-[40rem]:flex-col @min-[40rem]:items-start @min-[40rem]:p-6"
               >
-                <span className="flex size-13 shrink-0 items-center justify-center rounded-full bg-surface-strong text-accent-text">
+                <span className="flex size-13 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-text">
                   <Icon name={icon} size="large" />
                 </span>
                 <span className="min-w-0 grow">

@@ -113,7 +113,7 @@ function TimerBar() {
             type="button"
             aria-haspopup="dialog"
             onClick={() => setOpenOn(pathname)}
-            className="flex min-h-12 min-w-0 grow cursor-pointer items-center gap-3 rounded-control px-3 py-1 text-left hover:bg-surface focus-visible:-outline-offset-3"
+            className="flex min-h-12 min-w-0 grow cursor-pointer items-center gap-3 rounded-control px-3 py-1 text-left hover:bg-surface-hover focus-visible:-outline-offset-3"
           >
             <span className="text-accent-text">
               <Icon name={first.endsAt === null ? "pause" : "timer"} />
@@ -160,7 +160,7 @@ function TimerBar() {
               <li
                 key={timer.id}
                 aria-label={placeOf(timer)}
-                className="flex flex-col gap-3 rounded-tile surface-default p-4"
+                className="flex flex-col gap-3 rounded-tile surface-card p-4"
               >
                 <p className="font-medium">{placeOf(timer)}</p>
                 <TimerClock timer={timer} now={now} />

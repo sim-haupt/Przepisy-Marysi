@@ -31,7 +31,7 @@ export function LoadingIndicator({ children }: { children: ReactNode }) {
   return (
     <p
       role="status"
-      className="flex w-fit items-start gap-3 rounded-tile surface-default px-5 py-3.5"
+      className="flex w-fit items-start gap-3 rounded-tile surface-card px-5 py-3.5"
     >
       <span className="mt-0.5 text-accent-text">
         <Icon name="loading" />
@@ -56,7 +56,7 @@ export function ProgressBar({ label, value }: { label: string; value?: number })
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
-        className="h-2.5 overflow-hidden rounded-full border border-outline bg-surface-elevated"
+        className="h-2.5 overflow-hidden rounded-full bg-accent-soft forced-colors:border"
       >
         <div
           className={`h-full rounded-full bg-accent transition-[width] forced-colors:bg-[Highlight] ${percent === undefined ? "motion-safe:animate-pulse" : ""}`}
@@ -78,7 +78,7 @@ export function Skeleton({ shape = "line" }: { shape?: keyof typeof SHAPES }) {
   return (
     <span
       aria-hidden
-      className={`${SHAPES[shape]} bg-surface-elevated motion-safe:animate-pulse forced-colors:border`}
+      className={`${SHAPES[shape]} bg-accent-soft motion-safe:animate-pulse forced-colors:border`}
     />
   );
 }
@@ -99,7 +99,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   const Heading = `h${headingLevel}` as const;
   return (
-    <div className="flex flex-col items-center gap-3 rounded-card surface-default px-6 py-10 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-card surface-card px-6 py-10 text-center">
       <Heading className="text-section">{title}</Heading>
       <p className="max-w-md text-ink-secondary">{children}</p>
       {action && <div className="mt-3">{action}</div>}

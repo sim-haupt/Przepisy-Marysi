@@ -132,7 +132,7 @@ function MoveButton({
       // Not `disabled`, because a line that has reached the end would lose the focus.
       aria-disabled={!enabled}
       onClick={() => enabled && onClick()}
-      className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-control font-medium text-accent-text transition-colors hover:bg-surface-elevated aria-disabled:cursor-not-allowed aria-disabled:bg-transparent aria-disabled:font-normal aria-disabled:text-ink-secondary"
+      className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-control font-medium text-accent-text transition-colors hover:bg-surface-hover aria-disabled:cursor-not-allowed aria-disabled:bg-transparent aria-disabled:font-normal aria-disabled:text-ink-secondary"
     >
       <Icon name={direction} />
       {label}

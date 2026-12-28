@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { IconButton } from "./button";
-import { Icon } from "./icon";
+import { categoryIcon } from "./category-icon";
+import { Icon, type IconName } from "./icon";
 
 const CHIP =
   "inline-flex min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-full px-5 py-2 text-left text-chip transition-colors";
 
-const CHOICE = `${CHIP} surface-default hover:bg-surface-elevated active:bg-surface-strong aria-pressed:border-selected aria-pressed:bg-selected aria-pressed:text-on-selected`;
+const CHOICE = `${CHIP} surface-control hover:bg-surface-control-hover active:bg-surface-control-active aria-pressed:bg-accent aria-pressed:text-on-accent`;
 
 /** Keeps chips in a list, so that screen readers announce how many there are. */
 export function ChipList({ label, children }: { label: string; children: ReactNode[] }) {
@@ -42,14 +43,20 @@ export function FilterChip({ children, selected, onToggle }: FilterChipProps) {
 }
 
 /** One of a row of chips above a list, of which one is chosen. */
-export function TabChip({ children, selected, onToggle }: FilterChipProps) {
+export function TabChip({
+  children,
+  icon,
+  selected,
+  onToggle,
+}: FilterChipProps & { icon?: IconName }) {
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onToggle}
-      className={`${CHOICE} whitespace-nowrap focus-visible:-outline-offset-2`}
+      className={`${CHOICE} whitespace-nowrap focus-visible:-outline-offset-2 ${icon ? "pl-4" : ""}`}
     >
+      {icon && <Icon name={icon} />}
       {children}
     </button>
   );
@@ -89,12 +96,22 @@ export function TagChip({
 }: TagChipProps) {
   return (
     <span
-      className={`inline-flex max-w-full items-center rounded-full bg-accent-soft text-chip text-accent-text ${onRemove ? "min-h-12 pl-5" : "px-4 py-1.5"}`}
+      className={`inline-flex max-w-full items-center rounded-full text-chip ${onRemove ? "min-h-12 bg-accent-soft pl-5 text-accent-text" : "bg-surface-control px-4 py-1"}`}
     >
       <span className="min-w-0">{children}</span>
       {onRemove && (
         <IconButton icon="close" label={removeLabel} labelHidden onClick={onRemove} />
       )}
+    </span>
+  );
+}
+
+/** The category of a recipe on its own page, with its picture. */
+export function CategoryPill({ children }: { children: string }) {
+  return (
+    <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-accent-soft py-1 pr-4 pl-3 text-chip">
+      <Icon name={categoryIcon(children)} size="small" />
+      <span className="min-w-0">{children}</span>
     </span>
   );
 }

@@ -14,6 +14,7 @@ import { ChosenFilters } from "./chosen-filters";
 import { countFilters, NO_FILTERS, RecipeChoices } from "./recipe-choices";
 import { RecipeList } from "./recipe-list";
 import { RecipeSearch } from "./recipe-search";
+import { RecipeSorting } from "./recipe-sorting";
 
 /** An address from before can name a category or a tag that has been deleted since. */
 const existing = (ids: string[], labels: Label[] | undefined) =>
@@ -69,7 +70,21 @@ export function RecipeCollection() {
         onChange={change}
       />
       <div className="mb-3">
-        <SectionHeading>Moje przepisy</SectionHeading>
+        <SectionHeading
+          count={
+            total ? { value: total, label: `Liczba przepisów: ${total}` } : undefined
+          }
+          action={
+            total !== 0 && (
+              <RecipeSorting
+                selection={selection}
+                onChange={(order) => change({ order })}
+              />
+            )
+          }
+        >
+          Moje przepisy
+        </SectionHeading>
       </div>
       {/* Always on the page, because screen readers miss a region that has just appeared. */}
       <p role="status" className="mb-3 text-small text-ink-secondary empty:mb-0">

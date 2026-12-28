@@ -8,7 +8,7 @@ import { AppearanceButton } from "./appearance-button";
 
 type TopBarProps = {
   /** Where the page belongs. Its own heading follows below. */
-  title: string;
+  title?: string;
   /**
    * The page behind this one. "Wstecz" returns to where the user came from, with its search,
    * filters and place. Someone who opened the address directly gets to this page instead.
@@ -36,7 +36,7 @@ export function TopBar({ title, back, children }: TopBarProps) {
           <Icon name="back" />
         </RoundButton>
       </div>
-      <p className="min-w-0 text-center text-[min(var(--type-name),5.5vw)] leading-tight font-normal">
+      <p className="min-w-0 text-center text-[min(var(--type-name),5.5vw)] leading-tight font-medium">
         {title}
       </p>
       <div className="flex justify-end gap-2">{children ?? <AppearanceButton />}</div>

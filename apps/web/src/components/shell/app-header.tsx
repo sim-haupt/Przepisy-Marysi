@@ -20,7 +20,7 @@ export function AppHeader() {
       className={`mb-4 flex items-center justify-between gap-3 md:mb-5 ${pathname === "/" ? "" : "mx-auto w-full max-w-3xl"}`}
     >
       {/* It stops growing on narrow screens, where it would not fit into a line. */}
-      <Title className="min-w-0 text-[min(var(--type-name),6vw)] leading-tight font-normal tracking-tight">
+      <Title className="min-w-0 text-[min(var(--type-name),6vw)] leading-tight font-medium tracking-tight">
         <Link href="/" className="flex min-h-12 items-center rounded-small">
           <BrandName />
         </Link>

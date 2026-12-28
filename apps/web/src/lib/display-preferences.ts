@@ -1,19 +1,28 @@
 import { useSyncExternalStore } from "react";
+import { COLOUR_THEMES } from "./colour-themes";
 import {
   applyDisplayPreferences,
   type DisplayPreferences,
 } from "./apply-display-preferences";
 
-const DEFAULTS: DisplayPreferences = { appearance: "system", textSize: "standard" };
+const DEFAULTS: DisplayPreferences = {
+  colourTheme: "sage",
+  appearance: "system",
+  textSize: "standard",
+};
 
 const listeners = new Set<() => void>();
 let current: DisplayPreferences | undefined;
 
 function read(): DisplayPreferences {
   try {
+    const colourTheme = localStorage.getItem("colour-theme");
     const appearance = localStorage.getItem("appearance");
     const textSize = localStorage.getItem("text-size");
     return {
+      colourTheme:
+        COLOUR_THEMES.find(({ value }) => value === colourTheme)?.value ??
+        DEFAULTS.colourTheme,
       appearance:
         appearance === "light" || appearance === "dark"
           ? appearance
@@ -36,6 +45,7 @@ function update(next: DisplayPreferences) {
 export function setDisplayPreferences(change: Partial<DisplayPreferences>) {
   const next = { ...(current ?? read()), ...change };
   try {
+    localStorage.setItem("colour-theme", next.colourTheme);
     localStorage.setItem("appearance", next.appearance);
     localStorage.setItem("text-size", next.textSize);
   } catch {

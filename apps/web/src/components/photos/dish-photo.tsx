@@ -155,7 +155,7 @@ function NewDishPhotoDialog({
         </>
       }
     >
-      <div className="aspect-4/3 overflow-hidden rounded-tile surface-subtle">
+      <div className="aspect-4/3 overflow-hidden rounded-tile bg-surface-subtle">
         {candidate ? (
           <RecipeImage
             title=""

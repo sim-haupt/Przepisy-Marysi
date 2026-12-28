@@ -17,7 +17,7 @@ const ROW =
 
 /* In Windows high contrast mode the browser draws its own control again. */
 const MARK =
-  "peer col-start-1 row-start-1 size-6 cursor-[inherit] appearance-none border-[1.5px] border-outline bg-surface-elevated transition-colors checked:border-accent checked:bg-accent disabled:opacity-50 forced-colors:appearance-auto";
+  "peer col-start-1 row-start-1 size-6 cursor-[inherit] appearance-none border-[1.5px] border-outline bg-surface-field transition-colors checked:border-accent checked:bg-accent disabled:opacity-50 forced-colors:appearance-auto";
 
 function Texts({ label, description, id }: ChoiceTexts & { id: string }) {
   return (
@@ -110,9 +110,12 @@ export function RadioGroup<Value extends string>({
           {hint}
         </p>
       )}
-      <div className="flex flex-col gap-1 rounded-tile surface-default p-1">
+      <div className="flex flex-col gap-1 rounded-tile surface-card p-1">
         {options.map((option) => (
-          <label key={option.value} className={`${ROW} has-checked:bg-surface-elevated`}>
+          <label
+            key={option.value}
+            className={`${ROW} transition-colors has-checked:bg-accent-soft`}
+          >
             <span className="grid shrink-0 place-items-center">
               <input
                 type="radio"

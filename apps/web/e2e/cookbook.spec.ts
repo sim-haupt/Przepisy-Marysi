@@ -45,8 +45,8 @@ test("the first page shows the recipes at once", async ({ page }) => {
 
 test("the way back leads to the same search, filter and place", async ({ page }) => {
   await openBook(page);
-  await page.getByRole("button", { name: "Filtry" }).click();
-  const sheet = page.getByRole("dialog", { name: "Filtry" });
+  await page.getByRole("button", { name: "Sortowanie: Ostatnio dodane" }).click();
+  const sheet = page.getByRole("dialog", { name: "Sortowanie" });
   await expect(sheet.getByRole("radio")).toHaveCount(4);
   await expect(sheet.getByRole("radio", { name: "Ostatnio dodane" })).toBeChecked();
   await sheet.getByText("Alfabetycznie Z–A").click();
@@ -81,7 +81,7 @@ test("the way back leads to the same search, filter and place", async ({ page })
   const first = await cards(page).first().getByRole("link").innerText();
   await page.reload();
   await expect(cards(page).first().getByRole("link")).toHaveText(first);
-  await page.getByRole("button", { name: "Filtry" }).click();
+  await page.getByRole("button", { name: "Sortowanie: Alfabetycznie A–Z" }).click();
   await expect(page.getByRole("radio", { name: "Alfabetycznie A–Z" })).toBeChecked();
 });
 
@@ -210,7 +210,7 @@ test("an empty book invites to add the first recipe", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Wpisz ręcznie" })).toBeVisible();
 });
 
-test("a photograph fills the picture of the card", async ({ page }, { project }) => {
+test("a photograph fills the picture of the card", async ({ page }) => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="90"><rect width="30" height="90" fill="#c8452b"/></svg>`;
   const id = "0198f1f4-0000-7000-8000-000000000001";
   await page.route("**/api/photos/**", (route) =>
@@ -233,8 +233,7 @@ test("a photograph fills the picture of the card", async ({ page }, { project })
   ]);
   await openBook(page);
   const { width, height } = (await cards(page).locator("img").boundingBox())!;
-  // A wide picture in one column, and a wider one where cards stand side by side.
-  expect(width / height).toBeCloseTo(project.name === "phone" ? 1.6 : 1.9, 1);
+  expect(width / height).toBeCloseTo(16 / 9, 1);
 });
 
 test("a lost connection is explained in Polish and can be retried", async ({ page }) => {
@@ -304,25 +303,37 @@ test("text size changes from the header, and the appearance in Więcej", async (
   await page.getByRole("button", { name: "Zamknij" }).click();
 
   await page.goto("/wiecej/wyglad");
+  await page.getByText("Skandynawski błękit").click();
+  await expect(html).toHaveAttribute("data-palette", "nordic");
   await page.getByText("Ciemny", { exact: true }).click();
   await expect(html).toHaveAttribute("data-theme", "dark");
   await page.reload();
+  await expect(html).toHaveAttribute("data-palette", "nordic");
   await expect(html).toHaveAttribute("data-theme", "dark");
   await expect(html).toHaveAttribute("data-text-size", "extra-large");
 });
 
-for (const appearance of ["light", "dark"]) {
-  for (const textSize of ["standard", "large", "extra-large"]) {
-    test(`${appearance}, ${textSize} text: fits every width and is accessible`, async ({
+for (const [colours, appearance] of [
+  ["sage", "light"],
+  ["sage", "dark"],
+  ["nordic", "light"],
+  ["nordic", "dark"],
+] as const) {
+  // The colours do not change any size, so the second theme is checked with one text size.
+  for (const textSize of colours === "sage"
+    ? ["standard", "large", "extra-large"]
+    : ["standard"]) {
+    test(`${colours}, ${appearance}, ${textSize} text: fits every width and is accessible`, async ({
       page,
     }, { project }) => {
       test.skip(project.name === "phone", "This test sets the widths itself.");
       await page.addInitScript(
-        ([appearance, textSize]) => {
+        ([colours, appearance, textSize]) => {
+          localStorage.setItem("colour-theme", colours!);
           localStorage.setItem("appearance", appearance!);
           localStorage.setItem("text-size", textSize!);
         },
-        [appearance, textSize],
+        [colours, appearance, textSize],
       );
       await openBook(page);
       for (const [width, columns] of [

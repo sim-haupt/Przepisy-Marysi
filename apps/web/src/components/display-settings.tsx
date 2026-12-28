@@ -2,14 +2,29 @@
 
 import { setDisplayPreferences, useDisplayPreferences } from "@/lib/display-preferences";
 import { RadioGroup } from "./ui/choice";
+import { ColourThemePicker } from "./ui/colour-theme-picker";
 
-/** Appearance and text size. Both change at once and are remembered on this device. */
+/** Text size, appearance and colour theme. All change at once and are remembered on this device. */
 export function DisplaySettings() {
   return (
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-6">
+      <div className="col-span-full">
+        <ColourThemeSetting />
+      </div>
       <AppearanceSetting />
       <TextSizeSetting />
     </div>
+  );
+}
+
+function ColourThemeSetting() {
+  const { colourTheme } = useDisplayPreferences();
+  return (
+    <ColourThemePicker
+      legend="Motyw kolorystyczny"
+      value={colourTheme}
+      onChange={(value) => setDisplayPreferences({ colourTheme: value })}
+    />
   );
 }
 

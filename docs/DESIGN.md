@@ -1,73 +1,98 @@
 # Design
 
 The visual identity of Przepisy Marysi: light, airy and calm, like a good modern app on a phone.
-A powder-blue background, translucent white surfaces, near-black text, muted olive for what
-matters, and large photographs of food. It is comfortable for an older woman because it is clear,
-not because it looks like an app for seniors.
+A soft gradient, clean white cards with diffused shadows, thin outline icons, and large photographs of
+food. The user chooses between two colour themes, a natural green and a Nordic blue. It is comfortable
+for an older woman because it is clear, not because it looks like an app for seniors.
 
-It follows two mockups by the owner, one of a phone and one of a tablet. See everything in one
+It follows mockups by the owner, one for each colour theme. See everything in one
 place: run `pnpm dev` and open http://localhost:3000/design-system.
 
 **This is the only design system.** Every screen uses the tokens and components below. No component
 has its own colours, sizes or shadows. If something is missing, add it here first.
 
 What does not belong to it: serif type, weights above 600, thick or grey outlines, strong shadows,
-bright green, cream or ivory, decorative patterns or illustrations, emoji as icons, cards inside
+translucent cards, decorative patterns or illustrations, emoji as icons, cards inside
 cards, stacked or layered photographs, and promotional or decorative texts.
 
 ## Colours
 
-`apps/web/src/app/tokens.css` defines them by meaning for both themes, and `globals.css` gives them
-to Tailwind. Tailwind's own palette is removed, so `bg-gray-100` does nothing.
+`apps/web/src/app/tokens.css` defines them by meaning, and `globals.css` gives them to Tailwind.
+Tailwind's own palette is removed, so `bg-gray-100` does nothing. No component contains a colour.
 
-| Token                                  | Class                         | Light                         | Dark                          | Use                                              |
-| -------------------------------------- | ----------------------------- | ----------------------------- | ----------------------------- | ------------------------------------------------ |
-| `background-top`, `-middle`, `-bottom` | none, drawn once on `body`    | `#DCE3EA` `#D2E2ED` `#BED9EC` | `#171E25` `#1B2631` `#203344` | The gradient behind everything                   |
-| `text-primary`                         | `text-ink`                    | `#101113`                     | `#F3F6F8`                     | Main text                                        |
-| `text-secondary`                       | `text-ink-secondary`          | `#4B5157`                     | `#D8E0E5`                     | Hints and categories                             |
-| `text-muted`                           | `text-ink-muted`              | `#545C63`                     | `#C4CED6`                     | Placeholders and quiet icons                     |
-| `text-heading-muted`                   | `text-heading-muted`          | `#626B73`                     | `#A8B5C0`                     | The first word of a large title, nothing smaller |
-| `accent-primary`, `-hover`, `-active`  | `bg-accent` …                 | `#55672F`                     | `#A7BC76`                     | Main buttons, switches, focus                    |
-| `on-accent`                            | `text-on-accent`              | `#FFFFFF`                     | `#161B0E`                     | Text on the accent                               |
-| `accent-text`                          | `text-accent-text`            | `#425126`                     | `#C4D89E`                     | Text buttons, links, a filled heart              |
-| `selected`                             | `bg-selected`                 | `#35381C`                     | `#E4EBD3`                     | A chosen chip                                    |
-| `navigation-*`                         | `bg-navigation` …             | `#0C0D0E`                     | the same                      | The capsule. Dark in both themes                 |
-| `danger`, `danger-soft`                | `bg-danger`, `bg-danger-soft` | `#9B2F2F` `#F8E3E1`           | `#F8C0BA` `#4B2C2D`           | Deleting and errors                              |
-| `warning`, `warning-soft`              | `text-warning` …              | `#74490A` `#FBECC9`           | `#F0C878` `#453819`           | An uncertain place of an import                  |
-| `success`, `info`                      | `text-success`, `text-info`   | `#3F5D2B` `#2C566F`           | `#B4CF9A` `#9CC7E2`           | Reserved for states                              |
-| `border-control`                       | `border-outline`              | `#66727C`                     | `#A3B0BB`                     | The edge of a checkbox, radio button and switch  |
+Two choices are independent. Both are on `<html>`, and each device remembers them.
 
-Some values are darker than in the brief for the redesign, and the reason is contrast on the real
-background: `#626B73` reaches only 3.7 to 1 on the lower end of the gradient, so it is left for large
-titles.
+- **The colour theme**, `data-palette`: `sage` ("Naturalna zieleń", the default) or `nordic`
+  ("Skandynawski błękit").
+- **Light or dark**, `data-theme`: "Jasny", "Ciemny" or "Jak w telefonie".
 
-`tokens.test.ts` lays the translucent surfaces on the gradient, on a panel and on a photograph, and
-checks the result: 4.5 to 1 for text and 3 to 1 for controls. Add new pairs there. Devices that ask
-for more contrast get opaque surfaces with dark edges.
+| Token                   | Class                      | Green     | Green, dark | Blue      | Blue, dark | Use                                                |
+| ----------------------- | -------------------------- | --------- | ----------- | --------- | ---------- | -------------------------------------------------- |
+| `background-top`        | none, drawn once on `body` | `#F5F5EF` | `#141B17`   | `#F1F4F7` | `#13191F`  | The start of the gradient                          |
+| `background-bottom`     | none                       | `#DFE9DF` | `#1C2922`   | `#DCE7EF` | `#1B2732`  | Its end                                            |
+| `text-primary`          | `text-ink`                 | `#202B25` | `#F1F6F2`   | `#202A32` | `#F1F5F8`  | Main text                                          |
+| `text-secondary`        | `text-ink-secondary`       | `#4A574F` | `#CFDAD2`   | `#495660` | `#CED8E0`  | Hints and categories                               |
+| `text-muted`            | `text-ink-muted`           | `#55625A` | `#C0CDC4`   | `#54616C` | `#C0CCD5`  | Placeholders and quiet icons                       |
+| `text-heading-muted`    | `text-heading-muted`       | `#5B7A69` | `#9DBCA9`   | `#587690` | `#9AB6CA`  | The first word of a large title, nothing smaller   |
+| `accent-primary`        | `bg-accent`                | `#315C48` | `#A9CEB3`   | `#344E64` | `#A8C9DE`  | Main buttons, the chosen category, switches, focus |
+| `accent-text`           | `text-accent-text`         | `#315C48` | `#BCDCC4`   | `#344E64` | `#BBD8EA`  | Text buttons, links, small icons                   |
+| `secondary`             | `bg-secondary`             | `#B9D2BC` | `#B9D2BC`   | `#B5CDDD` | `#B5CDDD`  | The number of a step                               |
+| `accent-soft`           | `bg-accent-soft`           | `#D4E7D5` | `#35503F`   | `#D6E6F1` | `#344D60`  | Count badges, category pills, a chosen row         |
+| `surface-card`          | `surface-card`             | `#FFFFFF` | `#25322B`   | `#FFFFFF` | `#24303A`  | Cards                                              |
+| `inset-card`            | none, see Surfaces         | `#F1F6F1` | `#2C3B33`   | `#F0F5F9` | `#2B3944`  | A group inside a card or panel                     |
+| `inset-control`         | none, see Surfaces         | `#E1EDE2` | `#384B40`   | `#E0EBF3` | `#374957`  | A button inside a card or panel                    |
+| `border-field`          | `border-border-field`      | `#B3C4B7` | `#5C7266`   | `#B0C0CC` | `#5B6F7E`  | The edge of a text field                           |
+| `border-control`        | `border-outline`           | `#66766C` | `#A3B5A9`   | `#64747F` | `#A2B3C0`  | The edge of a checkbox, radio button and switch    |
+| `navigation-background` | `bg-navigation`            | `#193529` | `#0C1611`   | `#1D2D3A` | `#0B131A`  | The capsule and notifications                      |
+| `navigation-active`     | `bg-navigation-active`     | `#B9D2BC` | `#B9D2BC`   | `#B5CDDD` | `#B5CDDD`  | The current destination                            |
+| `brand-book`            | `fill-brand-book`          | `#315C48` | `#A9CEB3`   | `#344E64` | `#A8C9DE`  | The book of the logo                               |
+| `brand-leaves`          | `fill-brand-leaves`        | `#7FA686` | `#6F9C7C`   | `#7BA0BA` | `#6C93AD`  | Its leaves                                         |
+
+The same in both colour themes:
+
+| Token                     | Class                         | Light               | Dark                | Use                               |
+| ------------------------- | ----------------------------- | ------------------- | ------------------- | --------------------------------- |
+| `favourite`               | `text-favourite`              | `#C65D50`           | `#E88B7E`           | A filled heart, nothing else      |
+| `surface-photo`           | `surface-photo`               | `#FFFFFF`           | `#222B27`           | Controls that lie on a photograph |
+| `danger`, `danger-soft`   | `bg-danger`, `bg-danger-soft` | `#9B2F2F` `#F8E3E1` | `#F8C0BA` `#4B2C2D` | Deleting and errors               |
+| `warning`, `warning-soft` | `text-warning` …              | `#74490A` `#FBECC9` | `#F0C878` `#453819` | An uncertain place of an import   |
+| `success`, `info`         | `text-success`, `text-info`   | `#3A5D3F` `#2C566F` | `#B4CF9A` `#9CC7E2` | Reserved for states               |
+
+`tokens.test.ts` checks all of them on every surface, for both colour themes, light and dark, also with
+more contrast: 4.5 to 1 for text and 3 to 1 for controls. Add new pairs there. Devices that ask for more
+contrast get a dark edge around every surface.
 
 Colour never stands alone. A chosen thing also has a filled shape, a check mark or a dot, and an
 error has an icon and words.
 
+### Adding a colour theme
+
+1. Copy the light and the dark block of a theme in `tokens.css` and give them a new `data-palette`.
+2. Add its name to `src/lib/colour-themes.ts`. The setting then shows its preview by itself.
+3. Add its name and the two colours of the browser's bars to `src/lib/apply-display-preferences.ts`.
+
+`tokens.test.ts` then checks its names, contrast and bars. No component changes.
+
 ### Background
 
-One fixed layer (`body::before`) covers exactly the screen: almost neutral at the top, a little
-bluer at the bottom. So a long page has no seam, and scrolling does not paint it again. Nothing else
-in the app has a gradient, except for the row of categories, which fades where it goes on.
+One fixed layer (`body::before`) covers exactly the screen with the gradient. So a long page has no
+seam, and scrolling does not paint it again. Nothing else in the app has a gradient, except for the
+previews of the colour themes and the row of categories, which fades where it goes on.
 
 ## Surfaces
 
-| Class             | White     | Use                                                                  |
-| ----------------- | --------- | -------------------------------------------------------------------- |
-| `surface-subtle`  | 26%       | Chips and other quiet controls                                       |
-| `surface-default` | 42%       | Cards, steps, groups of settings, secondary buttons                  |
-| `surface-photo`   | 84%, blur | Controls that lie on a photograph                                    |
-| `surface-panel`   | opaque    | Dialogs, sheets, suggestions, the save bar. The only one with shadow |
+| Class             | Use                                                                    |
+| ----------------- | ---------------------------------------------------------------------- |
+| `surface-card`    | Cards, steps, groups of settings. White, with a wide soft shadow       |
+| `surface-control` | Chips, round controls, secondary buttons, the search. A smaller shadow |
+| `surface-photo`   | Controls that lie on a photograph                                      |
+| `surface-panel`   | Dialogs, sheets, suggestions and bars that float above other content   |
 
-Each has a fine white border. The background is smooth, so a blur behind cards would change nothing
-and only slow down scrolling. Only controls on photographs are blurred.
+All are opaque and have no visible edge. White on white would disappear, so `surface-card` and
+`surface-panel` give everything inside them tinted colours without shadows, the `inset` tokens. A
+secondary button is therefore white on the page and tinted in a card, without a variant.
 
-Panels are opaque, because text that shines through disturbs reading. Inside a panel, the same tokens
-get values that are visible there, so components need no variants.
+In dark, a surface is lighter the nearer it is.
 
 ## Type
 
@@ -75,22 +100,22 @@ Outfit for everything, through `next/font` (`src/lib/fonts.ts`), with all Polish
 
 | Class              | Phone | From 48rem | Weight  | Use                                                                              |
 | ------------------ | ----- | ---------- | ------- | -------------------------------------------------------------------------------- |
-| `text-name`        | 19 px | 21 px      | 400     | "Przepisy Marysi" and the top bar                                                |
+| `text-name`        | 19 px | 21 px      | 500     | "Przepisy Marysi" and the top bar                                                |
 | `text-page`        | 30 px | 34 px      | 500     | The main heading of a page                                                       |
 | `text-recipe`      | 32 px | 38 px      | 500     | The title of a recipe on its page                                                |
 | `text-section`     | 21 px | 24 px      | 500     | Headings of sections and dialogs                                                 |
-| `text-card`        | 18 px | 20 px      | 400–500 | Recipe names in lists                                                            |
+| `text-card`        | 18 px | 20 px      | 500     | Recipe names in lists                                                            |
 | `text-body`        | 17 px | 19 px      | 400     | Everything else, and the default                                                 |
 | `text-instruction` | 17 px | 19 px      | 400     | Steps, with more space between lines                                             |
 | `text-control`     | 17 px | 17 px      | 400–500 | Buttons, labels, fields                                                          |
 | `text-chip`        | 16 px | 16 px      | 400     | Chips and navigation                                                             |
 | `text-small`       | 15 px | 16 px      | 400     | Hints and categories. Nothing is smaller, except the number on the filter button |
 
-Weights: 400 for text, 500 for headings and important labels, 600 only as an exception. Never 700 or
-more. Not every heading has to stand out.
+Weights: 400 for text, 500 for headings, recipe names and important labels. 600 only for the amounts of
+ingredients and the names of their groups. Never 700 or more. Not every heading has to stand out.
 
-**Two-tone titles.** `RecipeTitle` and `PageHeading` show the first word in a lighter charcoal and the
-rest in near-black. A page heading does it only up to three words. Other headings have one colour. The
+**Two-tone titles.** `RecipeTitle` and `PageHeading` show the first word in the muted colour of the
+theme and the rest in the dark text colour. A page heading does it only up to three words. Other headings have one colour. The
 line breaks where it needs to, and a screen reader hears one text.
 
 **Text size setting.** Standardowa is 100%, Duża 120%, Bardzo duża 140%. It changes the root font size,
@@ -109,33 +134,38 @@ Everything lies on a grid of 4 px: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
   12 to 16 px, cards 16 to 20 px.
 - The collection is at most 80rem wide, a recipe 64rem, and pages to read or fill in 48rem
   (`ReadingColumn`).
-- Corners: `rounded-small` 12 px, `rounded-control` 16 px for fields, `rounded-tile` 20 px for small
-  cards and pictures in cards, `rounded-card` 24 px, `rounded-photo` 26 px, `rounded-panel` 30 px for
-  dialogs and the top of sheets. Buttons, chips, the search and the navigation are fully round.
+- Corners: `rounded-small` 12 px, `rounded-control` 16 px for fields, `rounded-tile` 20 px for
+  groups and pictures inside cards, `rounded-card` 24 px for cards and photographs, `rounded-panel` 28 px
+  for dialogs and the top of sheets. Buttons, chips, the search and the navigation are fully round.
 - Buttons are 50 px high and round controls 48 px. No target is smaller than 48 by 48 px.
 
 ## Icons
 
-Lucide, through `<Icon name="…">`, with a stroke of 1.6. The names describe meanings, such as
+Lucide, through `<Icon name="…">`, with a stroke of 1.5. The names describe meanings, such as
 `favourite` or `delete`, so one idea always has the same picture. Add new icons in `icon.tsx`.
 
 - The main action of a screen and everything in a dialog has words.
 - An icon may stand alone only as a round control in a known place: back, "Aa", heart, search, filters,
-  close, and the navigation at standard text size. It then has an accessible name and a tooltip.
+  sorting, close, and the navigation at standard text size. It then has an accessible name and a tooltip.
 - `IconButton` puts the word below the picture. `labelHidden` is allowed only for an X inside the
   thing it clears or removes. In a list, `about` adds the name of the row for screen readers.
 
+- Categories have a small picture beside their name (`category-icon.ts`). The user names categories
+  freely, so it is found by the beginning of a word, and a fork and a knife stand for all others.
+- The sections of a recipe have one beside their heading. Ingredients themselves never have any.
+
 ## Logo
 
-`BrandMark` is an open cookbook with two leaves that grow from its centre, in one olive colour.
-`BrandName` puts "Przepisy Marysi" beside it. `src/app/icon.svg` is the same mark for the browser tab,
-lighter on a dark device. No gradients, no shadows, no subtitle.
+`BrandMark` is an open cookbook with two leaves that grow from its centre, in two colours
+of the theme.
+`BrandName` puts "Przepisy Marysi" beside it. `src/app/icon.svg` is the same mark in
+green for the browser tab, lighter on a dark device. No gradients, no shadows, no subtitle.
 
 ## Navigation
 
 - **The capsule** (`AppNavigation`) floats at the bottom on every device: Przepisy, Ulubione, Dodaj,
-  Więcej, always all four and always in this order. The current one is an olive pill with its name, the
-  others are round. From the text size "Duża", all four show their names below the icons.
+  Więcej, always all four and always in this order. The current one is a light pill with its name in
+  dark text, the others are pictures directly on the dark capsule. It is 60 px high, 64 px from 48rem. From the text size "Duża", all four show their names below the icons.
 - `AppShell` measures its height (`--navigation-height`), so that no content, save button or notification
   is hidden behind it. While the keyboard of a phone is open it is not there (`watch-keyboard.ts`).
 - **`AppHeader`** is on the three pages without a page behind them: logo, name and "Aa".
@@ -144,38 +174,40 @@ lighter on a dark device. No gradients, no shadows, no subtitle.
 
 ## Recipes
 
-**Cards.** `RecipeCard` has two arrangements.
+**Cards.** `RecipeCard` is always the same: the photograph, below it the name, and below that the
+categories with a small picture. Nothing but the heart lies on the photograph. It has two sizes.
 
-- `adaptive`, for the collection. In one column, a wide photograph with the heart on it, and below it
-  the name and the categories on a light footer. In several columns it looks like `compact`.
-- `compact`, for favourites and larger screens: the name at the top left, the heart at the top right,
-  the photograph below, and the categories as a small label on it. Two columns also on a phone.
+- `adaptive`, for the collection: one wide column on a phone.
+- `compact`, for favourites: two columns also on a phone, with room for two lines of the name, so that
+  the cards have one height. Only longer names make their row higher.
 
 Cards never show times, difficulty, servings, ratings or descriptions, and never several photographs.
 `RECIPE_GRID` holds the columns: two from 30rem, three from 50rem, four from 68rem. Because the
 width is in rem, larger text gives fewer.
 
-**Photographs** fill their frame (`object-cover`): 1.6 to 1 on wide cards, 1.9 to 1 on compact ones,
-4 to 3 on the page of a recipe and 2.2 to 1 there from 44rem. Backgrounds are never removed, and
+**Photographs** fill their frame (`object-cover`): 16 to 9 on cards, 10 to 7 on the small ones of a
+phone, 4 to 3 on the page of a recipe and 2.2 to 1 there from 44rem. Backgrounds are never removed, and
 nothing is generated for the design. Without a photograph, `RecipeImage` shows a plain plate with the
 first letter of the name.
 
 **The recipe page.** Photograph, title, ingredients, steps, tips, notes, original, and at the end
 "Popraw przepis".
 
-- Ingredients are plain text, one on each line, exactly as written. No checkboxes, icons, pictures,
-  bullets or strikethrough. On a phone they lie on the background, on a tablet in one surface.
-- Each step has its own surface with its number in a circle: 01, 02, 03.
+- Categories are tinted pills with a picture, tags are white pills without one.
+- Ingredients lie in one white surface with fine lines between them, exactly as written. The amount is
+  bolder where `ingredient-amount.ts` is certain about it, and otherwise nothing is. No checkboxes,
+  icons, pictures or strikethrough. A badge beside the heading says how many there are.
+- Each step has its own surface with its number in a tinted circle: 01, 02, 03.
 - From 44rem of width, ingredients take 42% and steps 58%. With larger text it returns to one column.
 
 **Cooking tools.** They are on the same page, and none of them is in the way of the text.
 
 - "Czytaj na głos": on a phone a `PhotoButton` in the lower left corner of the photograph, and below
   the title when there is none. From 44rem a primary button beside the title. It asks what to read.
-- "Nie wygaszaj ekranu": a `Switch` in one `surface-default` row below the title.
+- "Nie wygaszaj ekranu": a `Switch` in one `surface-card` row below the title.
 - "Uruchom minutnik — 30 min": a secondary button below the text of its step. A running timer takes its
   place, with the time that is left and its controls.
-- The step that is being read has an olive edge and a loudspeaker in place of its number.
+- The step that is being read has an edge in the accent colour and a loudspeaker in place of its number.
 - "Drukuj przepis": beside "Popraw przepis" at the end of the page. Deleting belongs there, too.
 
 **Bars above the navigation** (`CookingDock`). A running timer is there on every page, and the controls
@@ -189,18 +221,23 @@ theme and the text size are.
 
 ## Search and filters
 
-The search is one pill: filters on the left, text in the middle, a round search button on the right.
+The search is one pill: filters on the left, text in the middle, a magnifying glass on the right. The
+controls inside have no circles of their own.
 While it holds text, an X clears it. The suggestions are a panel below it with the groups Przepisy,
 Składniki and Tagi.
 
 Below it, `CategoryChips` shows all categories in one row. A press shows only this one. A round arrow
 moves the row, so nobody has to know that it can be swiped. The panel "Filtry" combines several
-categories, tags, "Tylko ulubione" and the order. Chosen tags and "Tylko ulubione" stay visible above
+categories, tags and "Tylko ulubione". Chosen tags and "Tylko ulubione" stay visible above
 the list, each with an X.
+
+"Moje przepisy" has a badge with the number of recipes that are shown, and on the right the two arrows
+of `RecipeSorting`, which open the panel "Sortowanie". The arrows name the current order for screen readers.
 
 ## Motion
 
-Only answers to an action: colours 150 ms, the navigation 220 ms, dialogs 200 ms, sheets 240 ms.
+Only answers to an action: colours 160 ms, the navigation, the heart, dialogs and
+sheets 200 ms.
 Nothing bounces, grows or delays. Loading is the only thing that repeats. With reduced motion, nothing
 moves.
 
@@ -234,6 +271,7 @@ All are in `apps/web/src/components/ui`.
 | A recipe in a list                      | `RecipeCard`, `RecipeCardSkeleton` while loading                             |
 | Marking a favourite                     | `FavouriteButton`                                                            |
 | A photograph                            | `RecipeImage`, which falls back to a plate with the first letter             |
+| A category on the page of a recipe      | `CategoryPill`                                                               |
 | Headings                                | `AppTitle`, `PageHeading`, `RecipeTitle`, `SectionHeading`                   |
 | A short task                            | `Dialog`                                                                     |
 | Looking at one thing closely            | `FullscreenDialog`                                                           |
@@ -246,7 +284,8 @@ All are in `apps/web/src/components/ui`.
 | Nothing there yet                       | `EmptyState`                                                                 |
 | Extra text                              | `ExpandableSection`                                                          |
 | Something uncertain in an import        | `DoubtNote` in a `DOUBT_AREA`, in `src/components/recipes/import`            |
-| Appearance and text size                | `DisplaySettings` in `src/components`                                        |
+| Appearance, text size and colour theme  | `DisplaySettings` in `src/components`                                        |
+| Choosing a colour theme                 | `ColourThemePicker`, with a small picture of each                            |
 | A part that is not built yet            | `UnfinishedPage` in `src/components/shell`                                   |
 
 Behaviour that is easy to break:
@@ -267,8 +306,8 @@ Behaviour that is easy to break:
 
 ## Dark mode
 
-The same shapes, type and order on a dark blue-grey gradient. Surfaces are white at 5 to 14%, the
-accent is a light olive with dark text on it. Nothing is pure black except the navigation. "Jasny",
+The same shapes, type and order, in both colour themes: a dark green or a dark blue gradient, lighter
+surfaces, and a light accent with dark text on it. Nothing is pure black. "Jasny",
 "Ciemny" and "Jak w telefonie" apply before the first drawing, so the page never flashes.
 
 ## Screens

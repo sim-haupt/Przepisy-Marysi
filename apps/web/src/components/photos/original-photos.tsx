@@ -172,10 +172,10 @@ function PhotoItem({
   const isReady = photo !== null && !upload;
 
   return (
-    <li data-photo={id} className="flex flex-col gap-3 rounded-card surface-default p-4">
+    <li data-photo={id} className="flex flex-col gap-3 rounded-card surface-card p-4">
       <div className="flex flex-wrap items-start gap-4">
         <div
-          className={`shrink-0 overflow-hidden rounded-tile surface-subtle ${isLarge ? "h-[min(60dvh,36rem)] w-full" : "aspect-3/4 w-28"}`}
+          className={`shrink-0 overflow-hidden rounded-tile bg-surface-subtle ${isLarge ? "h-[min(60dvh,36rem)] w-full" : "aspect-3/4 w-28"}`}
         >
           {upload ? (
             <UploadPreview upload={upload} />

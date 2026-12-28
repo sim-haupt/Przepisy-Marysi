@@ -14,7 +14,7 @@ const EXPLANATIONS: Partial<Record<WakeLockState, string>> = {
 export function KeepScreenOn() {
   const { state, toggle } = useWakeLock();
   return (
-    <div className="rounded-card surface-default px-2">
+    <div className="rounded-card surface-card px-2">
       <Switch
         label="Nie wygaszaj ekranu"
         description={EXPLANATIONS[state]}

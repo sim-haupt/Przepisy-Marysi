@@ -11,17 +11,17 @@ const FILLED = "min-h-12.5 px-6 py-2.5";
 
 const VARIANTS: Record<Variant, string> = {
   primary: `${FILLED} bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-active`,
-  secondary: `${FILLED} surface-default font-normal text-ink hover:bg-surface-elevated active:bg-surface-strong`,
+  secondary: `${FILLED} surface-control font-normal text-ink hover:bg-surface-control-hover active:bg-surface-control-active`,
   destructive: `${FILLED} bg-danger text-on-danger hover:bg-danger-hover active:bg-danger-hover`,
   "destructive-soft": `${FILLED} bg-danger-soft text-danger hover:bg-danger-soft-hover active:bg-danger-soft-hover`,
-  text: "min-h-12 px-3 py-2 text-accent-text hover:bg-surface active:bg-surface-elevated",
+  text: "min-h-12 px-3 py-2 text-accent-text hover:bg-surface-hover active:bg-surface-hover",
 };
 
 /* Windows high contrast mode removes background colours, so a border appears instead. */
 const FORCED_COLORS = "forced-colors:border-2 forced-colors:border-solid";
 
 const DISABLED =
-  "inline-flex min-h-12.5 cursor-not-allowed items-center justify-center gap-2.5 rounded-full surface-subtle px-6 py-2.5 text-center text-control text-ink-muted";
+  "inline-flex min-h-12.5 cursor-not-allowed items-center justify-center gap-2.5 rounded-full bg-surface-subtle px-6 py-2.5 text-center text-control text-ink-muted";
 
 function classes(variant: Variant, fullWidth: boolean) {
   return `${BASE} ${VARIANTS[variant]} ${variant === "text" ? "" : FORCED_COLORS} ${fullWidth ? "w-full" : ""}`;
@@ -90,7 +90,7 @@ export function PhotoButton({
     <button
       type="button"
       {...props}
-      className={`${BASE} min-h-12 surface-photo px-5 py-2 font-normal text-ink hover:bg-surface-solid active:bg-surface-solid`}
+      className={`${BASE} min-h-12 surface-photo px-5 py-2 font-normal text-ink hover:bg-surface-photo-hover active:bg-surface-photo-hover`}
     >
       <Icon name={icon} />
       <span className="min-w-0">{children}</span>
@@ -159,10 +159,10 @@ const CAPTIONED =
   "group inline-flex min-w-16 cursor-pointer flex-col items-center gap-1 rounded-control px-1 py-1 text-small text-ink disabled:cursor-not-allowed disabled:text-ink-muted aria-disabled:cursor-not-allowed aria-disabled:text-ink-muted";
 
 const CIRCLE =
-  "flex size-11 items-center justify-center rounded-full surface-default transition-colors group-hover:bg-surface-elevated group-active:bg-surface-strong group-aria-disabled:bg-surface-subtle";
+  "flex size-11 items-center justify-center rounded-full surface-control transition-colors group-hover:bg-surface-control-hover group-active:bg-surface-control-active group-aria-disabled:bg-surface-subtle";
 
 const BARE =
-  "inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-surface hover:text-ink focus-visible:-outline-offset-3";
+  "inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-surface-hover hover:text-ink focus-visible:-outline-offset-3";
 
 /** An icon in a circle with a short label below it. */
 export function IconButton({
@@ -223,8 +223,8 @@ export function IconDownloadLink({
  */
 const ROUND =
   "inline-flex size-[min(3rem,max(48px,13vw))] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink transition-colors";
-const ROUND_ON_PAGE = `${ROUND} surface-default bg-surface-elevated hover:bg-surface-strong active:bg-surface-strong`;
-const ROUND_ON_PHOTO = `${ROUND} surface-photo hover:bg-surface-solid active:bg-surface-solid`;
+const ROUND_ON_PAGE = `${ROUND} surface-control hover:bg-surface-control-hover active:bg-surface-control-active`;
+const ROUND_ON_PHOTO = `${ROUND} surface-photo hover:bg-surface-photo-hover active:bg-surface-photo-hover`;
 
 type RoundButtonProps = Omit<
   ComponentProps<"button">,

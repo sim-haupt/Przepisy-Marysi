@@ -4,14 +4,14 @@ const LEAVES =
   "M24.3 24C24.5 21.8 25 20 25.8 18.4C24.9 10.6 31.6 5.6 41 5.2C40.8 14.4 35.2 19.6 27.6 18.4C26.3 20 25.2 21.9 24.3 24ZM15.4 8.8C21.8 9.2 24.8 12.8 23.7 19.2C18 18.8 15 14.8 15.4 8.8Z";
 
 /**
- * An open cookbook with two leaves. The colour follows the theme. The favicon in
+ * An open cookbook with two leaves. Its two colours follow the colour theme. The favicon in
  * src/app/icon.svg has the same shape.
  */
 export function BrandMark() {
   return (
-    <svg viewBox="0 0 48 48" aria-hidden className="size-10 shrink-0 fill-accent">
-      <path d={BOOK} />
-      <path d={LEAVES} />
+    <svg viewBox="0 0 48 48" aria-hidden className="size-10 shrink-0">
+      <path d={BOOK} className="fill-brand-book" />
+      <path d={LEAVES} className="fill-brand-leaves" />
     </svg>
   );
 }

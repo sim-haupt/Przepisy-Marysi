@@ -6,17 +6,18 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import { spokenStepId, useReading } from "@/lib/cooking/reader";
 import { photoSources } from "@/lib/photos";
+import { splitIngredient } from "@/lib/ingredient-amount";
 import { useFavourite, useRecipe } from "@/lib/recipes";
 import { RecipeOriginals } from "../photos/recipe-originals";
 import { AppearanceButton } from "../shell/appearance-button";
 import { TopBar } from "../shell/top-bar";
 import { Button, ButtonLink, PhotoButton } from "../ui/button";
-import { ChipList, TagChip } from "../ui/chips";
+import { CategoryPill, ChipList, TagChip } from "../ui/chips";
 import { FavouriteButton } from "../ui/favourite-button";
 import { ErrorMessage, LoadingIndicator } from "../ui/feedback";
 import { FieldError } from "../ui/field";
 import { RecipeTitle, SectionHeading } from "../ui/headings";
-import { Icon } from "../ui/icon";
+import { Icon, type IconName } from "../ui/icon";
 import { RecipeImage } from "../ui/recipe-image";
 import { KeepScreenOn } from "./cooking/keep-screen-on";
 import { PrintRecipe } from "./cooking/print-recipe";
@@ -53,7 +54,7 @@ export function RecipePage() {
       <article className="flex flex-col gap-7">
         {summary && (
           <header className="flex flex-col gap-4">
-            <div className="relative aspect-4/3 overflow-hidden rounded-photo @min-[44rem]:aspect-[2.2]">
+            <div className="relative aspect-4/3 overflow-hidden rounded-card @min-[44rem]:aspect-[2.2]">
               <RecipeImage
                 title={summary.name}
                 sizes="(min-width: 68rem) 64rem, 100vw"
@@ -127,7 +128,11 @@ function Labels({ categories, tags }: { categories: string[]; tags: string[] }) 
   return (
     <>
       {categories.length > 0 && (
-        <p className="text-small text-ink-secondary">{categories.join(", ")}</p>
+        <ChipList label="Kategorie">
+          {categories.map((category) => (
+            <CategoryPill key={category}>{category}</CategoryPill>
+          ))}
+        </ChipList>
       )}
       {tags.length > 0 && (
         <ChipList label="Tagi">
@@ -142,18 +147,30 @@ function Labels({ categories, tags }: { categories: string[]; tags: string[] }) 
 
 /** The ids of ingredients and steps survive edits, so cooking tools can remember them. */
 function RecipeText({ recipe }: { recipe: RecipeDetails }) {
+  const ingredientCount = recipe.ingredientGroups.reduce(
+    (sum, { ingredients }) => sum + ingredients.length,
+    0,
+  );
   return (
     <>
       <div className="grid items-start gap-7 @min-[44rem]:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] @min-[44rem]:gap-6">
-        <Section id="ingredients" title="Składniki">
-          <div className="flex flex-col gap-5 @min-[44rem]:rounded-card @min-[44rem]:surface-default @min-[44rem]:p-6">
+        <Section
+          id="ingredients"
+          title="Składniki"
+          icon="ingredients"
+          count={{
+            value: ingredientCount,
+            label: `Liczba składników: ${ingredientCount}`,
+          }}
+        >
+          <div className="flex flex-col gap-4 rounded-card surface-card px-5 py-2.5">
             {recipe.ingredientGroups.map(({ id, name, ingredients }) => (
-              <div key={id} className="flex flex-col gap-2 @min-[44rem]:gap-3">
-                {name && <h3 className="text-body font-medium">{name}</h3>}
-                <ul className="flex flex-col gap-1.5 @min-[44rem]:gap-3">
+              <div key={id}>
+                {name && <h3 className="pt-2 pb-1 text-body font-semibold">{name}</h3>}
+                <ul className="divide-y divide-divider">
                   {ingredients.map((ingredient) => (
-                    <li key={ingredient.id} className="whitespace-pre-line">
-                      {ingredient.text}
+                    <li key={ingredient.id} className="py-2.5 whitespace-pre-line">
+                      <IngredientText>{ingredient.text}</IngredientText>
                     </li>
                   ))}
                 </ul>
@@ -162,7 +179,7 @@ function RecipeText({ recipe }: { recipe: RecipeDetails }) {
           </div>
         </Section>
 
-        <Section id="steps" title="Sposób przygotowania">
+        <Section id="steps" title="Sposób przygotowania" icon="steps">
           <ol className="flex flex-col gap-2.5">
             {recipe.steps.map((step, index) => (
               <Step key={step.id} recipe={recipe} step={step} number={index + 1} />
@@ -174,8 +191,8 @@ function RecipeText({ recipe }: { recipe: RecipeDetails }) {
       {(recipe.tips.length > 0 || recipe.personalNotes) && (
         <div className="grid items-start gap-7 @min-[44rem]:auto-cols-fr @min-[44rem]:grid-flow-col @min-[44rem]:gap-6">
           {recipe.tips.length > 0 && (
-            <Section id="tips" title="Wskazówki">
-              <div className="flex flex-col gap-3 rounded-card surface-default p-5">
+            <Section id="tips" title="Wskazówki" icon="tip">
+              <div className="flex flex-col gap-3 rounded-card surface-card p-5">
                 {recipe.tips.map((tip, index) => (
                   <p key={index} className="whitespace-pre-line">
                     {tip}
@@ -185,8 +202,8 @@ function RecipeText({ recipe }: { recipe: RecipeDetails }) {
             </Section>
           )}
           {recipe.personalNotes && (
-            <Section id="notes" title="Moje notatki">
-              <p className="rounded-card surface-default p-5 whitespace-pre-line">
+            <Section id="notes" title="Moje notatki" icon="notes">
+              <p className="rounded-card surface-card p-5 whitespace-pre-line">
                 {recipe.personalNotes}
               </p>
             </Section>
@@ -195,7 +212,7 @@ function RecipeText({ recipe }: { recipe: RecipeDetails }) {
       )}
 
       {recipe.originalPhotos.length > 0 && (
-        <Section id="originals" title="Oryginalny przepis">
+        <Section id="originals" title="Oryginalny przepis" icon="photos">
           <RecipeOriginals photos={recipe.originalPhotos} />
         </Section>
       )}
@@ -211,6 +228,18 @@ function RecipeText({ recipe }: { recipe: RecipeDetails }) {
         </ButtonLink>
         <PrintRecipe recipe={recipe} />
       </div>
+    </>
+  );
+}
+
+/** Exactly what was written. Only the amount is bolder, where it is certain. */
+function IngredientText({ children }: { children: string }) {
+  const { before, amount, after } = splitIngredient(children);
+  return (
+    <>
+      {before}
+      {amount && <span className="font-semibold">{amount}</span>}
+      {after}
     </>
   );
 }
@@ -243,11 +272,11 @@ function Step({
     <li
       ref={row}
       aria-current={isSpoken ? "step" : undefined}
-      className={`flex scroll-mt-4 flex-col gap-3 rounded-tile surface-default p-3 ${isSpoken ? "outline-3 outline-accent" : ""}`}
+      className={`flex scroll-mt-4 flex-col gap-3 rounded-card surface-card p-3.5 ${isSpoken ? "outline-3 outline-accent" : ""}`}
     >
       <div className="flex items-start gap-3.5 pr-1">
         <span
-          className={`flex size-10 shrink-0 items-center justify-center rounded-full text-small tabular-nums ${isSpoken ? "bg-accent text-on-accent" : "bg-surface-elevated"}`}
+          className={`flex size-10 shrink-0 items-center justify-center rounded-full text-small font-medium tabular-nums ${isSpoken ? "bg-accent text-on-accent" : "bg-secondary text-on-secondary"}`}
         >
           {isSpoken ? (
             <>
@@ -270,15 +299,21 @@ function Step({
 function Section({
   id,
   title,
+  icon,
+  count,
   children,
 }: {
   id: string;
   title: string;
+  icon: IconName;
+  count?: { value: number; label: string };
   children: ReactNode;
 }) {
   return (
     <section aria-labelledby={id} className="flex min-w-0 flex-col gap-3">
-      <SectionHeading id={id}>{title}</SectionHeading>
+      <SectionHeading id={id} icon={icon} count={count}>
+        {title}
+      </SectionHeading>
       {children}
     </section>
   );

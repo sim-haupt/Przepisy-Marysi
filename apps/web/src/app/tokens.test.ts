@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import { applyDisplayPreferences } from "@/lib/apply-display-preferences";
+import { COLOUR_THEMES, type ColourTheme } from "@/lib/colour-themes";
 
 const css = readFileSync("src/app/tokens.css", "utf8");
 const globals = readFileSync("src/app/globals.css", "utf8");
@@ -19,15 +21,32 @@ function parse(value: string): Colour | undefined {
   return { red: red!, green: green!, blue: blue!, alpha: percent! / 100 };
 }
 
-/** Reads the values for one theme, in the order of the file. */
-function tokens(isDark: boolean, highContrast: boolean) {
-  const [normal, rest] = css.split("@media (prefers-contrast: more)");
-  const [more] = rest!.split("@media (min-width");
+type Look = { palette: ColourTheme; isDark: boolean; highContrast: boolean };
+
+/** The values on <html> for one look, as the cascade gives them. */
+function tokens({ palette, isDark, highContrast }: Look) {
+  const [normal, more] = css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .split("@media (min-width")[0]!
+    .split("@media (prefers-contrast: more)");
+  document.documentElement.dataset.palette = palette;
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+
+  const rules: { weight: number; body: string }[] = [];
+  for (const source of highContrast ? [normal!, more!] : [normal!]) {
+    for (const [, selectors, body] of source.matchAll(/([^{};]+)\{([^{}]*)\}/g)) {
+      const weights = selectors!
+        .split(",")
+        .map((selector) => selector.trim())
+        .filter((selector) => document.documentElement.matches(selector))
+        .map((selector) => (selector.match(/\[|:/g) ?? []).length);
+      if (weights.length > 0) rules.push({ weight: Math.max(...weights), body: body! });
+    }
+  }
   const colours: Record<string, Colour> = {};
-  const source = highContrast ? normal! + more! : normal!;
-  for (const [, selector, body] of source.matchAll(/(:root[^\s{]*) \{([^}]*)\}/g)) {
-    if (selector !== ":root" && !(isDark && selector!.includes("dark"))) continue;
-    for (const [, name, value] of body!.matchAll(/--([\w-]+): ([^;]+);/g)) {
+  // Sorting keeps the order of the file among equal weights.
+  for (const { body } of rules.sort((a, b) => a.weight - b.weight)) {
+    for (const [, name, value] of body.matchAll(/--([\w-]+): ([^;]+);/g)) {
       const colour = parse(value!);
       if (colour) colours[name!] = colour;
     }
@@ -35,9 +54,9 @@ function tokens(isDark: boolean, highContrast: boolean) {
   return colours;
 }
 
-/** The tokens that a panel replaces for everything inside it. */
-function insidePanel(colours: Record<string, Colour>) {
-  const body = /@utility surface-panel \{([^}]*)\}/.exec(globals)![1]!;
+/** The tokens that a surface replaces for everything inside it. */
+function insideSurface(colours: Record<string, Colour>) {
+  const body = /@utility inset-colours \{([\s\S]*?)\n\}/.exec(globals)![1]!;
   const replaced = [...body.matchAll(/--([\w-]+): var\(--([\w-]+)\);/g)].map(
     ([, name, source]) => [name!, colours[source!]!] as const,
   );
@@ -68,32 +87,27 @@ function contrast(one: Colour, other: Colour) {
   return (light! + 0.05) / (dark! + 0.05);
 }
 
-const WHITE = parse("#ffffff")!;
-const BLACK = parse("#000000")!;
-
-/** Text on the plain background and on every surface, one on another as in the app. */
+/** Text that can lie on the background and on every surface. */
 const TEXT = ["text-primary", "text-secondary", "text-muted", "accent-text", "danger"];
 const SURFACES = [
-  [],
-  ["surface-subtle"],
-  ["surface-default"],
-  ["surface-elevated"],
-  ["surface-strong"],
-  ["surface-default", "surface-subtle"],
-  ["surface-default", "surface-elevated"],
-];
-/** The footer of a card, also under a pointer, holds no accent and no quiet text. */
-const FOOTERS = [
-  ["surface-default", "surface-strong"],
-  ["surface-elevated", "surface-strong"],
+  "surface-card",
+  "surface-card-hover",
+  "surface-control",
+  "surface-control-hover",
+  "surface-subtle",
+  "surface-field",
+  "surface-hover",
 ];
 
-const SOLID_TEXT_PAIRS = [
+const SOLID_PAIRS = [
+  ["text-primary", "surface-control-active"],
   ["on-accent", "accent-primary"],
   ["on-accent", "accent-hover"],
   ["on-accent", "accent-active"],
   ["accent-text", "accent-soft"],
-  ["on-selected", "selected"],
+  ["text-primary", "accent-soft"],
+  ["text-secondary", "accent-soft"],
+  ["on-secondary", "secondary"],
   ["on-danger", "danger"],
   ["on-danger", "danger-hover"],
   ["danger", "danger-soft"],
@@ -103,61 +117,86 @@ const SOLID_TEXT_PAIRS = [
   ["text-secondary", "warning-soft"],
   ["accent-text", "warning-soft"],
   ["warning", "warning-soft"],
-  ["navigation-text", "navigation-active"],
-  ["navigation-icon", "navigation-inactive"],
+  ["text-primary", "surface-photo"],
+  ["text-primary", "surface-photo-hover"],
   ["navigation-text", "navigation-background"],
+  ["navigation-active-text", "navigation-active"],
 ];
 
-it.each([
-  { theme: "light", isDark: false, highContrast: false },
-  { theme: "dark", isDark: true, highContrast: false },
-  { theme: "light with more contrast", isDark: false, highContrast: true },
-  { theme: "dark with more contrast", isDark: true, highContrast: true },
-])("$theme: colours meet WCAG AA", ({ isDark, highContrast }) => {
-  const page = tokens(isDark, highContrast);
-  const tooWeak: string[] = [];
-  function check(
-    colours: Record<string, Colour>,
-    front: string,
-    layers: string[],
-    base: Colour,
-    minimum: number,
-    where: string,
-  ) {
-    const behind = layers.reduce((colour, name) => over(colours[name]!, colour), base);
-    const ratio = contrast(over(colours[front]!, behind), behind);
-    if (!(ratio >= minimum)) {
-      tooWeak.push(`${front} on ${[where, ...layers].join(" + ")}: ${ratio.toFixed(2)}`);
-    }
-  }
+/** Shapes that have to be recognizable. */
+const SHAPES = [
+  ["navigation-active", "navigation-background"],
+  ["favourite", "surface-photo"],
+  ["favourite", "surface-photo-hover"],
+  ["favourite", "surface-control"],
+  ["favourite", "surface-control-hover"],
+];
 
-  const bases = ["background-top", "background-middle", "background-bottom"].map(
-    (name) => [name, page, page[name]!] as const,
-  );
-  const panel = ["panel", insidePanel(page), page["surface-solid"]!] as const;
-  for (const [where, colours, base] of [...bases, panel]) {
-    for (const layers of SURFACES) {
-      for (const text of TEXT) check(colours, text, layers, base, 4.5, where);
-      check(colours, "text-heading-muted", layers, base, 3, where);
-      check(colours, "border-control", layers, base, 3, where);
-      check(colours, "accent-primary", layers, base, 3, where);
-    }
-    for (const layers of FOOTERS) {
-      for (const text of ["text-primary", "text-secondary"]) {
-        check(colours, text, layers, base, 4.5, where);
+const LOOKS = COLOUR_THEMES.flatMap(({ value }) =>
+  [false, true].flatMap((isDark) =>
+    [false, true].map((highContrast) => ({ palette: value, isDark, highContrast })),
+  ),
+);
+
+it.each(LOOKS)(
+  "$palette, dark: $isDark, more contrast: $highContrast: colours meet WCAG AA",
+  (look) => {
+    const page = tokens(look);
+    const tooWeak: string[] = [];
+    function check(
+      colours: Record<string, Colour>,
+      front: string,
+      behind: Colour,
+      minimum: number,
+      where: string,
+    ) {
+      const ratio = contrast(over(colours[front]!, behind), behind);
+      if (!(ratio >= minimum)) {
+        tooWeak.push(`${front} on ${where}: ${ratio.toFixed(2)}, not ${minimum}`);
       }
     }
-  }
-  // A photograph can be of any colour.
-  for (const [where, photo] of Object.entries({
-    "a white photo": WHITE,
-    "a black photo": BLACK,
-  })) {
-    check(page, "text-primary", ["surface-photo"], photo, 4.5, where);
-    check(page, "accent-text", ["surface-photo"], photo, 3, where);
-  }
-  for (const [front, behind] of SOLID_TEXT_PAIRS) {
-    check(page, front!, [], page[behind!]!, 4.5, behind!);
-  }
-  expect(tooWeak).toEqual([]);
+
+    const inside = insideSurface(page);
+    for (const [where, colours, base] of [
+      ["the top", page, page["background-top"]!],
+      ["the bottom", page, page["background-bottom"]!],
+      ["a card", inside, page["surface-card"]!],
+      ["a panel", inside, page["surface-panel"]!],
+      ["a card in a panel", inside, page["inset-card"]!],
+    ] as const) {
+      for (const surface of [null, ...SURFACES]) {
+        const behind = surface ? over(colours[surface]!, base) : base;
+        const place = surface ? `${surface} on ${where}` : where;
+        for (const text of TEXT) check(colours, text, behind, 4.5, place);
+        for (const shape of ["border-control", "accent-primary"]) {
+          check(colours, shape, behind, 3, place);
+        }
+      }
+      check(colours, "text-heading-muted", base, 3, where);
+    }
+    for (const [front, behind] of SOLID_PAIRS) {
+      check(page, front!, page[behind!]!, 4.5, behind!);
+    }
+    for (const [front, behind] of SHAPES) check(page, front!, page[behind!]!, 3, behind!);
+    expect(tooWeak).toEqual([]);
+  },
+);
+
+it.each(LOOKS)("the bars of the browser continue the background: $palette", (look) => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  applyDisplayPreferences({
+    colourTheme: look.palette,
+    appearance: look.isDark ? "dark" : "light",
+    textSize: "standard",
+  });
+  const bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
+  expect(parse(bar.content)).toEqual(tokens(look)["background-top"]);
+});
+
+it("every colour theme has the same names, light and dark", () => {
+  const blocks = [...css.matchAll(/data-palette="\w+"\] \{([^}]*)\}/g)].map(([, body]) =>
+    [...body!.matchAll(/--([\w-]+):/g)].map(([, name]) => name),
+  );
+  expect(blocks).toHaveLength(COLOUR_THEMES.length * 2);
+  for (const names of blocks) expect(names).toEqual(blocks[0]);
 });

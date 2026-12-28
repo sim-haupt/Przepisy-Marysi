@@ -22,7 +22,7 @@ function SourceText({ text }: { text: string }) {
       // Scrolls inside, so a keyboard has to reach it.
       // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex
       tabIndex={0}
-      className="min-h-0 grow overflow-auto rounded-card surface-default p-4 whitespace-pre-wrap focus-visible:-outline-offset-3"
+      className="min-h-0 grow overflow-auto rounded-card surface-card p-4 whitespace-pre-wrap focus-visible:-outline-offset-3"
     >
       {text}
     </div>

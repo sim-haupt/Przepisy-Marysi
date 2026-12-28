@@ -35,25 +35,39 @@ const chosen = () =>
 it("starts with the look of the device and standard text", async () => {
   deviceIsDark = true;
   await openSettings();
-  expect(chosen()).toEqual(["Jak w telefonie", "Standardowa"]);
-  expect(root.dataset).toMatchObject({ theme: "dark", textSize: "standard" });
+  expect(chosen()).toEqual(["Naturalna zieleń", "Jak w telefonie", "Standardowa"]);
+  expect(root.dataset).toMatchObject({
+    palette: "sage",
+    theme: "dark",
+    textSize: "standard",
+  });
   expect(localStorage).toHaveLength(0);
 });
 
 it("applies a choice at once and saves it", async () => {
   await openSettings();
+  await userEvent.click(screen.getByRole("radio", { name: "Skandynawski błękit" }));
+  expect(root.dataset).toMatchObject({ palette: "nordic", theme: "light" });
   await userEvent.click(screen.getByRole("radio", { name: "Ciemny" }));
   await userEvent.click(screen.getByRole("radio", { name: "Duża" }));
-  expect(chosen()).toEqual(["Ciemny", "Duża"]);
-  expect(root.dataset).toMatchObject({ theme: "dark", textSize: "large" });
-  expect({ ...localStorage }).toEqual({ appearance: "dark", "text-size": "large" });
+  expect(chosen()).toEqual(["Skandynawski błękit", "Ciemny", "Duża"]);
+  expect(root.dataset).toMatchObject({
+    palette: "nordic",
+    theme: "dark",
+    textSize: "large",
+  });
+  expect({ ...localStorage }).toEqual({
+    "colour-theme": "nordic",
+    appearance: "dark",
+    "text-size": "large",
+  });
 });
 
 it("follows a change made in another tab", async () => {
   const stop = await openSettings();
   localStorage.setItem("text-size", "extra-large");
   act(() => void window.dispatchEvent(new StorageEvent("storage")));
-  expect(chosen()).toEqual(["Jak w telefonie", "Bardzo duża"]);
+  expect(chosen()).toEqual(["Naturalna zieleń", "Jak w telefonie", "Bardzo duża"]);
   expect(root.dataset.textSize).toBe("extra-large");
   stop();
 });
@@ -73,10 +87,15 @@ it("still works when the browser blocks storage", async () => {
 });
 
 it("the script inside the page ignores damaged values", () => {
+  localStorage.setItem("colour-theme", "pink");
   localStorage.setItem("appearance", "purple");
   localStorage.setItem("text-size", "9000");
   // The same way the browser runs it: as text, without anything around it.
   // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call
   new Function(displayPreferencesScript)();
-  expect(root.dataset).toMatchObject({ theme: "light", textSize: "standard" });
+  expect(root.dataset).toMatchObject({
+    palette: "sage",
+    theme: "light",
+    textSize: "standard",
+  });
 });

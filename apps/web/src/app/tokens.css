@@ -1,61 +1,35 @@
 /*
- * The design tokens, by meaning, one block for each theme. docs/DESIGN.md explains them, and
- * tokens.test.ts checks the contrast of every pair that is used for text or controls, on the
- * colours that really appear when the translucent surfaces lie on the background.
+ * The design tokens, by meaning. docs/DESIGN.md explains them, and tokens.test.ts checks the
+ * contrast of every pair that is used for text or controls.
+ *
+ * There are two independent choices, both set on <html>: data-theme is "light" or "dark", and
+ * data-palette is the colour theme. A colour theme is one light and one dark block below, with the
+ * same names in each. A third one needs these two blocks, its name in colour-themes.ts, and nothing
+ * in any component. The blocks also apply to a part of the page with its own data-palette, which is
+ * how the settings show previews.
  */
 
+/* The same in every colour theme. */
 :root {
   color-scheme: light;
 
-  --background-top: #dce3ea;
-  --background-middle: #d2e2ed;
-  --background-bottom: #bed9ec;
-  --background-glow: rgb(255 255 255 / 24%);
-
-  --text-primary: #101113;
-  --text-secondary: #4b5157;
-  --text-muted: #545c63;
-  --text-heading-muted: #626b73;
-  --text-inverse: #ffffff;
-
-  --accent-primary: #55672f;
-  --accent-hover: #465627;
-  --accent-active: #394820;
-  --accent-soft: #e1e8d4;
-  --accent-text: #425126;
-  --on-accent: #ffffff;
-
-  --surface-subtle: rgb(255 255 255 / 26%);
-  --surface-default: rgb(255 255 255 / 42%);
-  --surface-elevated: rgb(255 255 255 / 58%);
-  --surface-strong: rgb(255 255 255 / 78%);
-  --surface-solid: #f7f9fb;
+  --favourite: #c65d50;
+  --navigation-hover: rgb(255 255 255 / 12%);
   /* Controls that lie on a photograph. */
-  --surface-photo: rgb(255 255 255 / 84%);
+  --surface-photo: #ffffff;
+  --surface-photo-hover: #f3f4f3;
+  /* An edge around every surface, only for people who ask for more contrast. */
+  --border-surface: rgb(0 0 0 / 0%);
 
-  --border-subtle: rgb(255 255 255 / 40%);
-  --border-default: rgb(255 255 255 / 65%);
-  --border-strong: rgb(255 255 255 / 85%);
-  --border-divider: rgb(24 35 45 / 9%);
-  /* The edge of a checkbox, a radio button and a switch, which must be recognizable. */
-  --border-control: #66727c;
+  /* Soft and wide. The colour comes from the colour theme. */
+  --elevation-card:
+    0 0.375rem 1.5rem rgb(var(--shadow-color) / 9%),
+    0 0.0625rem 0.1875rem rgb(var(--shadow-color) / 5%);
+  --elevation-control: 0 0.1875rem 0.875rem rgb(var(--shadow-color) / 9%);
+  --elevation-photo: 0 0.125rem 0.625rem rgb(var(--shadow-color) / 18%);
+  --elevation-floating: 0 0.625rem 2rem rgb(var(--shadow-color) / 24%);
 
-  /* The same roles on an opaque panel, where white on white would disappear. */
-  --panel-subtle: rgb(36 62 84 / 4%);
-  --panel-default: rgb(36 62 84 / 6%);
-  --panel-elevated: #ffffff;
-  --panel-border: rgb(24 45 65 / 15%);
-
-  --selected: #35381c;
-  --on-selected: #ffffff;
-
-  --navigation-background: #0c0d0e;
-  --navigation-active: #55672f;
-  --navigation-inactive: #f5f6f7;
-  --navigation-icon: #101113;
-  --navigation-text: #ffffff;
-
-  --success: #3f5d2b;
+  --success: #3a5d3f;
   --warning: #74490a;
   --warning-soft: #fbecc9;
   --danger: #9b2f2f;
@@ -64,55 +38,17 @@
   --danger-soft-hover: #f3d3d0;
   --on-danger: #ffffff;
   --info: #2c566f;
-
-  --overlay: rgb(28 42 54 / 42%);
-  --shadow-color: 32 52 70;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --background-top: #171e25;
-  --background-middle: #1b2631;
-  --background-bottom: #203344;
-  --background-glow: rgb(255 255 255 / 3%);
-
-  --text-primary: #f3f6f8;
-  --text-secondary: #d8e0e5;
-  --text-muted: #c4ced6;
-  --text-heading-muted: #a8b5c0;
-  --text-inverse: #101113;
-
-  --accent-primary: #a7bc76;
-  --accent-hover: #b8cb8b;
-  --accent-active: #c6d69f;
-  --accent-soft: #34412b;
-  --accent-text: #c4d89e;
-  --on-accent: #161b0e;
-
-  --surface-subtle: rgb(255 255 255 / 5%);
-  --surface-default: rgb(255 255 255 / 8%);
-  --surface-elevated: rgb(255 255 255 / 11%);
-  --surface-strong: rgb(255 255 255 / 14%);
-  --surface-solid: #26323e;
-  --surface-photo: rgb(24 32 40 / 84%);
-
-  --border-subtle: rgb(255 255 255 / 9%);
-  --border-default: rgb(255 255 255 / 15%);
-  --border-strong: rgb(255 255 255 / 24%);
-  --border-divider: rgb(255 255 255 / 10%);
-  --border-control: #a3b0bb;
-
-  --panel-subtle: rgb(255 255 255 / 4%);
-  --panel-default: rgb(255 255 255 / 6%);
-  --panel-elevated: rgb(255 255 255 / 9%);
-  --panel-border: rgb(255 255 255 / 16%);
-
-  --selected: #e4ebd3;
-  --on-selected: #161b0e;
-
-  --navigation-inactive: #2b343c;
-  --navigation-icon: #f3f6f8;
+  --favourite: #e88b7e;
+  /* A dark shadow alone would not lift anything off a dark page. */
+  --elevation-floating:
+    0 0 0 1px rgb(255 255 255 / 9%), 0 0.625rem 2rem rgb(var(--shadow-color) / 45%);
+  --surface-photo: #222b27;
+  --surface-photo-hover: #303b36;
 
   --success: #b4cf9a;
   --warning: #f0c878;
@@ -123,57 +59,237 @@
   --danger-soft-hover: #5b3536;
   --on-danger: #3a0f0c;
   --info: #9cc7e2;
+}
+
+/* Naturalna zieleń */
+:root,
+[data-palette="sage"] {
+  --background-top: #f5f5ef;
+  --background-bottom: #dfe9df;
+
+  --text-primary: #202b25;
+  --text-secondary: #4a574f;
+  --text-muted: #55625a;
+  --text-heading-muted: #5b7a69;
+
+  --accent-primary: #315c48;
+  --accent-hover: #284c3b;
+  --accent-active: #203d2f;
+  --accent-text: #315c48;
+  --on-accent: #ffffff;
+  --accent-soft: #d4e7d5;
+  --secondary: #b9d2bc;
+  --on-secondary: #202b25;
+
+  --surface-panel: #ffffff;
+  --surface-card: #ffffff;
+  --surface-card-hover: #f8fbf8;
+  --surface-control: #ffffff;
+  --surface-control-hover: #f1f7f1;
+  --surface-control-active: #e4efe5;
+  --surface-subtle: #e9f0e9;
+  --surface-hover: rgb(49 92 72 / 8%);
+  --surface-field: #ffffff;
+  --inset-card: #f1f6f1;
+  --inset-card-hover: #e9f1ea;
+  --inset-control: #e1ede2;
+  --inset-control-hover: #d4e7d5;
+  --inset-control-active: #c6dcc8;
+
+  --border-divider: rgb(32 58 45 / 12%);
+  --border-field: #b3c4b7;
+  --border-control: #66766c;
+
+  --navigation-background: #193529;
+  --navigation-text: #f2f7f2;
+  --navigation-active: #b9d2bc;
+  --navigation-active-text: #193529;
+
+  --brand-book: #315c48;
+  --brand-leaves: #7fa686;
+
+  --overlay: rgb(20 38 29 / 45%);
+  --shadow-color: 32 62 46;
+}
+
+/* Skandynawski błękit */
+[data-palette="nordic"] {
+  --background-top: #f1f4f7;
+  --background-bottom: #dce7ef;
+
+  --text-primary: #202a32;
+  --text-secondary: #495660;
+  --text-muted: #54616c;
+  --text-heading-muted: #587690;
+
+  --accent-primary: #344e64;
+  --accent-hover: #2a4053;
+  --accent-active: #213343;
+  --accent-text: #344e64;
+  --on-accent: #ffffff;
+  --accent-soft: #d6e6f1;
+  --secondary: #b5cddd;
+  --on-secondary: #202a32;
+
+  --surface-panel: #ffffff;
+  --surface-card: #ffffff;
+  --surface-card-hover: #f7fafc;
+  --surface-control: #ffffff;
+  --surface-control-hover: #f0f5f9;
+  --surface-control-active: #e2ecf4;
+  --surface-subtle: #e7eef4;
+  --surface-hover: rgb(52 78 100 / 8%);
+  --surface-field: #ffffff;
+  --inset-card: #f0f5f9;
+  --inset-card-hover: #e7eff5;
+  --inset-control: #e0ebf3;
+  --inset-control-hover: #d6e6f1;
+  --inset-control-active: #c5d9e7;
+
+  --border-divider: rgb(32 50 65 / 12%);
+  --border-field: #b0c0cc;
+  --border-control: #64747f;
+
+  --navigation-background: #1d2d3a;
+  --navigation-text: #f1f5f8;
+  --navigation-active: #b5cddd;
+  --navigation-active-text: #1d2d3a;
+
+  --brand-book: #344e64;
+  --brand-leaves: #7ba0ba;
+
+  --overlay: rgb(20 32 42 / 45%);
+  --shadow-color: 34 56 74;
+}
+
+/* Naturalna zieleń, dark */
+[data-theme="dark"],
+[data-theme="dark"] [data-palette="sage"] {
+  --background-top: #141b17;
+  --background-bottom: #1c2922;
+
+  --text-primary: #f1f6f2;
+  --text-secondary: #cfdad2;
+  --text-muted: #c0cdc4;
+  --text-heading-muted: #9dbca9;
+
+  --accent-primary: #a9ceb3;
+  --accent-hover: #bcdac4;
+  --accent-active: #cde5d3;
+  --accent-text: #bcdcc4;
+  --on-accent: #12241a;
+  --accent-soft: #35503f;
+  --secondary: #b9d2bc;
+  --on-secondary: #193529;
+
+  --surface-panel: #25322b;
+  --surface-card: #25322b;
+  --surface-card-hover: #2b3a32;
+  --surface-control: #2b3a32;
+  --surface-control-hover: #33453b;
+  --surface-control-active: #3b5045;
+  --surface-subtle: #202c26;
+  --surface-hover: rgb(185 220 196 / 10%);
+  --surface-field: #1d2822;
+  --inset-card: #2c3b33;
+  --inset-card-hover: #33453b;
+  --inset-control: #384b40;
+  --inset-control-hover: #42584b;
+  --inset-control-active: #4c6556;
+
+  --border-divider: rgb(220 240 226 / 14%);
+  --border-field: #5c7266;
+  --border-control: #a3b5a9;
+
+  --navigation-background: #0c1611;
+  --navigation-text: #f1f6f2;
+  --navigation-active: #b9d2bc;
+  --navigation-active-text: #193529;
+
+  --brand-book: #a9ceb3;
+  --brand-leaves: #6f9c7c;
+
+  --overlay: rgb(5 10 7 / 66%);
+  --shadow-color: 0 0 0;
+}
+
+/* Skandynawski błękit, dark */
+[data-theme="dark"][data-palette="nordic"],
+[data-theme="dark"] [data-palette="nordic"] {
+  --background-top: #13191f;
+  --background-bottom: #1b2732;
+
+  --text-primary: #f1f5f8;
+  --text-secondary: #ced8e0;
+  --text-muted: #c0ccd5;
+  --text-heading-muted: #9ab6ca;
+
+  --accent-primary: #a8c9de;
+  --accent-hover: #bbd6e7;
+  --accent-active: #cce2ef;
+  --accent-text: #bbd8ea;
+  --on-accent: #12202b;
+  --accent-soft: #344d60;
+  --secondary: #b5cddd;
+  --on-secondary: #1d2d3a;
+
+  --surface-panel: #24303a;
+  --surface-card: #24303a;
+  --surface-card-hover: #2a3844;
+  --surface-control: #2a3844;
+  --surface-control-hover: #324250;
+  --surface-control-active: #3a4d5d;
+  --surface-subtle: #1f2a34;
+  --surface-hover: rgb(181 213 235 / 10%);
+  --surface-field: #1c262f;
+  --inset-card: #2b3944;
+  --inset-card-hover: #324250;
+  --inset-control: #374957;
+  --inset-control-hover: #415666;
+  --inset-control-active: #4b6376;
+
+  --border-divider: rgb(220 233 243 / 14%);
+  --border-field: #5b6f7e;
+  --border-control: #a2b3c0;
+
+  --navigation-background: #0b131a;
+  --navigation-text: #f1f5f8;
+  --navigation-active: #b5cddd;
+  --navigation-active-text: #1d2d3a;
+
+  --brand-book: #a8c9de;
+  --brand-leaves: #6c93ad;
 
   --overlay: rgb(5 9 13 / 66%);
   --shadow-color: 0 0 0;
 }
 
-/* For people who ask their device for more contrast: opaque surfaces with dark edges. */
+/* For people who ask their device for more contrast: every surface gets an edge. */
 @media (prefers-contrast: more) {
-  :root {
-    --text-secondary: #2c3136;
-    --text-muted: #2c3136;
-    --text-heading-muted: #3c434a;
-    --accent-primary: #394820;
-    --accent-hover: #2c3819;
-    --accent-active: #212a12;
-    --accent-text: #2c3819;
-    --surface-subtle: #eef3f7;
-    --surface-default: #f7f9fb;
-    --surface-elevated: #ffffff;
-    --surface-strong: #ffffff;
-    --surface-photo: #ffffff;
-    --border-subtle: #4b5157;
-    --border-default: #4b5157;
-    --border-strong: #2c3136;
-    --border-divider: #4b5157;
-    --border-control: #2c3136;
-    --panel-border: #4b5157;
+  :root:root {
+    --text-secondary: #26302b;
+    --text-muted: #26302b;
+    --text-heading-muted: #36423c;
+    --border-surface: #46524b;
+    --border-divider: #46524b;
+    --border-field: #26302b;
+    --border-control: #26302b;
+    --favourite: #9c3a2e;
     --success: #2c4a18;
     --warning: #5a3600;
     --danger: #7f1f1f;
     --danger-hover: #651616;
   }
 
-  :root[data-theme="dark"] {
-    --text-secondary: #e8eef2;
-    --text-muted: #e8eef2;
-    --text-heading-muted: #d3dce3;
-    --accent-primary: #cfe0a6;
-    --accent-hover: #dfecc0;
-    --accent-active: #eaf3d4;
-    --accent-text: #dcebb8;
-    --surface-subtle: #1f2a34;
-    --surface-default: #26323e;
-    --surface-elevated: #2d3a47;
-    --surface-strong: #344351;
-    --surface-photo: #182028;
-    --border-subtle: #a8b5c0;
-    --border-default: #a8b5c0;
-    --border-strong: #d3dce3;
-    --border-divider: #a8b5c0;
-    --border-control: #d3dce3;
-    --panel-border: #a8b5c0;
+  :root:root[data-theme="dark"] {
+    --text-secondary: #ebf1ed;
+    --text-muted: #ebf1ed;
+    --text-heading-muted: #d5e0d9;
+    --border-surface: #a8b8ae;
+    --border-divider: #a8b8ae;
+    --border-field: #d5e0d9;
+    --border-control: #d5e0d9;
+    --favourite: #ffb3a8;
     --success: #d2e8bd;
     --warning: #ffdf9f;
     --danger: #ffd0cb;
