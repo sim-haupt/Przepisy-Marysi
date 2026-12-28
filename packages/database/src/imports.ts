@@ -9,15 +9,21 @@ import { type DatabaseClient, inTransaction } from "./transaction";
  * to renew the claim. If it stops, the claim runs out and another process continues.
  */
 
-const withResult = {
-  media: { orderBy: { position: "asc" } },
+const withPhotos = {
+  orderBy: { position: "asc" },
+  include: { asset: { include: { variants: true } } },
+} as const;
+
+export const withResult = {
+  media: withPhotos,
   drafts: {
+    where: { status: { not: "REPLACED" } },
     orderBy: { position: "asc" },
-    include: { media: { orderBy: { position: "asc" } } },
+    include: { media: withPhotos },
   },
 } satisfies Prisma.ImportJobInclude;
 
-/** A job with its photographs and the recipes that were found. */
+/** A job with its photographs and its drafts, without those that were merged or split. */
 export type Import = Prisma.ImportJobGetPayload<{ include: typeof withResult }>;
 
 /** Another process has taken over the job, so this one must not write to it any more. */
@@ -36,7 +42,8 @@ export type NewImport = {
 
 /**
  * Queues a job. Returns an earlier one instead if it has the same id, or if it has read or will
- * read the same and none of its recipes was saved or discarded. Failed jobs do not count.
+ * read the same and none of its recipes was saved or discarded. Failed and closed jobs do not
+ * count.
  */
 export function createImport(
   db: DatabaseClient,
@@ -52,7 +59,8 @@ export function createImport(
           {
             fingerprint,
             status: { not: "FAILED" },
-            drafts: { every: { status: "PENDING_REVIEW" } },
+            closedAt: null,
+            drafts: { none: { status: { in: ["SAVED", "DISCARDED"] } } },
           },
         ],
       },
@@ -94,7 +102,8 @@ export async function claimImport(
       claimed_until = ${claimedUntil}, started_at = coalesce(started_at, ${now})
     WHERE id = (
       SELECT id FROM import_job
-      WHERE (status IN ('QUEUED', 'RETRYABLE') AND next_attempt_at <= ${now})
+      WHERE (status IN ('QUEUED', 'RETRYABLE') AND next_attempt_at <= ${now}
+          AND closed_at IS NULL)
         OR (status = 'RUNNING' AND claimed_until < ${now})
       ORDER BY next_attempt_at, created_at
       LIMIT 1

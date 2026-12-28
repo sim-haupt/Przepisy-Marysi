@@ -34,7 +34,10 @@ const recognition = OPENAI_API_KEY
   ? createRecognitionService({
       client: database.client,
       photos,
-      reader: createRecipeReader({ ...env, OPENAI_API_KEY }),
+      reader: createRecipeReader(
+        { ...env, OPENAI_API_KEY },
+        { baseURL: env.OPENAI_BASE_URL },
+      ),
     })
   : undefined;
 const app = await buildApp({

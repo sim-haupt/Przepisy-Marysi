@@ -221,9 +221,15 @@ describe("imports", () => {
     await expect(
       db.client.importDraft.update({ where: { id }, data: { recipeId } }),
     ).rejects.toThrow("import_draft_recipe_when_saved");
+    await expect(
+      db.client.importDraft.update({
+        where: { id },
+        data: { recipeId, status: "SAVED" },
+      }),
+    ).rejects.toThrow("import_draft_saved_after_review");
     await db.client.importDraft.update({
       where: { id },
-      data: { recipeId, status: "SAVED" },
+      data: { recipeId, status: "SAVED", review: { name: "x" } },
     });
 
     await db.client.recipe.delete({ where: { id: recipeId } });

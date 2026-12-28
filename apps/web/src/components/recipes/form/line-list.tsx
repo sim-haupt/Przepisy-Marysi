@@ -1,6 +1,8 @@
 "use client";
 
 import type { Direction, Line, LineKind } from "@/lib/recipe-form";
+import type { ReactNode } from "react";
+import { DOUBT_AREA } from "../import/doubt-note";
 import { IconButton } from "../../ui/button";
 import { TextArea } from "../../ui/field";
 import { Icon } from "../../ui/icon";
@@ -23,6 +25,8 @@ type LineListProps = {
   onEdit: (id: string, text: string) => void;
   onRemove: (id: string) => void;
   onMove: (id: string, direction: Direction) => void;
+  /** Explains what is uncertain in a line, below its field. */
+  doubts?: (id: string) => { notes: ReactNode; hasOpen: boolean } | null;
 };
 
 /** The ingredients of one group, or the preparation steps. Each is one text field. */
@@ -36,6 +40,7 @@ export function LineList({
   onEdit,
   onRemove,
   onMove,
+  doubts,
 }: LineListProps) {
   const { label, remove } = TEXTS[kind];
   const List = kind === "step" ? "ol" : "ul";
@@ -45,8 +50,9 @@ export function LineList({
         const name = `${label} ${start + index}`;
         // Tells the buttons of the lines apart for screen readers.
         const what = text.trim().slice(0, 60) || name;
+        const doubt = doubts?.(id);
         return (
-          <li key={id} data-line={id}>
+          <li key={id} data-line={id} className={doubt?.hasOpen ? DOUBT_AREA : undefined}>
             <TextArea
               label={name}
               labelHidden={kind === "ingredient"}
@@ -64,6 +70,7 @@ export function LineList({
                 />
               }
             />
+            {doubt && <div className="mt-3">{doubt.notes}</div>}
             {isOrdering && (
               <div className="mt-1">
                 <MoveButtons

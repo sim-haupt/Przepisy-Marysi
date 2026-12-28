@@ -40,7 +40,7 @@ export type ReaderSettings = Pick<Env, "OPENAI_MODEL" | "OPENAI_REASONING_EFFORT
  */
 export function createRecipeReader(
   settings: ReaderSettings,
-  { baseURL = "https://api.openai.com/v1" }: { baseURL?: string } = {},
+  { baseURL = "https://api.openai.com/v1" }: { baseURL?: string | undefined } = {},
 ) {
   const client = new OpenAI({
     apiKey: settings.OPENAI_API_KEY,

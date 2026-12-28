@@ -164,10 +164,39 @@ The components are in `src/components/recipes/form`, and `useSaveRecipe` sends t
 
 Places for later phases:
 
-| Phase         | Where                                                                                                                                                                |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Import review | `POST /recognitions` and `GET /recognitions/:id`. `/dodaj/tekst`, and `NewRecipePhotos` in the web app before it opens the form. `RecipeForm` accepts a filled draft |
-| Cooking tools | `Actions` and `RecipeText` on the recipe page. Ids of ingredients and steps are stable                                                                               |
+| Phase         | Where                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------- |
+| Cooking tools | `Actions` and `RecipeText` on the recipe page. Ids of ingredients and steps are stable |
+
+### Importing a recipe
+
+| Address                         | Screen                                                               |
+| ------------------------------- | -------------------------------------------------------------------- |
+| `/dodaj`                        | The ways of adding, and imports that are not finished                |
+| `/dodaj/zdjecie`, `/zdjecia`    | Collecting photographs. "Odczytaj przepis" starts a job              |
+| `/dodaj/tekst`                  | Pasting a text. "Uporządkuj przepis" starts a job                    |
+| `/dodaj/odczyt/:id`             | Reading, a failure, the review of one recipe, or the list of several |
+| `/dodaj/odczyt/:id/przepis/:id` | The review of one of several recipes                                 |
+
+`src/lib/recognitions.ts` holds the requests, `src/lib/import-review.ts` the rules as plain
+functions, and `src/components/recipes/import` the screens. The review is the usual `RecipeForm` with
+a `review` task.
+
+What is kept where, so that nothing gets lost:
+
+| What                                   | Where                                     |
+| -------------------------------------- | ----------------------------------------- |
+| Photographs and text before sending    | This device. The photographs are uploaded |
+| Jobs, results, merged and split drafts | API                                       |
+| Corrections during the review          | This device, at every change              |
+| A recipe that was marked as checked    | API                                       |
+
+- An uncertain place is open, confirmed, corrected or removed. The state is calculated from the text
+  and the confirmations, never stored by itself, so undoing a correction opens the place again.
+- `editLine` lets a line keep its id when something is typed or pasted in front of it.
+- A checked recipe with later corrections on the device counts as unchecked in the list.
+- `usePublishDrafts` and `useSaveReview` survive an answer that got lost: the second request finds the
+  recipe that the first one has saved.
 
 ### Photographs
 
@@ -246,7 +275,7 @@ End-to-end tests run against the production builds at desktop and phone size in 
 The tests of the design system use `next dev` on port 3001, where the preview page exists.
 They include an automated accessibility check with axe. `e2e/fixtures.ts` provides a browser
 that is already authorized. The tests add the example recipes of `pnpm fixtures`, and remove them
-afterwards unless they were there before. Tests that need a new visitor import from Playwright directly.
+afterwards unless they were there before. `apps/api/test/e2e-openai.ts` stands in for OpenAI on port 4010. Playwright always starts the API itself, so that no test can reach the real one. Tests that need a new visitor import from Playwright directly.
 
 ## Deployment
 

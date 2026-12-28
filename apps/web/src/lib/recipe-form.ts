@@ -5,6 +5,7 @@ import {
   RECIPE_LIMITS,
   type RecipeDetails,
   type RecipeInput,
+  UNREADABLE_MARK,
 } from "@przepisy/shared";
 import { z } from "zod";
 
@@ -94,7 +95,7 @@ export function formFromRecipe(recipe: RecipeDetails): RecipeForm {
   };
 }
 
-const isFilled = ({ text }: Line) => text.trim() !== "";
+export const isFilled = ({ text }: Line) => text.trim() !== "";
 
 /** What is sent to the API: without empty lines and without spaces around the texts. */
 export function toRecipeInput(form: RecipeForm): RecipeInput {
@@ -110,10 +111,7 @@ export function toRecipeInput(form: RecipeForm): RecipeInput {
       }))
       .filter((group) => group.name !== null || group.ingredients.length > 0),
     steps: filled(form.steps),
-    tips: form.tips
-      .split(/\n\s*\n/)
-      .map((tip) => tip.trim())
-      .filter(Boolean),
+    tips: tipsOf(form),
     personalNotes: form.personalNotes.trim() || null,
     categoryIds: form.categoryIds,
     tags: withTag(form).tags,
@@ -121,6 +119,13 @@ export function toRecipeInput(form: RecipeForm): RecipeInput {
     originalPhotoIds: form.originalPhotos.flatMap(({ photo }) => photo?.id ?? []),
   };
 }
+
+/** An empty line separates two tips. */
+export const tipsOf = ({ tips }: Pick<RecipeForm, "tips">): string[] =>
+  tips
+    .split(/\n\s*\n/)
+    .map((tip) => tip.trim())
+    .filter(Boolean);
 
 /** Two forms with the same fingerprint save the same recipe. */
 export const fingerprint = (form: RecipeForm) => write(toRecipeInput(form));
@@ -170,14 +175,31 @@ export function editLine(
   const line = lines[index];
   if (!line) return { lines, added: 0 };
 
-  const [first = "", ...rest] =
+  const texts =
     kind === "ingredient" ? splitIngredient(text) : splitStep(line.text, text);
-  const added = rest.map((item) => newLine(item));
+  const kept = findKept(texts, line.text);
+  const edited = texts.map((item, position) =>
+    position === kept ? { ...line, text: item } : newLine(item),
+  );
+  const added = edited.length - 1;
   return {
-    lines: lines.toSpliced(index, 1, { ...line, text: first }, ...added),
-    added: added.length,
-    focusId: added.at(-1)?.id,
+    lines: lines.toSpliced(index, 1, ...edited),
+    added,
+    focusId: added > 0 ? edited.at(-1)!.id : undefined,
   };
+}
+
+/**
+ * Which of the new texts stays the same line. Something written in front of a text only makes
+ * room above it, and an uncertain place of an import must not lose its line by that.
+ */
+function findKept(texts: string[], old: string): number {
+  const same = old.trim() ? texts.findIndex((text) => text.trim() === old.trim()) : -1;
+  if (same >= 0) return same;
+  const unreadable = old.includes(UNREADABLE_MARK)
+    ? texts.findIndex((text) => text.includes(UNREADABLE_MARK))
+    : -1;
+  return Math.max(unreadable, 0);
 }
 
 const tidy = (texts: string[], kind: LineKind) =>

@@ -33,6 +33,7 @@ export const extractionSchema = z.strictObject({
           originalFragment: z.string(),
           suggestedReading: z.string().nullable(),
           reason: z.string(),
+          sourceImageIndex: z.number().int().nullable(),
         }),
       ),
     }),
@@ -50,6 +51,8 @@ export type FoundRecipe = {
   content: ImportDraftContent;
   /** Positions of the photographs that show the recipe. */
   photoIndexes: number[];
+  /** For each uncertainty, the position of the photograph that shows it, if it is known. */
+  doubtPhotoIndexes: (number | null)[];
 };
 
 /** Turns the raw answer of the AI into recipes for the review, or refuses it. */
@@ -88,9 +91,9 @@ function check<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
 }
 
 /** A place in the recipe, by the path that the AI uses for it. */
-type Place = Pick<Uncertainty, "part" | "id"> & { text: string };
+type Place = Pick<Uncertainty, "part" | "lineId"> & { text: string };
 
-const RECIPE = { part: "recipe", id: null } as const;
+const RECIPE = { part: "recipe", lineId: null } as const;
 
 function readRecipe(recipe: ExtractedRecipe, source: Source): FoundRecipe | null {
   const places = new Map<string, Place>();
@@ -99,12 +102,12 @@ function readRecipe(recipe: ExtractedRecipe, source: Source): FoundRecipe | null
     const text = value.trim();
     if (!text) return [];
     const id = randomUUID();
-    places.set(path, { part, id, text });
+    places.set(path, { part, lineId: id, text });
     return [{ id, text }];
   };
 
   const name = recipe.name?.trim() || null;
-  places.set("name", { part: "name", id: null, text: name ?? "" });
+  places.set("name", { part: "name", lineId: null, text: name ?? "" });
 
   const ingredientGroups = recipe.ingredientGroups.flatMap((group, index) => {
     const path = `ingredientGroups.${index}`;
@@ -114,7 +117,7 @@ function readRecipe(recipe: ExtractedRecipe, source: Source): FoundRecipe | null
       line(`${path}.ingredients.${position}`, "ingredient", text),
     );
     if (!groupName && ingredients.length === 0) return [];
-    places.set(path, { part: "group", id, text: groupName ?? "" });
+    places.set(path, { part: "group", lineId: id, text: groupName ?? "" });
     return [{ id, name: groupName, ingredients }];
   });
   const steps = recipe.steps.flatMap(({ text }, index) =>
@@ -125,10 +128,12 @@ function readRecipe(recipe: ExtractedRecipe, source: Source): FoundRecipe | null
   const uncertainties: Uncertainty[] = recipe.uncertainties.map(
     ({ fieldPath, ...rest }) => {
       // A path that leads nowhere must not hide the doubt itself.
-      const { part, id } = places.get(plainPath(fieldPath)) ?? RECIPE;
+      const { part, lineId } = places.get(plainPath(fieldPath)) ?? RECIPE;
       return {
+        id: randomUUID(),
         part,
-        id,
+        lineId,
+        photoId: null,
         originalFragment: rest.originalFragment.trim(),
         suggestedReading: rest.suggestedReading?.trim() || null,
         reason: rest.reason.trim(),
@@ -159,6 +164,10 @@ function readRecipe(recipe: ExtractedRecipe, source: Source): FoundRecipe | null
       problems,
     }),
     photoIndexes: photos.indexes,
+    doubtPhotoIndexes: uncertainties.map((_, index) => {
+      const photo = recipe.uncertainties[index]?.sourceImageIndex ?? null;
+      return photo !== null && photos.indexes.includes(photo) ? photo : null;
+    }),
   };
 }
 
@@ -179,10 +188,20 @@ function findUnreported(
   source: Source,
 ): Uncertainty[] {
   const known = "text" in source ? new Set(numbersIn(source.text)) : null;
-  return places.flatMap(({ part, id, text }) => {
-    if (reported.some((other) => other.part === part && other.id === id)) return [];
+  return places.flatMap(({ part, lineId, text }) => {
+    if (reported.some((other) => other.part === part && other.lineId === lineId)) {
+      return [];
+    }
     const doubt = (reason: string) => [
-      { part, id, originalFragment: text, suggestedReading: null, reason },
+      {
+        id: randomUUID(),
+        part,
+        lineId,
+        photoId: null,
+        originalFragment: text,
+        suggestedReading: null,
+        reason,
+      },
     ];
     if (text.includes(UNREADABLE_MARK)) {
       return doubt("Tego fragmentu nie udało się odczytać.");

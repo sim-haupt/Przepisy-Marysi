@@ -185,7 +185,7 @@ function checkUnclear(words: string, actual: FoundRecipe[], { errors }: Score) {
       .flatMap((group) => group.ingredients)
       .find(({ text }) => similarity(words, text) === 1);
     if (!line) continue;
-    if (!content.uncertainties.some(({ id }) => id === line.id)) {
+    if (!content.uncertainties.some(({ lineId }) => lineId === line.id)) {
       errors.push(`${content.name}: "${line.text}" is unclear, but not reported`);
     }
     return;

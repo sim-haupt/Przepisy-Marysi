@@ -225,6 +225,14 @@ async function saveRecipe({
   }
 }
 
+/** Shows a recipe that was just saved, and loads again whatever it could have changed. */
+export function showSavedRecipe(queryClient: QueryClient, recipe: RecipeDetails) {
+  queryClient.setQueryData(recipeKey(recipe.id), recipe);
+  for (const queryKey of [LISTS_KEY, CATEGORIES_KEY, TAGS_KEY]) {
+    void queryClient.invalidateQueries({ queryKey });
+  }
+}
+
 /** Saves the form of a recipe. `onSaved` also runs when the user has left the form. */
 export function useSaveRecipe(onSaved: (recipe: RecipeDetails) => void) {
   const queryClient = useQueryClient();
@@ -234,10 +242,7 @@ export function useSaveRecipe(onSaved: (recipe: RecipeDetails) => void) {
     onSuccess: (result) => {
       if (result.status !== "saved") return;
       onSaved(result.recipe);
-      queryClient.setQueryData(recipeKey(result.recipe.id), result.recipe);
-      for (const queryKey of [LISTS_KEY, CATEGORIES_KEY, TAGS_KEY]) {
-        void queryClient.invalidateQueries({ queryKey });
-      }
+      showSavedRecipe(queryClient, result.recipe);
     },
   });
 }

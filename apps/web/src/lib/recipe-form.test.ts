@@ -57,9 +57,14 @@ describe("typing and pasting", () => {
 
   it("starts a new ingredient with Enter, but only after a filled one", () => {
     expect(edit("mąka", "mąka\n", "ingredient")).toEqual(["mąka", ""]);
-    expect(edit("mąka", "\nmąka", "ingredient")).toEqual(["", "mąka"]);
     expect(edit("mąkasól", "mąka\nsól", "ingredient")).toEqual(["mąka", "sól"]);
     expect(edit("", "\n", "ingredient")).toEqual([""]);
+  });
+
+  it("keeps the identity of an ingredient that Enter moves down", () => {
+    const { lines, focusId } = editLine([line("a", "mąka")], "a", "\nmąka", "ingredient");
+    expect(lines).toEqual([line(expect.any(String) as string, ""), line("a", "mąka")]);
+    expect(focusId).toBe("a");
   });
 
   it("splits pasted steps and drops their numbers", () => {

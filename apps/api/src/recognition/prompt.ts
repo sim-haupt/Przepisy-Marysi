@@ -5,7 +5,7 @@ import { UNREADABLE_MARK } from "@przepisy/shared";
  * schema or the settings of the request, and run `pnpm evaluate:recognition` before and after.
  * Each job stores the version it was read with.
  */
-export const PROMPT_VERSION = "1";
+export const PROMPT_VERSION = "2";
 
 export const EXTRACTION_PROMPT = `You are an expert transcriber of handwritten and printed culinary recipes.
 
@@ -62,4 +62,5 @@ Return only information matching the structured extraction schema.
   - originalFragment: what can be seen, with ${UNREADABLE_MARK} for the unreadable part.
   - suggestedReading: a possible reading, or null if there is none.
   - reason: one short sentence in plain Polish.
+  - sourceImageIndex: the index of the photograph that shows this place. null for pasted text.
 - warnings: short remarks in plain Polish about the whole material, such as a page that is cut off. Usually empty.`;

@@ -142,7 +142,8 @@ const until = (id: string, status: Recognition["status"]) =>
   );
 const row = (id: string) => db.client.importJob.findUniqueOrThrow({ where: { id } });
 
-const newPage = async () => (await saveImage(db.client, {}, ["RECOGNITION"])).asset;
+const newPage = async () =>
+  (await saveImage(db.client, {}, ["RECOGNITION", "DISPLAY"])).asset;
 
 const placek = JSON.stringify({
   recipes: [
@@ -182,7 +183,9 @@ describe("a recognition", () => {
         const { sourceImageIndexes, uncertainties, steps } = expected.recipes[index]!;
         expect(draft.status).toBe("PENDING_REVIEW");
         expect(draft.photoIds).toEqual(sourceImageIndexes.map((page) => pages[page]!.id));
-        expect(draft.content.uncertainties).toHaveLength(uncertainties.length);
+        expect(draft.content.uncertainties.map(({ photoId }) => photoId)).toEqual(
+          uncertainties.map(({ sourceImageIndex }) => pages[sourceImageIndex!]!.id),
+        );
         expect(draft.content.steps.map(({ text }) => text)).toEqual(
           steps.map(({ text }) => text),
         );
@@ -195,7 +198,9 @@ describe("a recognition", () => {
       );
       expect(images).toEqual(
         pages.map(({ variants }) => {
-          const file = Buffer.from(variants[0]!.storageKey).toString("base64");
+          const file = Buffer.from(
+            variants.find(({ kind }) => kind === "RECOGNITION")!.storageKey,
+          ).toString("base64");
           return `data:image/webp;base64,${file}`;
         }),
       );
@@ -212,7 +217,7 @@ describe("a recognition", () => {
     await until(id, "SUCCEEDED");
     expect(await row(id)).toMatchObject({
       model: "test-model",
-      promptVersion: "1",
+      promptVersion: "2",
       attempts: 1,
     });
   });
@@ -494,6 +499,7 @@ describe("a restart", () => {
 it("keeps the photographs of a recognition from being cleaned up", async () => {
   const { asset } = await saveImage(db.client, { expiresAt: new Date("2020-01-01") }, [
     "RECOGNITION",
+    "DISPLAY",
   ]);
   await start({ kind: "photos", photoIds: [asset.id] });
   const photos = createPhotoService({

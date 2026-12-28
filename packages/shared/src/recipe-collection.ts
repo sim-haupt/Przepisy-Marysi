@@ -48,7 +48,7 @@ export const recipeDetailsSchema = recipeSummarySchema.extend({
 export type RecipeDetails = z.infer<typeof recipeDetailsSchema>;
 
 /** A recipe that may be the same as the one being added, with enough to compare them. */
-const similarRecipeSchema = z.object({
+export const similarRecipeSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   ingredients: z.array(z.string()),

@@ -45,6 +45,7 @@ Three tables were not in the brief:
 | Tokens are stored as hashes                                         | `CHECK` on the format                |
 | A finished job has an end time, and a running job does not          | `CHECK`                              |
 | An import job belongs to a process exactly while it runs            | `CHECK`                              |
+| An import draft is saved only with the review of the user           | `CHECK`                              |
 
 The `CHECK` constraints, triggers and search indexes are written by hand in the migrations,
 because Prisma cannot express them. Prisma ignores them and does not try to remove them.
@@ -80,6 +81,13 @@ return values, and only their hashes are stored.
 `imports.ts` holds the queue of recognition jobs. A job is written only by the process whose claim
 is stored in it, and the drafts are saved together with its end. [RECOGNITION.md](RECOGNITION.md)
 explains the rest.
+
+`import-review.ts` holds what the user does with the result. A draft keeps what the AI has read in
+`content`, which never changes, and the recipe that the user has checked in `review`.
+`saveReviewedDrafts` is the only way from an import to a recipe. It reads nothing but `review`, runs
+in one transaction for all chosen drafts, and gives a recipe the id of its draft, so that a repeated
+request cannot save twice. Drafts that were merged or split stay as `REPLACED`. A closed job
+(`closed_at`) was put aside by the user.
 
 Image generation has a table but no functions yet. The phase that builds it adds them.
 
@@ -131,6 +139,7 @@ and is meant for offline copies.
 | `polish_search`           | `search_words()`, `search_stems()` and four indexes that replace the two older ones |
 | `photo_storage`           | Role and rotation of images, two kinds of copies, `loose_file`                      |
 | `recognition_jobs`        | Pasted text, claims, retries and the request to OpenAI of an import job             |
+| `import_review`           | The review of a draft, closed jobs, `REPLACED`, ids for uncertainties               |
 
 - `pnpm db:deploy` applies missing migrations. It never resets anything.
 - `pnpm db:migrate --name <name>` creates a migration after a schema change. Read the

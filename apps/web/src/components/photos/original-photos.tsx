@@ -24,6 +24,8 @@ type OriginalPhotosProps = {
   onRotated: (photo: Photo) => void;
   /** The button that stands out while there are no photographs. */
   first?: "camera" | "gallery" | "none";
+  /** Shows each photograph so large that one can see whether it is sharp. */
+  largePreviews?: boolean;
 };
 
 /** The pages of an original recipe: adding, ordering, turning, replacing and removing them. */
@@ -34,6 +36,7 @@ export function OriginalPhotos({
   offerUndo,
   onRotated,
   first = "none",
+  largePreviews = false,
 }: OriginalPhotosProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -96,6 +99,7 @@ export function OriginalPhotos({
               index={index}
               count={photos.length}
               uploads={uploads}
+              isLarge={largePreviews}
               onOpen={() => setOpenId(item.photo?.id ?? null)}
               onRemove={() => remove(item)}
               onMove={(direction) => moveItem(item, direction)}
@@ -142,6 +146,7 @@ function PhotoItem({
   index,
   count,
   uploads,
+  isLarge,
   onOpen,
   onRemove,
   onMove,
@@ -151,6 +156,7 @@ function PhotoItem({
   index: number;
   count: number;
   uploads: PhotoUploads;
+  isLarge: boolean;
   onOpen: () => void;
   onRemove: () => void;
   onMove: (direction: Direction) => void;
@@ -171,7 +177,9 @@ function PhotoItem({
       className="flex flex-col gap-3 rounded-control border border-border bg-surface p-4"
     >
       <div className="flex flex-wrap items-start gap-4">
-        <div className="aspect-3/4 w-28 shrink-0 overflow-hidden rounded-image border border-border bg-linen">
+        <div
+          className={`shrink-0 overflow-hidden rounded-image border border-border bg-linen ${isLarge ? "h-[min(60dvh,36rem)] w-full" : "aspect-3/4 w-28"}`}
+        >
           {upload ? (
             <UploadPreview upload={upload} />
           ) : (
@@ -186,7 +194,7 @@ function PhotoItem({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   {...photoSources(photo)}
-                  sizes="7rem"
+                  sizes={isLarge ? "(min-width: 50rem) 46rem, 100vw" : "7rem"}
                   alt=""
                   className={`size-full object-contain ${rotate.isPending ? "opacity-50" : ""}`}
                 />

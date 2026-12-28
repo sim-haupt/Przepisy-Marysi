@@ -61,7 +61,8 @@ const ARROWS: Record<string, Point> = {
 /** How far one press of an arrow key moves an enlarged photograph, in pixels. */
 const KEY_STEP = 80;
 
-function OnePhoto({
+/** One photograph that can be enlarged and moved. It fills the height of its parent. */
+export function OnePhoto({
   photo,
   alt,
   count,

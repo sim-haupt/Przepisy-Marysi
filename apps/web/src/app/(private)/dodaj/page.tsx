@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { UnfinishedNewRecipe } from "@/components/recipes/form/new-recipe";
+import { OpenImports } from "@/components/recipes/import/open-imports";
+import { WaitingNote } from "@/components/recipes/import/waiting-note";
 import { PageHeading } from "@/components/ui/headings";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { ReadingColumn } from "@/components/ui/page";
 
 export const metadata: Metadata = { title: "Dodaj przepis" };
 
-/** Remove `isUnfinished` in the phase that builds the way of adding. */
 const WAYS: {
   href: string;
   label: string;
   description: string;
   icon: IconName;
-  isUnfinished?: boolean;
+  /** Material that was not sent yet waits on this page. */
+  waiting?: "photos" | "text";
 }[] = [
   {
     href: "/dodaj/zdjecie",
@@ -26,13 +28,14 @@ const WAYS: {
     label: "Wybierz zdjęcia",
     description: "Wybierz jedno lub kilka zdjęć z telefonu.",
     icon: "photos",
+    waiting: "photos",
   },
   {
     href: "/dodaj/tekst",
     label: "Wklej tekst",
     description: "Wklej skopiowany przepis.",
     icon: "paste",
-    isUnfinished: true,
+    waiting: "text",
   },
   {
     href: "/dodaj/recznie",
@@ -47,9 +50,10 @@ export default function AddRecipePage() {
     <ReadingColumn>
       <PageHeading>Dodaj przepis</PageHeading>
       <div className="mt-6 flex flex-col gap-6">
+        <OpenImports />
         <UnfinishedNewRecipe />
         <ul className="flex flex-col gap-4">
-          {WAYS.map(({ href, label, description, icon, isUnfinished }) => (
+          {WAYS.map(({ href, label, description, icon, waiting }) => (
             <li key={href}>
               <Link
                 href={href}
@@ -63,11 +67,7 @@ export default function AddRecipePage() {
                     {label}
                   </span>
                   <span className="block">{description}</span>
-                  {isUnfinished && (
-                    <span className="block text-secondary text-text-secondary">
-                      Jeszcze niegotowe
-                    </span>
-                  )}
+                  {waiting && <WaitingNote kind={waiting} />}
                 </span>
                 <Icon name="open" />
               </Link>
