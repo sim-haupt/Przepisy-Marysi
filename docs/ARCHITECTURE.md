@@ -9,7 +9,7 @@ Browser ── HTTPS ──► apps/web   Next.js, on Vercel
                      apps/api   Fastify, on Railway
                         ├──► PostgreSQL on Railway     (packages/database)
                         ├──► private S3 storage        (photographs)
-                        └──► OpenAI API                (planned)
+                        └──► OpenAI API                (reading recipes)
 ```
 
 The browser uses one address for the pages and the API. Only the API holds credentials and
@@ -164,10 +164,10 @@ The components are in `src/components/recipes/form`, and `useSaveRecipe` sends t
 
 Places for later phases:
 
-| Phase         | Where                                                                                                                                                      |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Import        | `photos.readForRecognition` in the API. `/dodaj/tekst`, and `NewRecipePhotos` in the web app before it opens the form. `RecipeForm` accepts a filled draft |
-| Cooking tools | `Actions` and `RecipeText` on the recipe page. Ids of ingredients and steps are stable                                                                     |
+| Phase         | Where                                                                                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Import review | `POST /recognitions` and `GET /recognitions/:id`. `/dodaj/tekst`, and `NewRecipePhotos` in the web app before it opens the form. `RecipeForm` accepts a filled draft |
+| Cooking tools | `Actions` and `RecipeText` on the recipe page. Ids of ingredients and steps are stable                                                                               |
 
 ### Photographs
 
@@ -211,6 +211,12 @@ whose names are in the database, and never searches the storage for others.
 
 Recognition of recipes begins at `photos.readForRecognition(id)`, which returns the large JPEG.
 
+### Reading recipes with AI
+
+A job in PostgreSQL reads recipes from photographs or a text in the background and saves drafts for a
+later review. [RECOGNITION.md](RECOGNITION.md) describes the request, the checks, the jobs and the
+evaluation. Without `OPENAI_API_KEY`, only this part is missing, and the rest of the API works.
+
 ### Categories and tags
 
 The code calls both "labels", because they are created, renamed and deleted in the same way.
@@ -249,13 +255,13 @@ services.
 
 **Railway, API service** (root directory: the repository root)
 
-| Setting            | Value                                                                                                                                               |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build command      | `pnpm build:api`                                                                                                                                    |
-| Pre-deploy command | `pnpm db:deploy`                                                                                                                                    |
-| Start command      | `pnpm start:api`                                                                                                                                    |
-| Health check path  | `/health`                                                                                                                                           |
-| Variables          | `NODE_ENV=production`, `DATABASE_URL` (reference to the PostgreSQL service), `WEB_ORIGIN` (address of the web app), and the storage variables below |
+| Setting            | Value                                                                                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build command      | `pnpm build:api`                                                                                                                                                      |
+| Pre-deploy command | `pnpm db:deploy`                                                                                                                                                      |
+| Start command      | `pnpm start:api`                                                                                                                                                      |
+| Health check path  | `/health`                                                                                                                                                             |
+| Variables          | `NODE_ENV=production`, `DATABASE_URL` (reference to the PostgreSQL service), `WEB_ORIGIN` (address of the web app), `OPENAI_API_KEY`, and the storage variables below |
 
 **Railway, storage bucket**
 
@@ -264,6 +270,8 @@ Create a bucket in the same project and give the API references to its variables
 `S3_ACCESS_KEY_ID` = `ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` = `SECRET_ACCESS_KEY`. Leave
 `S3_FORCE_PATH_STYLE` at `false`. The bucket is private, and only the API has its keys. Railway
 does not back buckets up. Until the backup phase, the bucket holds the only copy of each photograph.
+
+Set a monthly spending limit for the OpenAI project of the key. The API has no limit of its own.
 
 Give the API at least 2 GB of memory: decoding a 48 megapixel HEIC file needs about 1.1 GB.
 

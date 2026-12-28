@@ -201,10 +201,20 @@ describe("images", () => {
 });
 
 describe("imports", () => {
+  const fingerprint = sha256("import");
+  const running = {
+    status: "RUNNING",
+    claimId: randomUUID(),
+    claimedUntil: later,
+  } as const;
+
   it("keep a draft when the recipe made from it is deleted", async () => {
     const recipeId = await draft();
     const job = await db.client.importJob.create({
-      data: { drafts: { create: { position: 0, content: { steps: ["x"] } } } },
+      data: {
+        fingerprint,
+        drafts: { create: { position: 0, content: { steps: ["x"] } } },
+      },
       include: { drafts: true },
     });
     const { id } = job.drafts[0]!;
@@ -227,11 +237,21 @@ describe("imports", () => {
 
   it("have an end time exactly when they have ended", async () => {
     await expect(
-      db.client.importJob.create({ data: { status: "SUCCEEDED" } }),
+      db.client.importJob.create({ data: { fingerprint, status: "SUCCEEDED" } }),
     ).rejects.toThrow("import_job_finished_when_done");
     await expect(
-      db.client.importJob.create({ data: { status: "RUNNING", finishedAt: now } }),
+      db.client.importJob.create({ data: { fingerprint, ...running, finishedAt: now } }),
     ).rejects.toThrow("import_job_finished_when_done");
+  });
+
+  it("belong to a process exactly while they run", async () => {
+    const create = (data: object) =>
+      db.client.importJob.create({ data: { fingerprint, ...data } });
+    await expect(create({ status: "RUNNING" })).rejects.toThrow("claimed_while_running");
+    await expect(create({ ...running, status: "RETRYABLE" })).rejects.toThrow(
+      "claimed_while_running",
+    );
+    await create(running);
   });
 });
 

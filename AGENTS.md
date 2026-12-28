@@ -16,6 +16,7 @@ Read these files first:
 5. [docs/DATABASE.md](docs/DATABASE.md): tables, data rules and the access layer
 6. [docs/AUTHORIZATION.md](docs/AUTHORIZATION.md): who may open the cookbook, and how
 7. [docs/DESIGN.md](docs/DESIGN.md): colours, type, components and how to use them
+8. [docs/RECOGNITION.md](docs/RECOGNITION.md): how AI reads recipes, and what it must never do
 
 ## Rules
 

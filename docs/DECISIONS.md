@@ -310,3 +310,38 @@ if the form is then left without saving. Three more presses bring the old state 
 2026-12-28. The camera app of a phone is familiar, focuses well and needs no permission for the
 page. A camera inside the page would need all of that again. Browsers do not tell whether they
 can open a camera, so the button appears on devices with a touch screen.
+
+## 051: The queue of recognitions is a table in PostgreSQL
+
+2026-12-28. A separate queue service would be one more thing to run, pay for and back up. With one
+user, a table with claims (`FOR UPDATE SKIP LOCKED`) does the same and survives every restart. The API
+works on the jobs itself, without a second service.
+
+## 052: Requests to OpenAI run in the background there
+
+2026-12-28. A normal request is lost, and paid for, when the connection breaks or a deployment
+restarts the API. A background request has an id, and its result can be fetched again for free. The
+cost is that OpenAI stores the photographs until the API deletes them after saving the result.
+
+## 053: The strongest model by default
+
+2026-12-28. `gpt-6.3-astra` costs about four times as much as `gpt-6.2-sol`. At OpenAI's prices in
+December 2026 that is an estimated 0.10 to 0.20 dollars for a page, and a family has some hundreds of
+pages, once. A wrong quantity in a recipe costs more. This is a choice from documentation, not from
+measurements: compare both with `pnpm evaluate:recognition` on real pages.
+
+## 054: Uncertainties refer to ids, not to positions
+
+2026-12-28. The model names a place as a path. The API replaces it with the id of the line, because
+positions change as soon as the user moves or removes a line in the review.
+
+## 055: Faulty answers are kept as far as possible
+
+2026-12-28. A wrong photograph number or an unknown path does not make a good transcription
+worthless, and a new attempt costs money. Such faults are recorded in the draft for the review. Only an
+answer that does not have the shape of the schema is refused.
+
+## 056: The API starts without a key for OpenAI
+
+2026-12-28. The cookbook has to open when the key is missing. Only reading recipes then answers with
+`RECOGNITION_UNAVAILABLE`.

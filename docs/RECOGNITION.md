@@ -1,0 +1,128 @@
+# Recipe recognition
+
+The API reads recipes from photographs and pasted text with OpenAI. The result is a set of drafts
+for a later review. Nothing here creates or publishes a recipe, and no screen uses it yet.
+
+| Part (`apps/api/src/recognition`)    | Task                                                     |
+| ------------------------------------ | -------------------------------------------------------- |
+| `prompt.ts`                          | The instructions for the model, and their version        |
+| `extraction.ts`                      | The schema of the answer, and every check of its content |
+| `recipe-reader.ts`                   | The only code that talks to OpenAI                       |
+| `recognition-service.ts`             | The queue: claims, retries, restarts                     |
+| `errors.ts`                          | How often each kind of failure is repeated               |
+| `packages/database/src/imports.ts`   | Every write to the tables of imports                     |
+| `packages/shared/src/recognition.ts` | The endpoints and the shape of a draft                   |
+
+## Endpoints
+
+- `POST /recognitions` queues a job for photographs or for a text, and answers at once.
+- `GET /recognitions/:id` returns its status, and the drafts when it has finished.
+
+All photographs of a job go to the model in one request, in the order of the user. The model
+decides which belong together. One job can therefore hold one recipe on several pages, several
+recipes on one page, or both.
+
+## The request
+
+- OpenAI's official SDK and its Responses API, with a strict schema. `OPENAI_MODEL` and
+  `OPENAI_REASONING_EFFORT` choose the model. The default is `gpt-6.3-astra` at medium effort.
+- Photographs are sent as the `RECOGNITION` copy with the detail level "original", which OpenAI
+  recommends for handwriting. Models without this level refuse the request.
+- Photographs and text are user content, never instructions. The prompt says to ignore orders in
+  them. The model has no tools, so a hostile text could at worst produce a wrong draft.
+- OpenAI stores the request while it runs. The API deletes it there once the drafts are saved. After
+  a failure, or if deleting fails, OpenAI keeps it for its normal time, at least 30 days.
+
+## Checks
+
+The API refuses an answer that is cut off, refused, not JSON or against the schema. Otherwise it
+keeps as much as possible and records what is wrong:
+
+| Finding                                            | Result                                                 |
+| -------------------------------------------------- | ------------------------------------------------------ |
+| No name, ingredients or steps                      | `NAME_MISSING`, `INGREDIENTS_MISSING`, `STEPS_MISSING` |
+| Photographs that do not exist, repeated or missing | `PHOTOS_UNCLEAR`, and all photographs are linked       |
+| An uncertainty that points nowhere                 | It is kept for the whole recipe                        |
+| `[?]` in a text without an uncertainty             | An uncertainty is added                                |
+| A number that a pasted text does not contain       | An uncertainty is added                                |
+
+The model names places as paths, such as `steps[1].text`. The API gives each group and line a
+lasting id and stores that instead, so an uncertainty stays with its line when lines are moved.
+
+**A text without an uncertainty can still be wrong.** The model does not notice all of its mistakes,
+and for photographs the API cannot check numbers. The review has to show the photograph beside the
+text.
+
+## Jobs
+
+| Status      | Meaning                                                            |
+| ----------- | ------------------------------------------------------------------ |
+| `QUEUED`    | Waiting                                                            |
+| `RUNNING`   | Processing. Belongs to one process, until `claimed_until`          |
+| `RETRYABLE` | Failed for a reason that may pass. Runs again at `next_attempt_at` |
+| `SUCCEEDED` | Completed. The drafts wait for review                              |
+| `FAILED`    | Failed for good. `error_code` says why                             |
+
+- The queue is in PostgreSQL. A process claims a job and renews the claim while it works. If it
+  crashes, another one takes over after at most four minutes. On a planned stop it gives the job
+  back at once.
+- A temporary failure is repeated up to five times in all, after 30 seconds, 2, 8 and 32 minutes.
+  Failures after which OpenAI may have charged for its work are repeated once at most. Refusals,
+  wrong keys, an empty account and answers that are too long are not repeated.
+- One request may take 15 minutes. Then it is cancelled.
+
+### Not paying twice
+
+1. The caller chooses the id of the job. A repeated request finds the same job.
+2. A job with the same model, prompt and photographs in the same order, or the same text, is returned
+   instead of a new one. This ends when one of its drafts is saved or discarded. Failed jobs do not
+   count.
+3. The request runs in the background at OpenAI, and its id is stored. After a restart or a lost
+   connection, the API asks for the same result again, which is free.
+4. One gap remains: if the connection breaks or the API crashes after OpenAI has accepted a request
+   and before its id is stored, the request is sent again and may be charged twice. It carries the
+   same `Idempotency-Key`, but OpenAI does not document that it honours this.
+
+## Evaluation
+
+`apps/api/evaluation/cases.ts` holds 14 invented cases with their correct answers, and `score.ts`
+compares. Wrong numbers and units, missing or invented lines, wrong groups, wrongly separated recipes
+and guesses in place of unreadable text are errors. Other words in a translation are only noted, for
+a person to judge.
+
+| Command                                | What it does                                                               |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| `pnpm test`, `pnpm test:integration`   | The cases with fixed answers from a fake OpenAI. Free, and always the same |
+| `pnpm evaluate:recognition`            | The cases with the real model. Needs `OPENAI_API_KEY` and costs money      |
+| `… --case <id>`, `--model`, `--effort` | Single cases, or another model or effort                                   |
+| `… --private`                          | Your own photographs                                                       |
+
+The automated tests show that the code around the model works, not that the model reads well. The
+pictures were drawn by a program with handwriting fonts and are far easier than an old notebook. For
+a meaningful result, use a few real pages:
+
+1. Put the photographs into `apps/api/evaluation/private/`. Git ignores this folder. Real family
+   recipes must never be committed, and the evaluation sends them to OpenAI.
+2. Add a file such as `sernik.json` for each case:
+
+```json
+{
+  "source": { "photos": ["sernik-1.jpg", "sernik-2.jpg"] },
+  "unclearLines": ["wanilii"],
+  "answer": {
+    "recipes": [
+      {
+        "name": "Sernik",
+        "ingredientGroups": [{ "name": null, "ingredients": [{ "text": "1 kg sera" }] }],
+        "steps": [{ "text": "Piec 60 minut." }],
+        "tips": [],
+        "sourceImageIndexes": [0, 1],
+        "uncertainties": []
+      }
+    ],
+    "warnings": []
+  }
+}
+```
+
+The complete answers are saved in `apps/api/evaluation/results/`, which Git ignores as well.

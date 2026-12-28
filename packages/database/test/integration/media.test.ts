@@ -26,7 +26,7 @@ import {
   setDishPhoto,
   updateRecipe,
 } from "../../src";
-import { content, image, saveImage, useTestDatabase, variants } from "./fixtures";
+import { content, image, saveImage, sha256, useTestDatabase, variants } from "./fixtures";
 
 const db = useTestDatabase();
 const PAST = new Date("2026-01-01");
@@ -114,7 +114,10 @@ describe("shared images", () => {
   it("cannot be deleted while an import uses them", async () => {
     const page = await newImage({ expiresAt: PAST });
     const job = await db.client.importJob.create({
-      data: { media: { create: { assetId: page.id, position: 0 } } },
+      data: {
+        fingerprint: sha256("import"),
+        media: { create: { assetId: page.id, position: 0 } },
+      },
     });
     await expect(deleteMedia(db.client, page.id)).rejects.toThrow(MediaInUseError);
     await db.client.importJob.delete({ where: { id: job.id } });
@@ -178,7 +181,10 @@ describe("temporary images", () => {
     const notYet = await newImage({ expiresAt: new Date("2100-01-01") });
     const imported = await newImage({ expiresAt: PAST });
     await db.client.importJob.create({
-      data: { media: { create: { assetId: imported.id, position: 0 } } },
+      data: {
+        fingerprint: sha256("import"),
+        media: { create: { assetId: imported.id, position: 0 } },
+      },
     });
     const ids = (await listExpiredMedia(db.client, LATER)).map((asset) => asset.id);
     expect(ids).toContain(expired.id);

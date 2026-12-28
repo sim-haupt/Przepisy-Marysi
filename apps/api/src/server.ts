@@ -4,6 +4,8 @@ import { buildApp } from "./app";
 import { type Env, loadEnv } from "./env";
 import { loggerOptions } from "./lib/logger";
 import { createPhotoService } from "./photos/photo-service";
+import { createRecipeReader } from "./recognition/recipe-reader";
+import { createRecognitionService } from "./recognition/recognition-service";
 import { createMissingBucket, createStorage } from "./storage";
 
 function loadEnvOrExit(): Env {
@@ -27,8 +29,25 @@ const photos = createPhotoService({
   storage: createStorage(env),
   maxPixels: env.MAX_PHOTO_MEGAPIXELS * 1_000_000,
 });
-const app = await buildApp({ env, database, photos, logger: loggerOptions(env) });
-app.addHook("onClose", () => database.disconnect());
+const { OPENAI_API_KEY } = env;
+const recognition = OPENAI_API_KEY
+  ? createRecognitionService({
+      client: database.client,
+      photos,
+      reader: createRecipeReader({ ...env, OPENAI_API_KEY }),
+    })
+  : undefined;
+const app = await buildApp({
+  env,
+  database,
+  photos,
+  recognition,
+  logger: loggerOptions(env),
+});
+app.addHook("onClose", async () => {
+  await recognition?.stop();
+  await database.disconnect();
+});
 
 const CLEANUP_INTERVAL_MS = 60 * 60_000;
 
@@ -65,6 +84,9 @@ try {
   }
   setInterval(() => void cleanUp(), CLEANUP_INTERVAL_MS).unref();
   void cleanUp();
+  if (recognition) recognition.run(app.log);
+  else
+    app.log.warn("OPENAI_API_KEY is not set, so recipes cannot be read from photographs");
 } catch (err) {
   app.log.fatal({ err }, "server could not start");
   await app.close();

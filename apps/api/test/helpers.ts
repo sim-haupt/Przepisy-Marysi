@@ -3,7 +3,7 @@ import { createPhotoService } from "../src/photos/photo-service";
 import type { FileStorage } from "../src/storage";
 
 const refuse = () => Promise.reject(new Error("This test has no storage"));
-const noStorage: FileStorage = {
+export const noStorage: FileStorage = {
   put: refuse,
   open: refuse,
   read: refuse,

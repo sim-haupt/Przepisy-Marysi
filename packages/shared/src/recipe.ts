@@ -40,11 +40,6 @@ const recipeText = {
   tips: z.array(text(RECIPE_LIMITS.tip)).max(100),
 };
 
-/** A recipe found in photographs, before the user reviews it. */
-export const importDraftContentSchema = z.object(recipeText);
-
-export type ImportDraftContent = z.infer<typeof importDraftContentSchema>;
-
 /** What the user can write in a recipe. A draft may be incomplete. */
 export const recipeDraftSchema = z.object({
   ...recipeText,

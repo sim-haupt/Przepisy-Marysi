@@ -4,25 +4,26 @@ Update this file at the end of every phase.
 
 ## Status
 
-| Phase | Content                                                                                 | State   |
-| ----- | --------------------------------------------------------------------------------------- | ------- |
-| 1     | Foundation, architecture and development infrastructure                                 | Done    |
-| 2     | Database schema, data integrity, migrations and access layer                            | Done    |
-| 3     | Private device authorization                                                            | Done    |
-| 4     | Design system, dark mode, text size, reusable components                                | Done    |
-| 5     | Application shell, navigation, recipe collection, basic search, favourites              | Done    |
-| 6     | Manual recipe creation, editing and viewing                                             | Done    |
-| 7     | Categories, tags and favourites: managing, choosing, autocomplete                       | Done    |
-| 8     | Polish search with suggestions, filters and sorting                                     | Done    |
-| 9     | Private photo storage, preservation of original photographs                             | Done    |
-| 10    | Recipe recognition, multiple photographs and recipes, translation, review before saving | Planned |
-| 11    | 30-day trash                                                                            | Planned |
-| 12    | Ingredient checklists, timers, text-to-speech, wake lock, printing                      | Planned |
-| 13    | Offline access                                                                          | Planned |
-| 14    | Optional AI-generated dish photographs                                                  | Planned |
-| 15    | Backup and restoration, final accessibility and reliability review                      | Planned |
+| Phase | Content                                                                                        | State   |
+| ----- | ---------------------------------------------------------------------------------------------- | ------- |
+| 1     | Foundation, architecture and development infrastructure                                        | Done    |
+| 2     | Database schema, data integrity, migrations and access layer                                   | Done    |
+| 3     | Private device authorization                                                                   | Done    |
+| 4     | Design system, dark mode, text size, reusable components                                       | Done    |
+| 5     | Application shell, navigation, recipe collection, basic search, favourites                     | Done    |
+| 6     | Manual recipe creation, editing and viewing                                                    | Done    |
+| 7     | Categories, tags and favourites: managing, choosing, autocomplete                              | Done    |
+| 8     | Polish search with suggestions, filters and sorting                                            | Done    |
+| 9     | Private photo storage, preservation of original photographs                                    | Done    |
+| 10    | Recipe recognition in the API: jobs, multiple photographs and recipes, translation, evaluation | Done    |
+| 11    | Adding recipes from photographs and text: progress and review before saving                    | Planned |
+| 12    | 30-day trash                                                                                   | Planned |
+| 13    | Ingredient checklists, timers, text-to-speech, wake lock, printing                             | Planned |
+| 14    | Offline access                                                                                 | Planned |
+| 15    | Optional AI-generated dish photographs                                                         | Planned |
+| 16    | Backup and restoration, final accessibility and reliability review                             | Planned |
 
-The order of phases 10 to 15 is a proposal. The prompt for each phase decides what is built.
+The order of phases 11 to 16 is a proposal. The prompt for each phase decides what is built.
 
 ## Phase 1: foundation (2026-12-28)
 
@@ -401,8 +402,54 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
 ### Known limitations
 
 - Nothing reads the text of a photograph yet. The user types the recipe.
-- Railway does not back up its buckets. Until phase 15, the storage holds the only copy.
+- Railway does not back up its buckets. Until phase 16, the storage holds the only copy.
 - Turning is saved at once and applies to every recipe with the photograph.
 - Photographs that are still on their way are lost when the user leaves the page. It says so.
 - A dish photograph is cut to 4:3 from the middle. The part cannot be chosen.
 - Recipes cannot be deleted in the app yet, so no originals are deleted that way either.
+
+## Phase 10: recipe recognition in the API (2026-12-28)
+
+### Built
+
+- Reading recipes from photographs and pasted text with OpenAI's official SDK, a strict schema and a
+  prompt with a version
+- Several pages, several recipes, translation into Polish, ingredient groups, incomplete recipes, and
+  uncertainties that refer to lasting ids
+- Checks of every answer: shape, cut off answers, refusals, photographs that do not exist, unreadable
+  marks, and numbers that a pasted text does not contain
+- A queue in PostgreSQL that survives restarts, with claims, limited retries and time limits, and
+  with protection against paying twice
+- `POST /recognitions` and `GET /recognitions/:id`
+- 14 evaluation cases with invented recipes, and `pnpm evaluate:recognition` for the real model
+- The migration `recognition_jobs`
+- [RECOGNITION.md](RECOGNITION.md)
+
+### Verified
+
+Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Gateway:
+
+- Formatting, lint, type checking and both production builds
+- 279 unit tests, 242 integration tests and 128 end-to-end tests in Chromium
+- With the real SDK, a real database and a fake OpenAI on the same computer: all cases from the
+  request to the saved drafts, every kind of failure, a planned restart, a crash before and after the
+  request was accepted, two processes at once, and repeated requests
+- The scoring finds 15 kinds of mistakes that were put into correct answers
+- The built API starts with and without a key, and the key is not in its log
+
+### Not verified
+
+- **No real call to OpenAI has been made.** The development environment had no key and no access to
+  OpenAI. How well the model reads, what a page costs and how long it takes are unknown
+- That OpenAI accepts this request as it is: background, strict schema and images together. It follows
+  the documentation and the types of the SDK
+- Real handwriting. The pictures of the cases were drawn with fonts that look like handwriting
+- The choice of `gpt-6.3-astra` and medium effort, which has not been measured
+
+### Known limitations
+
+- No screen uses the recognition yet. The user still types each recipe.
+- A wrong transcription without an uncertainty can only be found by comparing it with the photograph.
+- One small gap remains in which a request can be charged twice. RECOGNITION.md describes it.
+- Nothing deletes finished jobs and discarded drafts yet, and their photographs stay with them.
+- The API does not limit how much is spent. Set a limit in the OpenAI project.

@@ -17,6 +17,10 @@ coverage/
 playwright-report/
 test-results/
 
+# Real recipes for the evaluation, and what the AI has read
+apps/api/evaluation/private/
+apps/api/evaluation/results/
+
 # Environment files: never commit secrets
 .env
 .env.*
