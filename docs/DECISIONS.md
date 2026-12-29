@@ -329,6 +329,9 @@ cost is that OpenAI stores the photographs until the API deletes them after savi
 
 ## 053: The strongest model by default
 
+Replaced on 2026-12-29: the default is now `gpt-6.2-sol` at low effort. The owner asked for the cheapest
+model that is accurate, and [RECOGNITION.md](RECOGNITION.md) has the measurements on a real page.
+
 2026-12-28. `gpt-6.3-astra` costs about four times as much as `gpt-6.2-sol`. At OpenAI's prices in
 December 2026 that is an estimated 0.10 to 0.20 dollars for a page, and a family has some hundreds of
 pages, once. A wrong quantity in a recipe costs more. This is a choice from documentation, not from
