@@ -113,7 +113,7 @@ greeting "Witaj Mario!", which is in Lora, a serif font (`font-greeting`).
 | `text-small`       | 15 px | 16 px      | 400     | Hints and categories. Nothing is smaller, except the number on the filter button |
 
 Weights: 400 for text, 500 for headings, recipe names and important labels. 600 only for the amounts of
-ingredients and the names of their groups. Never 700 or more. Not every heading has to stand out.
+ingredients. Never 700 or more. Not every heading has to stand out.
 
 **Two-tone titles.** `RecipeTitle` and `PageHeading` show the first word in the muted colour of the
 theme and the rest in the dark text colour. A page heading does it only up to three words. Other headings have one colour. The
@@ -201,6 +201,7 @@ first letter of the name.
 - In the form, the photograph of the dish has a bin in its upper right corner, with an undo.
 - The headings of its sections have no icons.
 - The pages of the original have no visible captions. Screen readers hear "Strona 1".
+- The name of a group of ingredients is a tinted pill in weight 500.
 - Ingredients lie in one white surface with fine lines between them, exactly as written. The amount is
   bolder where `ingredient-amount.ts` is certain about it, and otherwise nothing is. No checkboxes,
   icons, pictures or strikethrough. A badge beside the heading says how many there are.
