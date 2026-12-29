@@ -110,6 +110,7 @@ it("reads the whole recipe in natural Polish, and is gone at the end", () => {
   ]);
   expect(marked.filter(Boolean)).toEqual(["s1", "s1", "s1", "s2", "s2"]);
   expect(synthesis.said.every(({ voice }) => voice === POLISH)).toBe(true);
+  expect(synthesis.said.every(({ rate }) => rate === 0.75)).toBe(true);
 });
 
 it("goes on with the same sentence after a pause", () => {
