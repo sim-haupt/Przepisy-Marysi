@@ -184,3 +184,7 @@ describe("numbersIn", () => {
     ["2–3 łyżki, 180°C", ["2", "3", "180"]],
   ])("reads %s", (text, numbers) => expect(numbersIn(text)).toEqual(numbers));
 });
+
+it("begins the name with a capital letter", () => {
+  expect(read({ name: "żurek babci" })[0]?.content.name).toBe("Żurek babci");
+});

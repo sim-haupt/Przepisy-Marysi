@@ -1,4 +1,5 @@
 import {
+  capitalizeName,
   type DraftProblem,
   type ImportDraftContent,
   type Photo,
@@ -145,7 +146,10 @@ function stateOf(
   }
   const now = formText(form, doubt);
   if (now === undefined) return "removed";
-  const isCorrected = now.trim() !== before.trim() && !now.includes(UNREADABLE_MARK);
+  // The app itself writes the capital letter of a name, so that corrects nothing.
+  const words = (text: string) =>
+    doubt.part === "name" ? capitalizeName(text.trim()) : text.trim();
+  const isCorrected = words(now) !== words(before) && !now.includes(UNREADABLE_MARK);
   return isCorrected ? "corrected" : "open";
 }
 
@@ -396,4 +400,4 @@ export const isTyped = ({ content }: RecognitionDraft): boolean =>
 
 /** The name of a found recipe for a list or a message. */
 export const draftName = ({ review, content }: RecognitionDraft): string =>
-  review?.name || content.name || "Przepis bez nazwy";
+  capitalizeName(review?.name || content.name || "Przepis bez nazwy");

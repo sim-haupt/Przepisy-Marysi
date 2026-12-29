@@ -52,13 +52,13 @@ it("sorts names by the Polish alphabet", async () => {
     "Zupa",
     "Łazanki",
     "Lody",
-    "ćwikła",
+    "Ćwikła",
     "Ciasto",
     "Mizeria",
   ]) {
     await add(name);
   }
-  const sorted = ["Ciasto", "ćwikła", "Lody", "Łazanki", "Mizeria", "Zupa", "Żurek"];
+  const sorted = ["Ciasto", "Ćwikła", "Lody", "Łazanki", "Mizeria", "Zupa", "Żurek"];
   expect(await find({ order: "name" })).toEqual(sorted);
   expect(await find({ order: "name-reversed" })).toEqual(sorted.toReversed());
 });

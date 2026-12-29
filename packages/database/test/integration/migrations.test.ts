@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { categoryNameSchema, normalizeName } from "@przepisy/shared";
+import { capitalizeName, categoryNameSchema, normalizeName } from "@przepisy/shared";
 import { expect, it } from "vitest";
 import { deleteCategory, listCategories, renameCategory } from "../../src";
 import { useTestDatabase } from "./fixtures";
@@ -79,4 +80,34 @@ it("keeps recipes when a deployment runs again", async () => {
   const { id } = await db.client.recipe.create({ data: { name: "Test" } });
   prisma("migrate", "deploy");
   expect(await db.client.recipe.count({ where: { id } })).toBe(1);
+});
+
+it("gives the names of saved recipes a capital letter", async () => {
+  const names = [
+    "żurek babci",
+    "„babciny” placek",
+    "Tort Orzechowy",
+    "3-minutowy omlet",
+    "[?] z jabłkami",
+    null,
+  ];
+  const ids: string[] = [];
+  for (const name of names) {
+    ids.push((await db.client.recipe.create({ data: { name } })).id);
+  }
+
+  const file =
+    "../../prisma/migrations/20261229220000_capitalize_recipe_names/migration.sql";
+  await db.client.$executeRawUnsafe(
+    readFileSync(fileURLToPath(new URL(file, import.meta.url)), "utf8"),
+  );
+
+  const saved = await Promise.all(
+    ids.map((id) => db.client.recipe.findUniqueOrThrow({ where: { id } })),
+  );
+  expect(saved.map(({ name }) => name)).toEqual(
+    names.map((name) => name && capitalizeName(name)),
+  );
+  // Devices load a recipe again when its version differs.
+  expect(saved.map(({ version }) => version)).toEqual([2, 2, 1, 1, 1, 1]);
 });

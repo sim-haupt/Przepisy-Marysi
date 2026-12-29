@@ -875,3 +875,9 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
 - Verified: formatting, lint, types, both builds, the unit and integration tests, and the end-to-end tests in Chromium. One
   end-to-end test ran out of time in the full run, waiting to press "Moje notatki", and passed when it was repeated alone
 - Not verified: a real photograph of a recipe without steps read by the real OpenAI
+
+## Names of recipes with a capital letter (2026-12-29)
+
+- The name of a recipe always begins with a capital letter: typed, read by the AI, restored from a backup or saved before (a new migration)
+- Verified: formatting, lint, types, both builds, the unit and integration tests, and the end-to-end tests in Chromium
+- Not verified: the migration on the database at Railway
