@@ -499,7 +499,7 @@ test("a recipe is printed on white paper, with or without its photograph", async
     page.evaluate(() => (window as unknown as { printed: string[] }).printed);
   await expect(paper).toHaveCount(0);
 
-  await button(page, "Drukuj przepis").click();
+  await button(page, "Drukuj").click();
   const sheet = page.getByRole("dialog", { name: "Drukuj przepis" });
   await expect(sheet.getByRole("checkbox", { name: "Zdjęcie potrawy" })).toBeChecked();
   expect(await problems(page)).toEqual([]);
@@ -508,7 +508,7 @@ test("a recipe is printed on white paper, with or without its photograph", async
   await expect.poll(printed).toEqual([`${name}, photo`]);
   await expect(page).toHaveTitle(/^Przepis – /);
 
-  await button(page, "Drukuj przepis").click();
+  await button(page, "Drukuj").click();
   await sheet.getByRole("checkbox", { name: "Zdjęcie potrawy" }).uncheck();
   await sheet.getByRole("checkbox", { name: "Moje notatki" }).check();
   await sheet.getByRole("button", { name: "Drukuj", exact: true }).click();
@@ -554,7 +554,7 @@ test("everything for cooking works without a connection", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Czytanie na głos" })).toContainText(
     "Czytam",
   );
-  await button(page, "Drukuj przepis").click();
+  await button(page, "Drukuj").click();
   const sheet = page.getByRole("dialog", { name: "Drukuj przepis" });
   await sheet.getByRole("button", { name: "Drukuj", exact: true }).click();
   await expect
@@ -570,7 +570,7 @@ test("a photograph that does not load can be left out", async ({ page }) => {
   });
   await openRecipe(page, { photo: true });
   await page.route("**/api/photos/**", (route) => route.abort());
-  await button(page, "Drukuj przepis").click();
+  await button(page, "Drukuj").click();
   await page.evaluate(() => {
     // What the page has loaded already would be used again.
     HTMLImageElement.prototype.decode = () => Promise.reject(new Error("lost"));

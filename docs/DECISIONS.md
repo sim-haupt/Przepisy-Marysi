@@ -615,7 +615,7 @@ On an iPhone, the system itself asks whether to take from the photo library or f
 
 ## 103: The recipe page has fewer things above the ingredients
 
-2026-12-29. Wanted by the owner. The screen is kept on with an icon beside "Aa" instead of a row with words, the heart and the
+2026-12-29. Wanted by the owner. Keeping the screen on and reading aloud are icons beside "Aa", the heart and the
 categories lie on the photograph, and section headings have no icons. The icon is a light bulb, because a sun beside "Aa" would look
 like the choice between light and dark. A button without words cannot explain itself, so a refusal of the device is still
 written out on the page.

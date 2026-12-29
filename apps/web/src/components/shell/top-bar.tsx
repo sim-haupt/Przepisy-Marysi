@@ -8,7 +8,7 @@ import { AppearanceButton } from "./appearance-button";
 
 type TopBarProps = {
   /** Where the page belongs. Its own heading follows below. */
-  title?: string;
+  title?: ReactNode;
   /**
    * The page behind this one. "Wstecz" returns to where the user came from, with its search,
    * filters and place. Someone who opened the address directly gets to this page instead.
@@ -30,7 +30,7 @@ export function TopBar({ title, back, children }: TopBarProps) {
   }
 
   return (
-    <div className="mb-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2 md:mb-5">
+    <div className="mb-4 grid grid-cols-[auto_1fr_auto] items-center gap-2 md:mb-5 md:grid-cols-[1fr_auto_1fr]">
       <div>
         <RoundButton label="Wstecz" onClick={goBack}>
           <Icon name="back" />

@@ -11,7 +11,7 @@ import { useFavourite, useRecipe } from "@/lib/recipes";
 import { RecipeOriginals } from "../photos/recipe-originals";
 import { AppearanceButton } from "../shell/appearance-button";
 import { TopBar } from "../shell/top-bar";
-import { Button, ButtonLink } from "../ui/button";
+import { Button, ButtonLink, ButtonRow, RoundButton } from "../ui/button";
 import { CategoryPill, ChipList, TagChip } from "../ui/chips";
 import { FavouriteButton } from "../ui/favourite-button";
 import { ErrorMessage, LoadingIndicator } from "../ui/feedback";
@@ -46,7 +46,20 @@ function OneRecipe({ id }: { id: string }) {
 
   return (
     <div className="@container mx-auto max-w-[64rem]">
-      <TopBar back="/" title="Przepis">
+      {/* On the smallest phones with the largest text, the controls need the room of the title. */}
+      <TopBar back="/" title={<span className="@max-[13.5rem]:hidden">Przepis</span>}>
+        {/* First, so that the others stay in place when it appears. */}
+        {recipe && (
+          <div data-read-aloud>
+            <RoundButton
+              label="Czytaj na głos"
+              aria-haspopup="dialog"
+              onClick={() => setIsChoosingReading(true)}
+            >
+              <Icon name="read" />
+            </RoundButton>
+          </div>
+        )}
         {summary && <KeepScreenOnButton {...screen} />}
         <AppearanceButton />
       </TopBar>
@@ -97,18 +110,6 @@ function OneRecipe({ id }: { id: string }) {
               )}
             </div>
             <UnfinishedEdit id={id} />
-            {recipe && (
-              <div data-read-aloud>
-                <Button
-                  variant="secondary"
-                  icon="read"
-                  aria-haspopup="dialog"
-                  onClick={() => setIsChoosingReading(true)}
-                >
-                  Czytaj na głos
-                </Button>
-              </div>
-            )}
           </header>
         )}
         {!summary && (
@@ -223,16 +224,18 @@ function RecipeText({
       )}
 
       {/* What can be done with the whole recipe. */}
-      <div className="flex flex-wrap gap-3 border-t border-divider pt-5">
-        <ButtonLink
-          variant="secondary"
-          icon="edit"
-          href={`/przepisy/${recipe.id}/popraw`}
-        >
-          Popraw przepis
-        </ButtonLink>
-        <PrintRecipe recipe={recipe} />
-        {canBeTrashed && <MoveToTrash recipe={recipe} />}
+      <div className="border-t border-divider pt-5">
+        <ButtonRow>
+          <ButtonLink
+            variant="secondary"
+            icon="edit"
+            href={`/przepisy/${recipe.id}/popraw`}
+          >
+            Edytuj
+          </ButtonLink>
+          <PrintRecipe recipe={recipe} />
+          {canBeTrashed && <MoveToTrash recipe={recipe} />}
+        </ButtonRow>
       </div>
     </>
   );

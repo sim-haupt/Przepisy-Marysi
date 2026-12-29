@@ -852,8 +852,8 @@ Setup links and `pnpm devices` work as before.
 ## Recipe page rearranged (2026-12-29)
 
 Wanted by the owner. The screen is kept on with a light bulb beside "Aa", the heart and the categories lie on the photograph,
-"Czytaj na głos" is just above the ingredients on every screen size, the section headings have no icons, and the pages of the original
-have no visible captions.
+"Czytaj na głos" is a loudspeaker beside the light bulb, the section headings have no icons, and the pages of the original
+have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do kosza", in one row.
 
 - Verified: formatting, lint, types, 341 integration tests, the unit tests and the end-to-end tests in Chromium. By eye: phone and
   tablet, green and light

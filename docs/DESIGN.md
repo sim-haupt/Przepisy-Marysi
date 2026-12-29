@@ -146,7 +146,7 @@ Lucide, through `<Icon name="…">`, with a stroke of 1.5. The names describe me
 
 - The main action of a screen and everything in a dialog has words.
 - An icon may stand alone only as a round control in a known place: back, "Aa", the light bulb for the
-  screen, heart, search, filters, sorting, close, replacing and deleting in the corner of a photograph
+  screen, the loudspeaker for reading aloud, heart, search, filters, sorting, close, replacing and deleting in the corner of a photograph
   that was just chosen, and the navigation at standard text size. It then has an accessible name and a tooltip.
 - `IconButton` puts the word below the picture. `labelHidden` is allowed only for an X inside the
   thing it clears or removes. In a list, `about` adds the name of the row for screen readers.
@@ -192,7 +192,7 @@ nothing is generated for the design. Without a photograph, `RecipeImage` shows a
 first letter of the name.
 
 **The recipe page.** Photograph, title, ingredients, steps, tips, notes, original, and at the end
-"Popraw przepis".
+"Edytuj", "Drukuj" and "Do kosza", always in one row (`ButtonRow`).
 
 - On the photograph lie the heart in the upper right corner and the categories in the lower left one.
   They are tinted pills with an emoji. Tags are white pills without one, below the title. With many categories, the photograph
@@ -207,13 +207,13 @@ first letter of the name.
 
 **Cooking tools.** They are on the same page, and none of them is in the way of the text.
 
-- "Czytaj na głos": a secondary button just above the ingredients. It asks what to read.
+- "Czytaj na głos": a `RoundButton` with a loudspeaker, left of the light bulb. It asks what to read.
 - "Nie wygaszaj ekranu": a `RoundButton` with a light bulb beside "Aa". It is white while off and filled
   with the accent colour while on. If the device refuses, the reason appears above the title.
 - "Uruchom minutnik — 30 min": a secondary button below the text of its step. A running timer takes its
   place, with the time that is left and its controls.
 - The step that is being read has an edge in the accent colour and a loudspeaker in place of its number.
-- "Drukuj przepis": beside "Popraw przepis" at the end of the page. Deleting belongs there, too.
+- "Drukuj": beside "Edytuj" at the end of the page. Deleting belongs there, too.
 
 **Bars above the navigation** (`CookingDock`). A running timer is there on every page, and the controls
 of the voice while it reads. Each is one `surface-panel`. When four words do not fit side by side, for
@@ -255,6 +255,7 @@ All are in `apps/web/src/components/ui`.
 | The main action, once per screen        | `Button`                                                                     |
 | Other actions                           | `Button variant="secondary"`, `"text"` for the least important               |
 | Deleting                                | `Button variant="destructive"` in a question, `"destructive-soft"` on a page |
+| Short buttons that stay in one row      | `ButtonRow`                                                                  |
 | Going to another page                   | `ButtonLink`                                                                 |
 | A round control without a word          | `RoundButton`, `RoundLink`                                                   |
 | A small action with a picture           | `IconButton`                                                                 |

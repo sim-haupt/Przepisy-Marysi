@@ -232,7 +232,7 @@ test("an unfinished correction follows changed tags and asks nothing", async ({
     await page.keyboard.press("Enter");
   }
   const path = await saveRecipe(page, name);
-  await page.getByRole("link", { name: "Popraw przepis" }).click();
+  await page.getByRole("link", { name: "Edytuj" }).click();
   await page.getByRole("textbox", { name: "Krok 1", exact: true }).fill("Upiec.");
 
   await openFromMore(page, "Tagi");

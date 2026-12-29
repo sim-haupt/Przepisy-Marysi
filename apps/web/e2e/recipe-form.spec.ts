@@ -219,7 +219,7 @@ test("a recipe is corrected and keeps the identity of its lines", async ({ page 
     }>;
   const [flour, eggs] = (await read()).ingredientGroups[0]!.ingredients;
 
-  await page.getByRole("link", { name: "Popraw przepis" }).click();
+  await page.getByRole("link", { name: "Edytuj" }).click();
   await expect(title(page, "Popraw przepis")).toBeVisible();
   await expect(ingredient(page, 2)).toHaveValue("jajka");
   await ingredient(page, 1).fill("mąka krupczatka");
@@ -248,7 +248,7 @@ test("after a correction, the way back does not lead to the same recipe", async 
   await addRecipe(page, name);
   await page.goto("/");
   await page.getByRole("link", { name, exact: true }).click();
-  await page.getByRole("link", { name: "Popraw przepis" }).click();
+  await page.getByRole("link", { name: "Edytuj" }).click();
   await step(page, 1).fill("Zagnieść.");
   await saveButton(page).click();
   // The text alone is also in the form, which is still there for a moment.
@@ -319,7 +319,7 @@ test("an unfinished recipe survives a reload and a visit to another page", async
 
 test("an unfinished correction waits on the page of its recipe", async ({ page }) => {
   await addRecipe(page, `Rosół ${word()}`);
-  await page.getByRole("link", { name: "Popraw przepis" }).click();
+  await page.getByRole("link", { name: "Edytuj" }).click();
   await step(page, 1).fill("Gotować trzy godziny.");
   await page.getByRole("button", { name: "Wstecz" }).click();
   await expect(question(page)).toBeVisible();
@@ -525,5 +525,20 @@ for (const [appearance, textSize] of [
     await expect(toast(page)).toBeVisible();
     await expect(section(page, "Składniki")).toBeVisible();
     await check("recipe");
+    for (const width of [320, 360, 390, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const boxes = await Promise.all(
+        [
+          page.getByRole("link", { name: "Edytuj" }),
+          page.getByRole("button", { name: "Drukuj" }),
+          page.getByRole("button", { name: "Do kosza" }),
+        ].map((action) => action.boundingBox()),
+      );
+      expect(new Set(boxes.map((box) => box!.y)).size, `one row at ${width}px`).toBe(1);
+      const text = (await section(page, "Składniki").boundingBox())!;
+      expect(boxes[2]!.x + boxes[2]!.width, `${width}px`).toBeLessThanOrEqual(
+        text.x + text.width + 1,
+      );
+    }
   });
 }

@@ -383,7 +383,7 @@ test("a dish photograph is looked at first, replaced and removed, and the origin
     height: 1000,
   });
 
-  await page.getByRole("link", { name: "Popraw przepis" }).click();
+  await page.getByRole("link", { name: "Edytuj" }).click();
   await pick.setInputFiles(rejected!);
   await expect(dialog.getByRole("img", { name: "Nowe zdjęcie potrawy" })).toBeVisible();
   expect(await problems(page)).toEqual([]);
@@ -400,7 +400,7 @@ test("a dish photograph is looked at first, replaced and removed, and the origin
   const before = await dish.getAttribute("src");
 
   await page.goto(address);
-  await page.getByRole("link", { name: "Popraw przepis" }).click();
+  await page.getByRole("link", { name: "Edytuj" }).click();
   await pick.setInputFiles(second!);
   await expect(use).toBeEnabled();
   await use.click();

@@ -17,7 +17,7 @@ const WAIT_FOR_PHOTO_MS = 10_000;
 const isSupported = () => typeof window.print === "function";
 
 /**
- * "Drukuj przepis", and the sheet of paper. The paper is there from the first printing on, also when
+ * "Drukuj", and the sheet of paper. The paper is there from the first printing on, also when
  * it is started from the menu of the browser. Only the printer sees it.
  */
 export function PrintRecipe({ recipe }: { recipe: RecipeDetails }) {
@@ -90,7 +90,7 @@ export function PrintRecipe({ recipe }: { recipe: RecipeDetails }) {
         icon="print"
         onClick={() => (hasChoice ? setIsOpen(true) : void print())}
       >
-        Drukuj przepis
+        Drukuj
       </Button>
       <BottomSheet open={isOpen} onClose={close} title="Drukuj przepis">
         {hasChoice && (
