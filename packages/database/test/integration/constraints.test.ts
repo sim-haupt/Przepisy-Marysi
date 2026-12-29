@@ -28,8 +28,8 @@ describe("published recipes", () => {
     ).rejects.toThrow("has no ingredient");
   });
 
-  it("cannot lose their last ingredient, group or step", async () => {
-    const { id, ingredientGroups } = await published();
+  it("cannot lose their last ingredient or group", async () => {
+    const { ingredientGroups } = await published();
     const groupId = ingredientGroups[0]!.id;
     await expect(db.client.ingredient.deleteMany({ where: { groupId } })).rejects.toThrow(
       "has no ingredient",
@@ -37,22 +37,27 @@ describe("published recipes", () => {
     await expect(
       db.client.ingredientGroup.delete({ where: { id: groupId } }),
     ).rejects.toThrow("has no ingredient");
-    await expect(
-      db.client.preparationStep.deleteMany({ where: { recipeId: id } }),
-    ).rejects.toThrow("has no preparation step");
     expect(await db.client.ingredient.count({ where: { groupId } })).toBe(1);
   });
 
-  it("cannot lose their last two steps to two simultaneous transactions", async () => {
-    const { steps } = await published({ steps: ["a", "b"] });
+  it("may lose all their steps", async () => {
+    const { id } = await published();
+    await db.client.preparationStep.deleteMany({ where: { recipeId: id } });
+    expect(await db.client.preparationStep.count({ where: { recipeId: id } })).toBe(0);
+  });
+
+  it("cannot lose their last two ingredients to two simultaneous transactions", async () => {
+    const { ingredientGroups } = await published({
+      ingredientGroups: [{ name: null, ingredients: ["a", "b"] }],
+    });
     let bothDeleted = () => {};
     const waitForBoth = new Promise<void>((resolve) => (bothDeleted = resolve));
     let ready = 0;
     const results = await Promise.allSettled(
-      steps.map(({ id }) =>
+      ingredientGroups[0]!.ingredients.map(({ id }) =>
         inTransaction(db.client, async (tx) => {
-          await tx.preparationStep.delete({ where: { id } });
-          // Commit only after the other transaction has deleted its step too.
+          await tx.ingredient.delete({ where: { id } });
+          // Commit only after the other transaction has deleted its ingredient too.
           if (++ready === 2) bothDeleted();
           await waitForBoth;
         }),
@@ -62,12 +67,11 @@ describe("published recipes", () => {
   });
 
   it("may be incomplete in the middle of a transaction", async () => {
-    const { id } = await published();
+    const { ingredientGroups } = await published();
+    const groupId = ingredientGroups[0]!.id;
     await inTransaction(db.client, async (tx) => {
-      await tx.preparationStep.deleteMany({ where: { recipeId: id } });
-      await tx.preparationStep.create({
-        data: { recipeId: id, position: 0, text: "Nowy krok" },
-      });
+      await tx.ingredient.deleteMany({ where: { groupId } });
+      await tx.ingredient.create({ data: { groupId, position: 0, text: "sól" } });
     });
   });
 
@@ -82,9 +86,9 @@ describe("published recipes", () => {
     await expect(
       inTransaction(db.client, async (tx) => {
         await publishRecipe(tx, id, 1);
-        await tx.preparationStep.deleteMany({ where: { recipeId: id } });
+        await tx.ingredientGroup.deleteMany({ where: { recipeId: id } });
       }),
-    ).rejects.toThrow("has no preparation step");
+    ).rejects.toThrow("has no ingredient");
     const { status } = await db.client.recipe.findUniqueOrThrow({ where: { id } });
     expect(status).toBe("DRAFT");
   });

@@ -157,9 +157,12 @@ function RecipeText({
     (sum, { ingredients }) => sum + ingredients.length,
     0,
   );
+  const hasSteps = recipe.steps.length > 0;
   return (
     <>
-      <div className="grid items-start gap-7 @min-[44rem]:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] @min-[44rem]:gap-6">
+      <div
+        className={`grid items-start gap-7 ${hasSteps ? "@min-[44rem]:grid-cols-[minmax(0,42fr)_minmax(0,58fr)] @min-[44rem]:gap-6" : ""}`}
+      >
         <Section
           id="ingredients"
           title="Składniki"
@@ -184,13 +187,15 @@ function RecipeText({
           </div>
         </Section>
 
-        <Section id="steps" title="Sposób przygotowania">
-          <ol className="flex flex-col gap-2.5">
-            {recipe.steps.map((step, index) => (
-              <Step key={step.id} recipe={recipe} step={step} number={index + 1} />
-            ))}
-          </ol>
-        </Section>
+        {hasSteps && (
+          <Section id="steps" title="Sposób przygotowania">
+            <ol className="flex flex-col gap-2.5">
+              {recipe.steps.map((step, index) => (
+                <Step key={step.id} recipe={recipe} step={step} number={index + 1} />
+              ))}
+            </ol>
+          </Section>
+        )}
       </div>
 
       {(recipe.tips.length > 0 || recipe.personalNotes) && (

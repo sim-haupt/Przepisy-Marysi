@@ -36,20 +36,20 @@ Three tables were not in the brief:
 
 ## Rules the database enforces
 
-| Rule                                                                | How                                  |
-| ------------------------------------------------------------------- | ------------------------------------ |
-| A published recipe has a name, an ingredient and a preparation step | `CHECK`, and triggers at commit      |
-| Positions in one list are unique and not negative                   | Unique constraint and `CHECK`        |
-| Text is never blank. Drafts leave a line out                        | `CHECK`                              |
-| No two categories, and no two tags, have the same normalized name   | Unique constraint                    |
-| A recipe has at most one dish photograph                            | Unique constraint and `CHECK`        |
-| An original is never used as a dish photograph, nor the reverse     | Foreign key over the id and the role |
-| The same file is stored once for each role                          | Unique SHA-256 fingerprint and role  |
-| Tokens are stored as hashes                                         | `CHECK` on the format                |
-| A finished job has an end time, and a running job does not          | `CHECK`                              |
-| An import job belongs to a process exactly while it runs            | `CHECK`                              |
-| An image generation job belongs to a process exactly while it runs  | `CHECK`                              |
-| An import draft is saved only with the review of the user           | `CHECK`                              |
+| Rule                                                               | How                                  |
+| ------------------------------------------------------------------ | ------------------------------------ |
+| A published recipe has a name and an ingredient                    | `CHECK`, and triggers at commit      |
+| Positions in one list are unique and not negative                  | Unique constraint and `CHECK`        |
+| Text is never blank. Drafts leave a line out                       | `CHECK`                              |
+| No two categories, and no two tags, have the same normalized name  | Unique constraint                    |
+| A recipe has at most one dish photograph                           | Unique constraint and `CHECK`        |
+| An original is never used as a dish photograph, nor the reverse    | Foreign key over the id and the role |
+| The same file is stored once for each role                         | Unique SHA-256 fingerprint and role  |
+| Tokens are stored as hashes                                        | `CHECK` on the format                |
+| A finished job has an end time, and a running job does not         | `CHECK`                              |
+| An import job belongs to a process exactly while it runs           | `CHECK`                              |
+| An image generation job belongs to a process exactly while it runs | `CHECK`                              |
+| An import draft is saved only with the review of the user          | `CHECK`                              |
 
 The `CHECK` constraints, triggers and search indexes are written by hand in the migrations,
 because Prisma cannot express them. Prisma ignores them and does not try to remove them.

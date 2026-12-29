@@ -117,10 +117,9 @@ export const backedUpRecipeSchema = z
   })
   // What the database demands. Checked here, because one bad recipe would stop all others there.
   .refine(
-    ({ status, name, ingredientGroups, steps }) =>
+    ({ status, name, ingredientGroups }) =>
       status === "DRAFT" ||
       (name !== null &&
-        steps.length > 0 &&
         ingredientGroups.some(({ ingredients }) => ingredients.length > 0)),
     { message: "A published recipe must be complete" },
   );

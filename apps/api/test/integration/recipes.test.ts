@@ -297,6 +297,12 @@ it("edits a recipe, keeps the ids and refuses an outdated version", async () => 
   expect(missing.statusCode).toBe(404);
 });
 
+it("saves a recipe without preparation steps", async () => {
+  const response = await add(input({ steps: [] }));
+  expect(response.statusCode).toBe(200);
+  expect(response.json()).toMatchObject({ recipe: { steps: [] } });
+});
+
 it("names what an incomplete or invalid recipe lacks and saves nothing", async () => {
   const cases: [object, string][] = [
     [{ name: "  " }, "recipe.name"],
@@ -304,7 +310,6 @@ it("names what an incomplete or invalid recipe lacks and saves nothing", async (
       { ingredientGroups: [{ name: "Krem", ingredients: [] }] },
       "recipe.ingredientGroups",
     ],
-    [{ steps: [] }, "recipe.steps"],
     [{ steps: [{ text: " " }] }, "recipe.steps.0.text"],
     [{ tips: undefined }, "recipe.tips"],
   ];

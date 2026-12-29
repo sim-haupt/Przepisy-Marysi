@@ -46,6 +46,7 @@ export type Uncertainty = z.infer<typeof uncertaintySchema>;
 export const draftProblemSchema = z.enum([
   "NAME_MISSING",
   "INGREDIENTS_MISSING",
+  /** Only in drafts from before 2026-12-29. A recipe may have no steps, so nobody is told. */
   "STEPS_MISSING",
   /** The AI did not say correctly which photographs show the recipe. All of them are linked. */
   "PHOTOS_UNCLEAR",

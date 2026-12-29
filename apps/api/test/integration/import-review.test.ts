@@ -198,8 +198,17 @@ describe("a review", () => {
     const content = found("Sernik");
     const { id, drafts } = await addJob([content]);
     expect(
-      await refusal(review(id, drafts[0]!, reviewed(content, { steps: [] }))),
+      await refusal(review(id, drafts[0]!, reviewed(content, { ingredientGroups: [] }))),
     ).toEqual([400, "VALIDATION_FAILED"]);
+  });
+
+  it("is accepted for a recipe without preparation steps", async () => {
+    const content = { ...found("Kompot"), steps: [] };
+    const { id, drafts } = await addJob([content]);
+    const recipe = reviewed(content);
+    expect(recipe.steps).toEqual([]);
+    const { drafts: after } = await ok(review(id, drafts[0]!, recipe));
+    expect(after[0]).toMatchObject({ review: recipe });
   });
 
   it("is closed to unauthorized devices, like everything here", async () => {

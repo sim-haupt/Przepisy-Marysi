@@ -15,6 +15,8 @@ import { RadioGroup } from "../../ui/choice";
 import { LoadingIndicator } from "../../ui/feedback";
 import { BottomSheet } from "../../ui/modal";
 
+const WITHOUT_STEPS: ReadingScope[] = ["all", "ingredients"];
+
 const SCOPES: { value: ReadingScope; label: string }[] = [
   { value: "all", label: "Cały przepis" },
   { value: "ingredients", label: "Składniki" },
@@ -32,9 +34,15 @@ export function ReadAloudSheet({
   open: boolean;
   onClose: () => void;
 }) {
-  const [scope, setScope] = useState<ReadingScope>("all");
+  const [chosenScope, setScope] = useState<ReadingScope>("all");
   const [step, setStep] = useState(0);
   const [voices, setVoices] = useState<VoiceState>("searching");
+
+  const scopes = SCOPES.filter(
+    ({ value }) => recipe.steps.length > 0 || WITHOUT_STEPS.includes(value),
+  );
+  // The steps can disappear when the recipe is changed on another device.
+  const scope = scopes.some(({ value }) => value === chosenScope) ? chosenScope : "all";
 
   useEffect(() => (open ? watchVoices(setVoices) : undefined), [open]);
   // Leaving the recipe also ends its reading.
@@ -55,7 +63,7 @@ export function ReadAloudSheet({
         <>
           <RadioGroup
             legend="Co przeczytać?"
-            options={SCOPES}
+            options={scopes}
             value={scope}
             onChange={setScope}
           />

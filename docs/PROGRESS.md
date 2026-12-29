@@ -854,3 +854,11 @@ have no visible captions.
 - Verified: formatting, lint, types, 341 integration tests, the unit tests and the end-to-end tests in Chromium. By eye: phone and
   tablet, green and light
 - Not verified: real phones. The tests use a stand-in for keeping the screen on
+
+## Recipes without preparation steps (2026-12-29)
+
+- A recipe needs only a name and an ingredient. This holds for the form, the review of a read recipe, the API, the database (a new
+  migration) and backups. Where there are no steps, the recipe page, the paper and "Czytaj na głos" leave that part out
+- Verified: formatting, lint, types, both builds, the unit and integration tests, and the end-to-end tests in Chromium. One
+  end-to-end test ran out of time in the full run, waiting to press "Moje notatki", and passed when it was repeated alone
+- Not verified: a real photograph of a recipe without steps read by the real OpenAI

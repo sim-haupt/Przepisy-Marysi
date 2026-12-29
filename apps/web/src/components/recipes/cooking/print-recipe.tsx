@@ -182,12 +182,16 @@ function PrintedRecipe({
           </section>
         ))}
       </div>
-      <h2>Sposób przygotowania</h2>
-      <ol>
-        {recipe.steps.map(({ id, text }) => (
-          <li key={id}>{text}</li>
-        ))}
-      </ol>
+      {recipe.steps.length > 0 && (
+        <>
+          <h2>Sposób przygotowania</h2>
+          <ol>
+            {recipe.steps.map(({ id, text }) => (
+              <li key={id}>{text}</li>
+            ))}
+          </ol>
+        </>
+      )}
       {recipe.tips.length > 0 && (
         <>
           <h2>Wskazówki</h2>

@@ -55,11 +55,10 @@ const hasIngredient = (groups: { ingredients: unknown[] }[]) =>
 
 const NO_INGREDIENT = { message: "At least one ingredient is required" };
 
-/** A complete recipe: it has a name, an ingredient and a preparation step. */
+/** A complete recipe: it has a name and an ingredient. Many family recipes describe no preparation. */
 export const publishedRecipeSchema = recipeDraftSchema.extend({
   name: text(RECIPE_LIMITS.name),
   ingredientGroups: recipeText.ingredientGroups.refine(hasIngredient, NO_INGREDIENT),
-  steps: recipeText.steps.min(1),
 });
 
 /**
@@ -81,7 +80,7 @@ export const recipeInputSchema = publishedRecipeSchema.omit({ tagIds: true }).ex
     )
     .max(50)
     .refine(hasIngredient, NO_INGREDIENT),
-  steps: z.array(line(RECIPE_LIMITS.step)).min(1).max(200),
+  steps: z.array(line(RECIPE_LIMITS.step)).max(200),
   /** Names. A tag that does not exist yet is created together with the recipe. */
   tags: z.array(tagNameSchema).max(50),
   dishPhotoId: z.uuid().nullable(),

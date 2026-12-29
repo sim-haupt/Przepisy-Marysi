@@ -107,9 +107,10 @@ describe("publishing", () => {
     const draft = await createRecipe(db.client, empty);
     const error = await publishRecipe(db.client, draft.id, 1).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(RecipeIncompleteError);
-    expect((error as RecipeIncompleteError).issues.map(({ path }) => path)).toEqual(
-      expect.arrayContaining(["name", "ingredientGroups", "steps"]),
-    );
+    expect((error as RecipeIncompleteError).issues.map(({ path }) => path)).toEqual([
+      "name",
+      "ingredientGroups",
+    ]);
     expect(await getRecipe(db.client, draft.id)).toMatchObject({
       status: "DRAFT",
       version: 1,
@@ -130,11 +131,19 @@ describe("publishing", () => {
     expect(published).toMatchObject({ status: "PUBLISHED", version: 3 });
   });
 
+  it("accepts a recipe without preparation steps", async () => {
+    const { id } = await createRecipe(db.client, content(), "PUBLISHED");
+    const updated = await updateRecipe(db.client, id, 1, content({ steps: [] }));
+    expect(updated).toMatchObject({ status: "PUBLISHED", steps: [] });
+    const created = await createRecipe(db.client, content({ steps: [] }), "PUBLISHED");
+    expect(created).toMatchObject({ status: "PUBLISHED", steps: [] });
+  });
+
   it("does not let an update make a published recipe incomplete", async () => {
     const { id } = await createRecipe(db.client, content(), "PUBLISHED");
-    await expect(updateRecipe(db.client, id, 1, content({ steps: [] }))).rejects.toThrow(
-      RecipeIncompleteError,
-    );
+    await expect(
+      updateRecipe(db.client, id, 1, content({ ingredientGroups: [] })),
+    ).rejects.toThrow(RecipeIncompleteError);
     expect(recipeContent(await getRecipe(db.client, id))).toEqual(content());
   });
 });

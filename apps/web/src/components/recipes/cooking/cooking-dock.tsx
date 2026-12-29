@@ -224,7 +224,7 @@ function ReadingBar({ reading }: { reading: Reading }) {
       </div>
     );
 
-  const hasSteps = reading.scope !== "ingredients";
+  const hasSteps = reading.parts.some(({ stepId }) => stepId !== undefined);
   return (
     <section
       aria-label="Czytanie na głos"

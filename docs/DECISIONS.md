@@ -619,3 +619,10 @@ On an iPhone, the system itself asks whether to take from the photo library or f
 categories lie on the photograph, and section headings have no icons. The icon is a light bulb, because a sun beside "Aa" would look
 like the choice between light and dark. A button without words cannot explain itself, so a refusal of the device is still
 written out on the page.
+
+## 104: A recipe needs no preparation steps
+
+2026-12-29. Wanted by the owner: many family recipes are only a list of ingredients. A name and an ingredient are still required,
+in the form, the API, the database and backups. The review of a read recipe does not mention missing steps, and the
+recipe page, the paper and "Czytaj na głos" leave the part out. `STEPS_MISSING` stays in the schema only so that
+older drafts can still be opened.

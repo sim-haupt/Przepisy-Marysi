@@ -87,7 +87,7 @@ async function openRecipe(page: Page, { steps, ingredients, photo }: Extra = {})
   );
   await page.goto(`/przepisy/${id}`);
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-  await expect(step(page, 1)).toBeVisible();
+  if (steps?.length !== 0) await expect(step(page, 1)).toBeVisible();
   return { id, name };
 }
 
@@ -378,6 +378,19 @@ test("the whole recipe is read in natural Polish and ends by itself", async ({
     "Krok 1.",
     "Piecz w 180 stopni Celsjusza około 40 minut.",
   ]);
+});
+
+test("a recipe without steps offers no steps to read", async ({ page }) => {
+  await addVoice(page, 60_000);
+  await openRecipe(page, { steps: [] });
+  await expect(page.getByText("Sposób przygotowania")).toHaveCount(0);
+  await page.getByRole("button", { name: "Czytaj na głos" }).click();
+  await expect(page.getByRole("dialog").getByRole("radio")).toHaveCount(2);
+  await button(page, "Odtwórz").click();
+  const bar = page.getByRole("region", { name: "Czytanie na głos" });
+  await expect(bar).toBeVisible();
+  await expect(bar.getByRole("button", { name: "Następny krok" })).toHaveCount(0);
+  expect(await problems(page)).toEqual([]);
 });
 
 test("without a Polish voice, the page explains what to do", async ({ page }) => {
