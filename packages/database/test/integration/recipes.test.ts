@@ -359,3 +359,20 @@ it("finds similar recipes, but no drafts, trash or the recipe itself", async () 
   ]);
   expect(await findSimilarRecipes(db.client, wanted, { exceptId: id })).toEqual([]);
 });
+
+describe("the name", () => {
+  it("begins with a capital letter, however it is saved", async () => {
+    const id = randomUUID();
+    const lowercase = content({ name: "żurek babci" });
+    const saved = await publishNewRecipe(db.client, id, lowercase);
+    expect(saved.name).toBe("Żurek babci");
+    // The repeated call finds the same text and changes nothing.
+    expect((await publishNewRecipe(db.client, id, lowercase)).version).toBe(1);
+
+    const edited = await updateRecipe(db.client, id, 1, {
+      ...lowercase,
+      name: "łazanki",
+    });
+    expect(edited.name).toBe("Łazanki");
+  });
+});

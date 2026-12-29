@@ -1,12 +1,13 @@
 "use client";
 
-import type {
-  Photo,
-  RecipeDetails,
-  Recognition,
-  RecognitionDraft,
-  SimilarRecipe,
-  Uncertainty,
+import {
+  capitalizeName,
+  type Photo,
+  type RecipeDetails,
+  type Recognition,
+  type RecognitionDraft,
+  type SimilarRecipe,
+  type Uncertainty,
 } from "@przepisy/shared";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -509,6 +510,10 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
             value={form.name}
             error={errors?.name}
             onChange={(event) => change({ name: event.target.value })}
+            onBlur={() => {
+              const name = capitalizeName(form.name);
+              if (name !== form.name) change({ name });
+            }}
           />
           {nameDoubts?.notes}
         </div>

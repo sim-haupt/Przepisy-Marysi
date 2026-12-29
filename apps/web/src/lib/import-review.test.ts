@@ -278,3 +278,13 @@ describe("merging", () => {
     );
   });
 });
+
+it("does not take the capital letter of a name for a correction", () => {
+  const older = { ...content, name: "sernik" };
+  const nameState = (name: string) =>
+    readDoubts(older, { form: { ...start.form, name } }).find(
+      ({ part }) => part === "name",
+    )?.state;
+  expect(nameState("Sernik")).toBe("open");
+  expect(nameState("Sernik cioci")).toBe("corrected");
+});

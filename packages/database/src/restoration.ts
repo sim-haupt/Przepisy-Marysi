@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { normalizeName, type RecipeStatus } from "@przepisy/shared";
+import { capitalizeName, normalizeName, type RecipeStatus } from "@przepisy/shared";
 import { RecordNotFoundError } from "./errors";
 import type { PrismaClient } from "./generated/client";
 import type { Recipe } from "./recipes";
@@ -47,7 +47,7 @@ const contentKey = (recipe: {
   originalPhotos: WithFile[];
 }) =>
   JSON.stringify([
-    recipe.name,
+    recipe.name && capitalizeName(recipe.name),
     recipe.personalNotes,
     recipe.ingredientGroups.map(({ name, ingredients }) => [
       name,
@@ -222,7 +222,7 @@ export function restoreRecipes(
           data: portion.map((recipe) => ({
             id: recipe.id,
             status: recipe.status,
-            name: recipe.name,
+            name: recipe.name && capitalizeName(recipe.name),
             personalNotes: recipe.personalNotes,
             isFavourite: recipe.isFavourite,
             version: Math.max(newVersion, recipe.version + 1),

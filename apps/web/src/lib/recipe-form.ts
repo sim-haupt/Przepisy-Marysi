@@ -1,4 +1,5 @@
 import {
+  capitalizeName,
   type DishImageRecipe,
   normalizeName,
   type Photo,
@@ -98,12 +99,12 @@ export function formFromRecipe(recipe: RecipeDetails): RecipeForm {
 
 export const isFilled = ({ text }: Line) => text.trim() !== "";
 
-/** What is sent to the API: without empty lines and without spaces around the texts. */
+/** What is sent to the API: without empty lines and spaces around the texts, the name with a capital letter. */
 export function toRecipeInput(form: RecipeForm): RecipeInput {
   const filled = (lines: Line[]) =>
     lines.filter(isFilled).map(({ id, text }) => ({ id, text: text.trim() }));
   return {
-    name: form.name.trim(),
+    name: capitalizeName(form.name.trim()),
     ingredientGroups: form.groups
       .map(({ id, name, ingredients }) => ({
         id,

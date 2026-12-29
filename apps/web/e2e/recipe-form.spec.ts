@@ -98,7 +98,11 @@ test("a recipe is written, saved once and still there after a reload", async ({
   });
 
   await page.goto("/dodaj/recznie");
-  await page.getByRole("textbox", { name: "Nazwa przepisu" }).fill(name);
+  // The first letter becomes a capital one when the user goes on.
+  const nameField = page.getByRole("textbox", { name: "Nazwa przepisu" });
+  await nameField.fill(name.toLowerCase());
+  await ingredient(page, 1).focus();
+  await expect(nameField).toHaveValue(name);
 
   // Enter starts the next ingredient, and a pasted list becomes one ingredient per line.
   await ingredient(page, 1).fill(`300 g mąki ${spice}`);

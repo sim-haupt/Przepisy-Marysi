@@ -894,3 +894,9 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
   list of several found recipes, where the recipe waits with its corrections. A pasted text is in a section of its own on narrow screens
 - Verified: formatting, lint, types, both builds, the unit tests of the web app, and the end-to-end tests of import, photographs and forms in Chromium. The test of a
   pasted text failed once for a reason that was not recorded, and then passed 14 times in a row
+
+## Names of recipes with a capital letter (2026-12-29)
+
+- The name of a recipe always begins with a capital letter: typed, read by the AI, restored from a backup or saved before (a new migration)
+- Verified: formatting, lint, types, both builds, the unit and integration tests, and the end-to-end tests in Chromium
+- Not verified: the migration on the database at Railway

@@ -650,3 +650,10 @@ title of the browser tab.
 press enlarges them. Adding, turning and removing stay in the form of a saved or handwritten recipe. "Anuluj" leaves the review and
 keeps what was read, because reading costs money and a press by mistake must not lose corrections. Deleting has its own words: "Nie
 dodawaj tego przepisu", and "Usuń ten odczyt" on "Dodaj przepis".
+
+## 109: The name of a recipe begins with a capital letter
+
+2026-12-29. Wanted by the owner. `capitalizeName` changes only the first letter, because Polish writes the other words of a
+title small, and names such as "babci Zosi" must stay. A name that begins with a number or with "[?]" stays as it is. The access layer applies it to
+every write and restored backup, the form shows it when the user leaves the field, and a migration changed the recipes that were
+saved before. In the review of a read recipe, the capital letter alone does not settle a doubt about the name.
