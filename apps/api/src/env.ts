@@ -13,10 +13,10 @@ export const recognitionSettings = {
   OPENAI_API_KEY: z.string().optional(),
   /** Only for tests, which run a stand-in on this computer. */
   OPENAI_BASE_URL: z.url({ protocol: /^https?$/ }).optional(),
-  OPENAI_MODEL: z.string().default("gpt-6.3-astra"),
+  OPENAI_MODEL: z.string().default("gpt-6.2-sol"),
   OPENAI_REASONING_EFFORT: z
     .enum(["none", "low", "medium", "high", "xhigh", "max"])
-    .default("medium"),
+    .default("low"),
 };
 
 /** Images of dishes use the same key and address. Also read by their evaluation. */

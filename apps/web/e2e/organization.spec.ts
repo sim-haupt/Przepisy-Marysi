@@ -108,7 +108,7 @@ test("a category is created in the form, renamed and deleted, and its recipe sta
   const path = await saveRecipe(page, name);
   await expect(
     page.getByRole("list", { name: "Kategorie" }).getByRole("listitem"),
-  ).toHaveText(["Ciasta", category]);
+  ).toHaveText(["🍰Ciasta", `🍴${category}`]);
 
   await openFromMore(page, "Kategorie");
   await expect(row(page, category)).toContainText("1 przepis");
@@ -383,12 +383,15 @@ for (const [appearance, textSize] of [
 test("many categories on the photograph never cover the heart", async ({ page }) => {
   const name = `Rogaliki ${word()}`;
   await startRecipe(page, name);
-  for (let index = 0; index < 5; index += 1) {
-    await button(page, "Nowa kategoria").click();
-    const category = `${MARK} Wypieki świąteczne ${word()}`;
-    await page.locator("dialog[open]").getByRole("textbox").fill(category);
-    await dialogButton(page, "Dodaj kategorię").click();
-    await expect(button(page, category)).toHaveAttribute("aria-pressed", "true");
+  // Only categories that exist: new ones would change the pages of tests that run beside this one.
+  for (const category of [
+    "Dania główne",
+    "Dania jednogarnkowe",
+    "Dania wegetariańskie",
+    "Naleśniki i placki",
+    "Sałatki i surówki",
+  ]) {
+    await button(page, category).click();
   }
   await saveRecipe(page, name);
   await page.evaluate(() => {

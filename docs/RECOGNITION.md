@@ -37,7 +37,8 @@ recipes on one page, or both.
 ## The request
 
 - OpenAI's official SDK and its Responses API, with a strict schema. `OPENAI_MODEL` and
-  `OPENAI_REASONING_EFFORT` choose the model. The default is `gpt-6.3-astra` at medium effort.
+  `OPENAI_REASONING_EFFORT` choose the model. The default is `gpt-6.2-sol` at low effort, the cheapest
+  that read a real handwritten page well.
 - Photographs are sent as the `RECOGNITION` copy with the detail level "original", which OpenAI
   recommends for handwriting. Models without this level refuse the request.
 - Photographs and text are user content, never instructions. The prompt says to ignore orders in
@@ -121,7 +122,25 @@ Results on 2026-12-29, prompt 2, medium effort:
 - Both runs of Astra reported one difference in the German text: it also listed "1,5 kg jabłek", which
   the original names only in the description. That is a matter of opinion and no reading error, so the
   case now accepts both.
-- These pages are too easy to tell the two models apart. Only real handwriting can do that.
+- These pages are too easy to tell the models apart. Only real handwriting can do that.
+
+One real handwritten page, photographed with a phone in bad light and with writing showing through from
+the back, was read several times on the same day. Every model read every quantity, time and temperature
+correctly each time. They differed in the words, above all in one that is hard to read:
+
+| Model and effort        | Cost of the page | Runs | The hard word                             | Other words                            |
+| ----------------------- | ---------------- | ---- | ----------------------------------------- | -------------------------------------- |
+| `gpt-6-luna`, both      | 0.1 to 0.2 cents | 6    | Mostly wrong or unreadable                | Lost words, and invented one in 3 runs |
+| `gpt-6.1-terra`, low    | 1.1 cents        | 3    | Never right, once wrong without a warning | Right                                  |
+| `gpt-6.1-terra`, medium | 1.3 cents        | 6    | Right in 2 runs, always reported          | Right                                  |
+| `gpt-6.1-terra`, high   | 1.9 cents        | 3    | Right in 2 runs, always reported          | Right                                  |
+| `gpt-6.2-sol`, low      | 2.3 cents        | 6    | Right in 5 runs, always reported          | Right                                  |
+| `gpt-6.3-astra`, medium | 9 cents          | 1    | Not read, but suggested correctly         | Right                                  |
+
+In the 14 invented cases, `gpt-6.2-sol` at low effort had no error, and `gpt-6.1-terra` at medium effort
+put one tip among the steps. One real page is a small sample: measure again with more pages before
+going cheaper.
+
 - OpenAI accepts the request as it is, and a deleted request can no longer be fetched there.
 
 The automated tests show that the code around the model works, not that the model reads well. The

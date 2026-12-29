@@ -12,7 +12,7 @@ place: run `pnpm dev` and open http://localhost:3000/design-system.
 has its own colours, sizes or shadows. If something is missing, add it here first.
 
 What does not belong to it: serif type, weights above 600, thick or grey outlines, strong shadows,
-translucent cards, decorative patterns or illustrations, emoji as icons, cards inside
+translucent cards, decorative patterns or illustrations, emoji as icons (only categories have one), cards inside
 cards, stacked or layered photographs, and promotional or decorative texts.
 
 ## Colours
@@ -151,8 +151,8 @@ Lucide, through `<Icon name="…">`, with a stroke of 1.5. The names describe me
 - `IconButton` puts the word below the picture. `labelHidden` is allowed only for an X inside the
   thing it clears or removes. In a list, `about` adds the name of the row for screen readers.
 
-- Categories have a small picture beside their name (`category-icon.ts`). The user names categories
-  freely, so it is found by the beginning of a word, and a fork and a knife stand for all others.
+- Categories have an emoji beside their name instead (`category-emoji.tsx`), each device in its own
+  drawing. Emoji are used nowhere else. The user names categories freely, so it is found by the beginning of a word, and a fork and a knife stand for all others.
 - The headings and the ingredients of a recipe never have any.
 
 ## Logo
@@ -176,7 +176,7 @@ green for the browser tab, lighter on a dark device. No gradients, no shadows, n
 ## Recipes
 
 **Cards.** `RecipeCard` is always the same: the photograph, below it the name, and below that the
-categories with a small picture. Nothing but the heart lies on the photograph. It has two sizes.
+categories with an emoji. Nothing but the heart lies on the photograph. It has two sizes.
 
 - `adaptive`, for the collection: one wide column on a phone.
 - `compact`, for favourites: two columns also on a phone, with room for two lines of the name, so that
@@ -195,7 +195,7 @@ first letter of the name.
 "Popraw przepis".
 
 - On the photograph lie the heart in the upper right corner and the categories in the lower left one.
-  They are tinted pills. Tags are white pills below the title. With many categories, the photograph
+  They are tinted pills with an emoji. Tags are white pills without one, below the title. With many categories, the photograph
   grows, so that they never cover the heart.
 - The headings of its sections have no icons.
 - The pages of the original have no visible captions. Screen readers hear "Strona 1".
