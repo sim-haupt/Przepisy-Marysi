@@ -28,7 +28,13 @@ describe("recipe schemas", () => {
     const paths = publishedRecipeSchema
       .safeParse(empty)
       .error?.issues.map(({ path }) => path.join("."));
-    expect(paths).toEqual(["name", "ingredientGroups", "steps"]);
+    expect(paths).toEqual(["name", "ingredientGroups"]);
+  });
+
+  it("accept a recipe without preparation steps", () => {
+    expect(publishedRecipeSchema.safeParse({ ...complete, steps: [] }).success).toBe(
+      true,
+    );
   });
 
   it("require an ingredient, not only a group", () => {

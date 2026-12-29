@@ -630,7 +630,8 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
           </SectionHeading>
           <p className="text-small text-ink-secondary">
             Opisz kolejne kroki. Numery dodają się same. Możesz też wkleić kilka kroków
-            naraz, każdy w osobnym wierszu.
+            naraz, każdy w osobnym wierszu. Jeśli przepis nie ma opisu, zostaw to miejsce
+            puste.
           </p>
           <LineList
             kind="step"

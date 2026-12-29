@@ -440,7 +440,6 @@ export function withRequiredFields(form: RecipeForm): RecipeForm {
       first && !hasIngredients
         ? [{ ...first, ingredients: [newLine()] }, ...others]
         : form.groups,
-    steps: form.steps.length > 0 ? form.steps : [newLine()],
   };
 }
 
@@ -458,9 +457,6 @@ export function findErrors(form: RecipeForm): FormErrors | null {
   const ingredients = form.groups.flatMap((group) => group.ingredients);
   if (!ingredients.some(isFilled) && ingredients[0]) {
     errors.lines[ingredients[0].id] = "Wpisz co najmniej jeden składnik.";
-  }
-  if (!form.steps.some(isFilled) && form.steps[0]) {
-    errors.lines[form.steps[0].id] = "Opisz co najmniej jeden krok.";
   }
 
   for (const { id, name } of form.groups) {

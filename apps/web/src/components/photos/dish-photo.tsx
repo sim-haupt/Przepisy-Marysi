@@ -13,7 +13,7 @@ import { SectionHeading } from "../ui/headings";
 import { Dialog } from "../ui/modal";
 import { RecipeImage } from "../ui/recipe-image";
 import { GenerateDishPhoto } from "./generate-dish-photo";
-import { PhotoPicker, useFileInput } from "./photo-picker";
+import { useFileInput } from "./photo-picker";
 import { UploadPreview, UploadState } from "./upload-state";
 
 /** There is only one place for a photograph of the dish. */
@@ -42,6 +42,9 @@ export function DishPhoto({
 }) {
   const [candidate, setCandidate] = useState<Photo | null>(null);
   const uploads = usePhotoUploads("DISH", (_id, photo) => setCandidate(photo));
+  const hasCamera = useHasCamera();
+  const camera = useFileInput(pick, { camera: true });
+  const gallery = useFileInput(pick);
 
   function pick([file]: File[]) {
     if (!file) return;
@@ -66,18 +69,33 @@ export function DishPhoto({
           Nieobowiązkowe. Możesz je dodać także później, gdy potrawa będzie gotowa.
         </p>
       )}
-      <PhotoPicker
-        onPick={pick}
-        cameraLabel={photo ? "Zrób nowe zdjęcie" : "Zrób zdjęcie potrawy"}
-        galleryLabel={photo ? "Wybierz inne zdjęcie" : "Wybierz zdjęcie"}
+      <GenerateDishPhoto
+        recipeId={recipeId}
+        recipe={imageRecipe}
+        current={photo}
+        onUse={onChange}
       >
-        <GenerateDishPhoto
-          recipeId={recipeId}
-          recipe={imageRecipe}
-          current={photo}
-          onUse={onChange}
-        />
-      </PhotoPicker>
+        {hasCamera && (
+          <Button
+            variant="secondary"
+            icon="camera"
+            aria-label={photo ? "Zrób nowe zdjęcie" : "Zrób zdjęcie potrawy"}
+            onClick={camera.open}
+          >
+            Zrób
+          </Button>
+        )}
+        <Button
+          variant="secondary"
+          icon="photos"
+          aria-label={photo ? "Wybierz inne zdjęcie" : "Wybierz zdjęcie"}
+          onClick={gallery.open}
+        >
+          Wybierz
+        </Button>
+      </GenerateDishPhoto>
+      {camera.input}
+      {gallery.input}
       {photo && (
         <div>
           <Button

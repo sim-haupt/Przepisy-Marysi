@@ -168,18 +168,22 @@ export const isOpen = ({ state }: Doubt) => state === "open";
 export const settledIds = (doubts: Doubt[]) =>
   doubts.filter((doubt) => !isOpen(doubt)).map(({ id }) => id);
 
+/** A recipe without steps is complete, so older drafts that miss them say nothing. */
+export type MissingPart = Exclude<DraftProblem, "STEPS_MISSING">;
+
 /** What is missing in the form and was not found by the AI either. */
 export function missingParts(
   content: ImportDraftContent,
   form: RecipeForm,
-): DraftProblem[] {
-  const isMissing: Record<DraftProblem, boolean> = {
+): MissingPart[] {
+  const isMissing: Record<MissingPart, boolean> = {
     NAME_MISSING: !form.name.trim(),
     INGREDIENTS_MISSING: !form.groups.some((group) => group.ingredients.some(isFilled)),
-    STEPS_MISSING: !form.steps.some(isFilled),
     PHOTOS_UNCLEAR: true,
   };
-  return content.problems.filter((problem) => isMissing[problem]);
+  return content.problems.filter(
+    (problem) => problem !== "STEPS_MISSING" && isMissing[problem],
+  ) as MissingPart[];
 }
 
 // --- Merging and splitting ---------------------------------------------------
@@ -342,7 +346,6 @@ export function toNewDraft(
   if (!recipe.ingredientGroups.some((group) => group.ingredients.length > 0)) {
     problems.push("INGREDIENTS_MISSING");
   }
-  if (recipe.steps.length === 0) problems.push("STEPS_MISSING");
   if (arePhotosUnclear) problems.push("PHOTOS_UNCLEAR");
 
   const content: ImportDraftContent = {

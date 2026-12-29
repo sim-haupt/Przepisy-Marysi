@@ -127,11 +127,12 @@ describe("readExtraction", () => {
 
   it("accepts an incomplete recipe and says what is missing", () => {
     const [recipe] = read({ name: " ", ingredientGroups: [], steps: [] });
-    expect(recipe!.content.problems).toEqual([
-      "NAME_MISSING",
-      "INGREDIENTS_MISSING",
-      "STEPS_MISSING",
-    ]);
+    expect(recipe!.content.problems).toEqual(["NAME_MISSING", "INGREDIENTS_MISSING"]);
+  });
+
+  it("has nothing to say about a recipe without steps", () => {
+    const { content } = read({ steps: [] })[0]!;
+    expect(content).toMatchObject({ steps: [], problems: [] });
   });
 
   it("drops a recipe without any content, but not one that is only unreadable", () => {

@@ -51,13 +51,14 @@ recipes on one page, or both.
 The API refuses an answer that is cut off, refused, not JSON or against the schema. Otherwise it
 keeps as much as possible and records what is wrong:
 
-| Finding                                            | Result                                                 |
-| -------------------------------------------------- | ------------------------------------------------------ |
-| No name, ingredients or steps                      | `NAME_MISSING`, `INGREDIENTS_MISSING`, `STEPS_MISSING` |
-| Photographs that do not exist, repeated or missing | `PHOTOS_UNCLEAR`, and all photographs are linked       |
-| An uncertainty that points nowhere                 | It is kept for the whole recipe                        |
-| `[?]` in a text without an uncertainty             | An uncertainty is added                                |
-| A number that a pasted text does not contain       | An uncertainty is added                                |
+| Finding                                            | Result                                           |
+| -------------------------------------------------- | ------------------------------------------------ |
+| No name or ingredients                             | `NAME_MISSING`, `INGREDIENTS_MISSING`            |
+| No preparation steps                               | Nothing. The recipe is complete without them     |
+| Photographs that do not exist, repeated or missing | `PHOTOS_UNCLEAR`, and all photographs are linked |
+| An uncertainty that points nowhere                 | It is kept for the whole recipe                  |
+| `[?]` in a text without an uncertainty             | An uncertainty is added                          |
+| A number that a pasted text does not contain       | An uncertainty is added                          |
 
 The model names places as paths, such as `steps[1].text`. The API gives each group and line a
 lasting id and stores that instead, so an uncertainty stays with its line when lines are moved. It also names

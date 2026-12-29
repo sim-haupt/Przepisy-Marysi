@@ -266,19 +266,34 @@ test("says what is missing and goes there", async ({ page }) => {
   await expect(ingredient(page, 1)).toHaveAccessibleDescription(
     "Wpisz co najmniej jeden składnik.",
   );
-  await expect(step(page, 1)).toHaveAccessibleDescription(
-    "Opisz co najmniej jeden krok.",
-  );
   expect(await problems(page)).toEqual([]);
 
   await name.fill("Zupa");
-  await ingredient(page, 1).fill("woda");
   await saveButton(page).click();
-  await expect(step(page, 1)).toBeFocused();
+  await expect(ingredient(page, 1)).toBeFocused();
   // The focused field is not hidden behind the bars at the bottom.
-  const field = (await step(page, 1).boundingBox())!;
+  const field = (await ingredient(page, 1).boundingBox())!;
   const bar = (await saveButton(page).boundingBox())!;
   expect(field.y + field.height).toBeLessThanOrEqual(bar.y);
+});
+
+test("a recipe needs no preparation steps", async ({ page }) => {
+  const name = `Kompot ${word()}`;
+  await page.goto("/dodaj/recznie");
+  await fillRecipe(page, name, ["jabłka", "woda"]);
+  await step(page, 1).fill("");
+  await saveButton(page).click();
+  await expect(title(page, name)).toBeVisible();
+  await expect(section(page, "Składniki").getByText("jabłka")).toBeVisible();
+  await expect(section(page, "Sposób przygotowania")).toHaveCount(0);
+  expect(await problems(page)).toEqual([]);
+
+  // Steps can still be added later, and taken out again.
+  await page.getByRole("link", { name: "Edytuj" }).click();
+  await page.getByRole("button", { name: "Dodaj krok" }).click();
+  await step(page, 1).fill("Gotować.");
+  await saveButton(page).click();
+  await expect(section(page, "Sposób przygotowania").getByText("Gotować.")).toBeVisible();
 });
 
 test("an unfinished recipe survives a reload and a visit to another page", async ({

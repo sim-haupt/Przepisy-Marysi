@@ -346,6 +346,20 @@ test("a pasted text is put in order, and a lost connection loses nothing", async
   expect(await published(page, name)).toBe(1);
 });
 
+test("a recipe without preparation steps is saved as it is", async ({ page }) => {
+  test.slow();
+  const name = `Kompot ${word()}`;
+  const material = new Material();
+  await material.finds(found(name, { images: [], steps: [] }));
+  await readText(page, material);
+  await expect(title(page, "Sprawdź przepis")).toBeVisible(READING);
+  await expect(page.getByText(/Nie znaleziono/)).toHaveCount(0);
+  await writeNotes(page);
+  await button(page, "Zapisz przepis").click();
+  await expect(title(page, name)).toBeVisible();
+  expect(await published(page, name)).toBe(1);
+});
+
 test("a recipe that the cookbook has already is shown before saving", async ({
   page,
 }) => {

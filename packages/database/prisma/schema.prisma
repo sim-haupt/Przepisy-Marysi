@@ -19,7 +19,7 @@ datasource db {
 enum RecipeStatus {
   /// May be incomplete.
   DRAFT
-  /// Has a name, an ingredient and a preparation step. The database enforces this.
+  /// Has a name and an ingredient. The database enforces this.
   PUBLISHED
 
   @@map("recipe_status")

@@ -1,13 +1,12 @@
-import type { DraftProblem, Recognition, RecognitionDraft } from "@przepisy/shared";
-import { isTyped, missingParts } from "@/lib/import-review";
+import type { Recognition, RecognitionDraft } from "@przepisy/shared";
+import { isTyped, type MissingPart, missingParts } from "@/lib/import-review";
 import type { RecipeForm } from "@/lib/recipe-form";
 import { Icon } from "../../ui/icon";
 import { DOUBT_AREA } from "./doubt-note";
 
-const MISSING: Record<DraftProblem, string> = {
+const MISSING: Record<MissingPart, string> = {
   NAME_MISSING: "Nie znaleziono nazwy przepisu. Wpisz ją.",
   INGREDIENTS_MISSING: "Nie znaleziono składników. Wpisz je.",
-  STEPS_MISSING: "Nie znaleziono sposobu przygotowania. Wpisz go.",
   PHOTOS_UNCLEAR:
     "Nie wiadomo, które zdjęcia należą do tego przepisu. Niepotrzebne możesz usunąć na dole.",
 };

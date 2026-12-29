@@ -714,10 +714,22 @@ describe("a file that cannot be trusted", () => {
     }
   });
 
+  it("brings back a recipe without preparation steps", async () => {
+    const [path, soup] = dataOf(files, "Żurek");
+    const forged = forge(files, { [path]: json({ ...soup, steps: [] }) });
+    const { id, report } = await target.examine(await pack(forged));
+    expect(report.problems).toEqual([]);
+    await target.restore(id);
+    expect(await getRecipe(target.db.client, soup.id)).toMatchObject({
+      status: "PUBLISHED",
+      steps: [],
+    });
+  });
+
   it("refuses recipes that the cookbook could not contain", async () => {
     const [path, soup] = dataOf(files, "Żurek");
     for (const change of [
-      { steps: [] },
+      { ingredientGroups: [] },
       { name: "x".repeat(5000) },
       { id: "../../etc" },
       { personalNotes: "a\0b" },

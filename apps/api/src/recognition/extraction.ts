@@ -150,7 +150,6 @@ function readRecipe(recipe: ExtractedRecipe, source: Source): FoundRecipe | null
   if (!ingredientGroups.some((group) => group.ingredients.length > 0)) {
     problems.push("INGREDIENTS_MISSING");
   }
-  if (steps.length === 0) problems.push("STEPS_MISSING");
   const photos = readPhotoIndexes(recipe.sourceImageIndexes, source);
   if (!photos.areClear) problems.push("PHOTOS_UNCLEAR");
 

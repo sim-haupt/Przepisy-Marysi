@@ -247,11 +247,12 @@ it("points to everything that is missing or too long", () => {
     name: "Wpisz nazwę przepisu.",
     lines: {
       [empty.groups[0]!.ingredients[0]!.id]: "Wpisz co najmniej jeden składnik.",
-      [empty.steps[0]!.id]: "Opisz co najmniej jeden krok.",
     },
   });
   const form = formFromRecipe(saved);
   expect(findErrors(form)).toBeNull();
+  expect(findErrors({ ...form, steps: [] })).toBeNull();
+  expect(findErrors({ ...form, steps: [line("s", " ")] })).toBeNull();
   const long = {
     ...form,
     groups: [{ ...form.groups[0]!, ingredients: [line("a", "x".repeat(501))] }],

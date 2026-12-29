@@ -187,6 +187,11 @@ it("names a missing part until it is filled in", () => {
   expect(missingParts(without, start.form)).toEqual([]);
 });
 
+it("does not ask for steps, also in an older draft that misses them", () => {
+  const older = { ...content, steps: [], problems: ["STEPS_MISSING" as const] };
+  expect(missingParts(older, { ...start.form, steps: [] })).toEqual([]);
+});
+
 const whole: ReviewedPart = {
   form: start.form,
   open: content.uncertainties,
@@ -222,7 +227,7 @@ describe("splitting", () => {
   it("makes drafts that the API accepts, in which every place can be found", () => {
     const draft = toNewDraft(first, [content]);
     expect(importDraftContentSchema.parse(draft.content)).toEqual(draft.content);
-    expect(draft.content.problems).toEqual(["STEPS_MISSING"]);
+    expect(draft.content.problems).toEqual([]);
     // The tip went to the other recipe, but the doubt stays visible.
     expect(draft.content.uncertainties.map(({ part }) => part)).toEqual([
       "name",
