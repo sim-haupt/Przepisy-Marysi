@@ -199,6 +199,7 @@ first letter of the name.
 - On the photograph lie the heart in the upper right corner and the categories in the lower left one.
   They are tinted pills with an emoji. Tags are white pills without one, below the title. With many categories, the photograph
   grows, so that they never cover the heart.
+- In the form, the photograph of the dish has a bin in its upper right corner, with an undo.
 - The headings of its sections have no icons.
 - The pages of the original have no visible captions. Screen readers hear "Strona 1".
 - Ingredients lie in one white surface with fine lines between them, exactly as written. The amount is
