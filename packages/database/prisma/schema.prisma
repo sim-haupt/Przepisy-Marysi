@@ -500,3 +500,19 @@ model SetupToken {
 
   @@map("setup_token")
 }
+
+/// A new device that asks for access. The owner grants it with the link in an email.
+model AccessRequest {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  /// What the person entered. The device gets this name.
+  name              String
+  /// SHA-256 of the token in the cookie of the device. It becomes the session when access is granted.
+  deviceTokenHash   String    @unique @map("device_token_hash")
+  /// SHA-256 of the token in the email.
+  approvalTokenHash String    @unique @map("approval_token_hash")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(3)
+  grantedAt         DateTime? @map("granted_at") @db.Timestamptz(3)
+
+  @@map("access_request")
+}

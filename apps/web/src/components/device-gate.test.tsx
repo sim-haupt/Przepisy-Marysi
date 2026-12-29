@@ -21,7 +21,11 @@ let answer: () => Response;
 function renderGate(children = <p>Sernik</p>) {
   vi.stubGlobal(
     "fetch",
-    vi.fn(() => Promise.resolve().then(() => answer())),
+    vi.fn((url: string) =>
+      Promise.resolve().then(() =>
+        url.endsWith("/access-request") ? Response.json({ status: "none" }) : answer(),
+      ),
+    ),
   );
   const queryClient = createQueryClient();
   queryClient.setDefaultOptions({ queries: { retry: false } });
@@ -40,13 +44,13 @@ it("opens the cookbook on an authorized device", async () => {
   expect(await screen.findByText("Sernik")).toBeInTheDocument();
 });
 
-it("shows only the notice on any other device", async () => {
+it("shows only a way to ask for access on any other device", async () => {
   answer = rejected;
   renderGate();
   expect(await screen.findByText("To jest prywatna książka kucharska.")).toBeVisible();
-  expect(screen.getByText("Aby uzyskać dostęp, otwórz link aktywacyjny.")).toBeVisible();
+  expect(screen.getByLabelText("Twoje imię")).toBeVisible();
   expect(screen.queryByText("Sernik")).not.toBeInTheDocument();
-  expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  expect(screen.getAllByRole("button")).toHaveLength(1);
 });
 
 it("does not call a device unauthorized when the connection is lost", async () => {

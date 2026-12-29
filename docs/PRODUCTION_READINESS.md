@@ -94,7 +94,7 @@ About 5,000 invented recipes with 7,500 photographs in a separate database, on a
 | Repeated presses                | One recipe, one job, one image                                                   | `recipes.test`, `dish-images.test` |
 | API killed during a recognition | Tried with `kill -9`: the reading was finished about four minutes later          | By hand, `recognition.test`        |
 | Database stopped                | 503 at once, and the same process goes on when the database is back              | By hand                            |
-| Access revoked                  | Private notice. **Drafts on the device are deleted**, by decision                | `device-access.spec`               |
+| Access revoked                  | Page that asks for access. **Drafts on the device are deleted**, by decision     | `device-access.spec`               |
 | Page reloaded during editing    | The form is back                                                                 | `recipe-form.spec`                 |
 | Storage of the device full      | Warning in the form, and the recipe can still be saved                           | `recipe-form.spec`, `offline.spec` |
 | Conflicting changes             | The user chooses. Nothing is overwritten without a question                      | `recipe-form.spec`, `offline.spec` |
@@ -139,11 +139,11 @@ whole suite.
 - A bucket at another provider for the nightly backup, with its own keys
 
 **External configuration**, with the steps in [DEPLOYMENT.md](DEPLOYMENT.md): PostgreSQL with backups of its volume, private bucket, API
-service, Vercel project, DNS, nightly backup, and the setup link for the first device.
+service, Vercel project, DNS, nightly backup, and the Resend account for requests for access.
 
 **Tests with real devices**, with the iPhone or Android phone and the tablet that will be used:
 
-1. Setup link from the messenger to the everyday browser, and the icon on the home screen
+1. Asking for access in the everyday browser with a real email, and the icon on the home screen
 2. Camera and gallery, with a real HEIC photograph over mobile data
 3. Alarm of a timer, a real Polish voice, "Nie wygaszaj ekranu" for ten minutes
 4. Flight mode after a day, saving a new recipe in it, and connecting again

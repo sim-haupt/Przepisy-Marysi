@@ -23,6 +23,8 @@ LooseFile (names of files in the storage without an image)
 
 AuthorizedDevice ─┬─ DeviceSession
                   └─ SetupToken
+
+AccessRequest (becomes a device when it is granted)
 ```
 
 Three tables were not in the brief:
@@ -77,7 +79,7 @@ Prisma call would forget.
 - Input is expected as the Zod schemas in `packages/shared` return it. Routes validate it.
 - Expected failures have their own classes in `errors.ts`, such as `VersionConflictError`.
 
-`devices.ts` does the same for setup links, sessions and revoking. Tokens leave it only as
+`devices.ts` does the same for setup links, requests for access, sessions and revoking. Tokens leave it only as
 return values, and only their hashes are stored.
 
 `imports.ts` holds the queue of recognition jobs. A job is written only by the process whose claim
@@ -151,6 +153,7 @@ and is meant for offline copies.
 | `recognition_jobs`        | Pasted text, claims, retries and the request to OpenAI of an import job             |
 | `import_review`           | The review of a draft, closed jobs, `REPLACED`, ids for uncertainties               |
 | `dish_images`             | Claims, retries, prompt version and the decision about a generated photograph       |
+| `access_requests`         | Devices that ask for access and wait for an answer                                  |
 
 - `pnpm db:deploy` applies missing migrations. It never resets anything.
 - `pnpm db:migrate --name <name>` creates a migration after a schema change. Read the

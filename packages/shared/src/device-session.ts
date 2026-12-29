@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineEndpoint } from "./contract";
 
-/** 32 random bytes in base64url: the form of every setup and session token. */
+/** 32 random bytes in base64url: the form of every token here. */
 export const deviceTokenSchema = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 
 /**
@@ -30,4 +30,44 @@ export const activateDeviceEndpoint = defineEndpoint({
   path: "/device-session",
   body: z.object({ token: deviceTokenSchema }),
   response: deviceSessionResponseSchema,
+});
+
+/** The page that the link in the email to the owner opens. The token follows after "#", too. */
+export const GRANT_PATH = "/dostep";
+
+/** Without line breaks, because the name goes into an email. */
+export const accessNameSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(60)
+  .regex(/^\P{Cc}+$/u);
+
+const waitingSchema = z.object({ status: z.literal("waiting"), name: z.string() });
+
+/** Asks the owner for access by email. The device gets its cookie now and access later. */
+export const requestAccessEndpoint = defineEndpoint({
+  method: "POST",
+  path: "/access-request",
+  body: z.object({ name: accessNameSchema }),
+  response: waitingSchema,
+});
+
+/** What has become of the request of this device. */
+export const accessRequestEndpoint = defineEndpoint({
+  method: "GET",
+  path: "/access-request",
+  response: z.discriminatedUnion("status", [
+    z.object({ status: z.literal("none") }),
+    waitingSchema,
+    z.object({ status: z.literal("granted") }),
+  ]),
+});
+
+/** Used by the owner, whose own device needs no access: the token from the email is enough. */
+export const grantAccessEndpoint = defineEndpoint({
+  method: "POST",
+  path: "/access-request/grant",
+  body: z.object({ token: deviceTokenSchema }),
+  response: z.object({ name: z.string() }),
 });

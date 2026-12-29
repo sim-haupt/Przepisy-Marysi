@@ -28,8 +28,8 @@ pnpm dev
 The web app runs at http://localhost:3000 and the API at http://localhost:4000. The API's
 state is at http://localhost:4000/health.
 
-The cookbook opens only on authorized devices. While `pnpm dev` runs, create a setup link and
-open it in your browser:
+The cookbook opens only on authorized devices. While `pnpm dev` runs, ask for access in the browser and
+open the link that the API writes into its log. Or create a setup link and open it in your browser:
 
 ```bash
 pnpm devices link --name "My computer"

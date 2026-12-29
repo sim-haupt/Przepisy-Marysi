@@ -9,6 +9,12 @@ export const errorCodeSchema = z.enum([
   "BAD_REQUEST",
   "DEVICE_NOT_AUTHORIZED",
   "SETUP_LINK_INVALID",
+  /** The link in the email is unknown or older than a week. */
+  "GRANT_LINK_INVALID",
+  /** The API has no address of the owner or no key for sending email. */
+  "ACCESS_REQUESTS_UNAVAILABLE",
+  /** The email service did not accept the message. */
+  "EMAIL_NOT_SENT",
   "FORBIDDEN",
   "NOT_FOUND",
   "VERSION_CONFLICT",

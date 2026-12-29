@@ -5,6 +5,7 @@ import { createRestorationService } from "./backup/restoration-service";
 import { createDishImageService } from "./dish-images/dish-image-service";
 import { createDishPainter } from "./dish-images/dish-painter";
 import { type Env, loadEnv } from "./env";
+import { type AccessEmail, createAccessEmail } from "./lib/access-email";
 import { loggerOptions } from "./lib/logger";
 import { maintain } from "./maintenance";
 import { createPhotoService } from "./photos/photo-service";
@@ -61,6 +62,15 @@ const restoration = createRestorationService({
   maxPhotoBytes: env.MAX_PHOTO_MEGABYTES * 1024 ** 2,
   onError: (err) => app.log.error({ err }, "restoring a backup failed"),
 });
+const sendAccessEmail =
+  createAccessEmail(env) ??
+  // On the computer of a developer, the link in the log replaces the email.
+  (env.NODE_ENV === "development"
+    ? (email: AccessEmail) => {
+        app.log.info(email, "no email is sent in development");
+        return Promise.resolve();
+      }
+    : undefined);
 const app = await buildApp({
   env,
   database,
@@ -68,6 +78,7 @@ const app = await buildApp({
   restoration,
   recognition,
   dishImages,
+  sendAccessEmail,
   logger: loggerOptions(env),
 });
 app.addHook("onClose", async () => {
@@ -103,6 +114,11 @@ try {
   void cleanUp();
   recognition?.run(app.log);
   dishImages?.run(app.log);
+  if (!sendAccessEmail) {
+    app.log.warn(
+      "ADMIN_EMAIL or RESEND_API_KEY is not set, so nobody can ask for access",
+    );
+  }
   if (!OPENAI_API_KEY) {
     app.log.warn("OPENAI_API_KEY is not set, so AI cannot read recipes or make images");
   }

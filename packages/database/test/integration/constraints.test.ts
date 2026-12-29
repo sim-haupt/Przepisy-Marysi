@@ -270,6 +270,21 @@ describe("imports", () => {
 });
 
 describe("devices", () => {
+  it("store only hashes of the tokens of a request for access", async () => {
+    const request = {
+      name: "Maria",
+      deviceTokenHash: sha256("c"),
+      approvalTokenHash: sha256("d"),
+      expiresAt: new Date(Date.now() + 60_000),
+    };
+    const create = (change: object) =>
+      db.client.accessRequest.create({ data: { ...request, ...change } });
+    await expect(create({ deviceTokenHash: "secret" })).rejects.toThrow("hashes_valid");
+    await expect(create({ approvalTokenHash: "secret" })).rejects.toThrow("hashes_valid");
+    await expect(create({ name: " " })).rejects.toThrow("access_request_name_not_blank");
+    await create({});
+  });
+
   it("store only hashes of tokens, and lose their sessions when deleted", async () => {
     const { id: deviceId } = await db.client.authorizedDevice.create({
       data: { name: "Tablet testowy" },

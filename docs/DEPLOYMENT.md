@@ -55,6 +55,8 @@ S3_BUCKET=${{Bucket.BUCKET}}
 S3_ACCESS_KEY_ID=${{Bucket.ACCESS_KEY_ID}}
 S3_SECRET_ACCESS_KEY=${{Bucket.SECRET_ACCESS_KEY}}
 OPENAI_API_KEY=          # see step 4
+ADMIN_EMAIL=             # see step 5
+RESEND_API_KEY=          # see step 5
 RAILWAY_DEPLOYMENT_DRAINING_SECONDS=30
 ```
 
@@ -98,9 +100,17 @@ pnpm evaluate:recognition    # reads invented pages and compares, see RECOGNITIO
 pnpm evaluate:dish-images    # makes a few photographs, see DISH_IMAGES.md
 ```
 
-## 5. The first device
+## 5. Access for devices
 
-Install the [command line tool of Railway](https://docs.railway.com/cli), then open a shell in the running API:
+1. Create a free account at [resend.com](https://resend.com) **with the email address that shall get the requests**.
+   Without a domain of your own, Resend delivers only to this address.
+2. Under **API Keys**, create a key with the permission "Sending access".
+3. In Railway, set `ADMIN_EMAIL` to that address and `RESEND_API_KEY` to the key, and deploy.
+4. Open the cookbook **in the browser that will be used every day**, not inside a messenger, enter a name and press
+   "Poproś o dostęp". Open the link in the email and press "Zezwól na dostęp". If no email comes, look into the spam
+   folder and into the log of the API.
+
+**Without email**, a setup link does the same. Install the [command line tool of Railway](https://docs.railway.com/cli), then open a shell in the running API:
 
 ```sh
 railway login
@@ -109,8 +119,7 @@ railway ssh
 pnpm devices link --name "Telefon mamy"   # in that shell
 ```
 
-It prints a link that works once, within an hour. Open it **in the browser that will be used every day**, not
-inside a messenger, and press "Otwórz książkę". [AUTHORIZATION.md](AUTHORIZATION.md) describes lost devices and
+It prints a link that works once, within an hour. Open it on the device and press "Otwórz książkę". [AUTHORIZATION.md](AUTHORIZATION.md) describes lost devices and
 home screen icons. Never put this command into a deployment, because its output would be stored in a log.
 
 ## 6. Backups
@@ -122,8 +131,8 @@ home screen icons. Never put this command into a deployment, because its output 
 
 These could not be checked before:
 
-- [ ] `https://<web>/api/health` answers, and an unauthorized browser sees only the private notice
-- [ ] The setup link works on the real phone. The next day, the book still opens
+- [ ] `https://<web>/api/health` answers, and an unauthorized browser can only ask for access
+- [ ] A request from the real phone arrives as an email, and the link in it opens the book there. The next day, the book still opens
 - [ ] A photograph taken with the camera and one from the gallery (HEIC) arrive, also over mobile data
 - [ ] A photographed recipe is read, and the result is good enough
 - [ ] The response of `/api/recipes` has `cache-control: no-store` and never `x-vercel-cache: HIT`

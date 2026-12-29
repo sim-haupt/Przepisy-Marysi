@@ -7,11 +7,13 @@ import Fastify, { type FastifyInstance, type FastifyServerOptions } from "fastif
 import type { RestorationService } from "./backup/restoration-service";
 import type { DishImageService } from "./dish-images/dish-image-service";
 import type { Env } from "./env";
+import type { SendAccessEmail } from "./lib/access-email";
 import { protectRoutes } from "./plugins/device-access";
 import { handleErrors } from "./plugins/error-handler";
 import { useZodSchemas } from "./plugins/validation";
 import type { PhotoService } from "./photos/photo-service";
 import type { RecognitionService } from "./recognition/recognition-service";
+import { accessRequestRoutes } from "./routes/access-requests";
 import { backupRoutes } from "./routes/backup";
 import { deviceSessionRoutes } from "./routes/device-session";
 import { dishImageRoutes } from "./routes/dish-images";
@@ -32,6 +34,8 @@ export interface AppOptions {
   recognition?: RecognitionService | undefined;
   /** Missing without a key for OpenAI, too. */
   dishImages?: DishImageService | undefined;
+  /** Missing without the settings for email. Setup links work without it. */
+  sendAccessEmail?: SendAccessEmail | undefined;
   /** Missing only in tests of other parts. */
   restoration?: RestorationService | undefined;
   logger: FastifyServerOptions["logger"];
@@ -73,6 +77,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
 
   healthRoutes(app, options.database);
   deviceSessionRoutes(app, options);
+  accessRequestRoutes(app, options);
   recipeRoutes(app, options.database);
   trashRoutes(app, options.database);
   labelRoutes(app, options.database);

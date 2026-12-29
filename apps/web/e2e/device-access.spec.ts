@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { FAKE_OPENAI } from "../playwright.config";
 import { createSetupLink, revoke } from "./fixtures";
 
 // These tests start in a browser that is not authorized.
@@ -8,11 +9,13 @@ const notice = (page: Page) =>
   page.getByRole("heading", { name: "To jest prywatna książka kucharska." });
 const openBook = (page: Page) => page.getByRole("button", { name: "Otwórz książkę" });
 
-test("a device without access sees only the private notice", async ({ page }) => {
+test("a device without access can only ask for access", async ({ page }) => {
   await page.goto("/");
   await expect(notice(page)).toBeVisible();
   await expect(page.locator("main")).toHaveText(
-    "To jest prywatna książka kucharska.Aby uzyskać dostęp, otwórz link aktywacyjny.",
+    "To jest prywatna książka kucharska." +
+      "Wpisz swoje imię i poproś o dostęp. Na tym urządzeniu wystarczy zrobić to raz." +
+      "Twoje imięPoproś o dostęp",
   );
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
@@ -80,4 +83,65 @@ test("a damaged link asks for a new one", async ({ page }) => {
     page.getByRole("heading", { name: "Ten link już nie działa" }),
   ).toBeVisible();
   await expect(page.getByText("Poproś o nowy link aktywacyjny.")).toBeVisible();
+});
+
+test("the owner grants access from the email, and the cookbook opens by itself", async ({
+  page,
+  browser,
+}, { project }) => {
+  const name = `asking ${project.name}`;
+  const violations = async (on: Page) =>
+    (await new AxeBuilder({ page: on }).analyze()).violations;
+
+  await page.goto("/");
+  await page.getByLabel("Twoje imię").fill(`E2E ${name}`);
+  await page.getByRole("button", { name: "Poproś o dostęp" }).click();
+  const waiting = page.getByRole("heading", { name: "Prośba o dostęp została wysłana." });
+  await expect(waiting).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+  // Coming back later does not start again.
+  await page.reload();
+  await expect(waiting).toBeVisible();
+  expect((await page.request.get("/api/recipes")).status()).toBe(401);
+
+  const emails = (await (await page.request.get(`${FAKE_OPENAI}/emails`)).json()) as {
+    to: string[];
+    subject: string;
+    text: string;
+  }[];
+  const email = emails.findLast(({ subject }) => subject.endsWith(`E2E ${name}`))!;
+  expect(email.to).toEqual(["owner@example.com"]);
+
+  const ownersBrowser = await browser.newContext();
+  const owner = await ownersBrowser.newPage();
+  await owner.goto(/https?:\S+/.exec(email.text)![0]);
+  await expect(owner).toHaveURL("/dostep");
+  const allow = owner.getByRole("button", { name: "Zezwól na dostęp" });
+  await expect(allow).toBeVisible();
+  expect(await violations(owner)).toEqual([]);
+  // Opening the link alone, as mail programs do, grants nothing.
+  expect((await page.request.get("/api/recipes")).status()).toBe(401);
+  await allow.click();
+  await expect(
+    owner.getByRole("heading", { name: "Dostęp został przyznany." }),
+  ).toBeVisible();
+  await owner.goto("/");
+  await expect(notice(owner)).toBeVisible();
+  await ownersBrowser.close();
+
+  await expect(page.getByRole("combobox")).toBeVisible({ timeout: 20_000 });
+  // The next visit opens the cookbook at once.
+  await page.goto("/ulubione");
+  await expect(page.getByRole("heading", { name: "Ulubione" })).toBeVisible();
+
+  revoke(name);
+  await page.reload();
+  await expect(notice(page)).toBeVisible();
+});
+
+test("a damaged link from an email grants nothing", async ({ page }) => {
+  await page.goto("/dostep#abc");
+  await expect(
+    page.getByRole("heading", { name: "Ten link już nie działa" }),
+  ).toBeVisible();
 });

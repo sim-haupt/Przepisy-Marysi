@@ -25,6 +25,7 @@ Update this file at the end of every phase.
 | 17    | Backup and restoration                                                                         | Done  |
 | 18    | Two colour themes and a refined look from new mockups                                          | Done  |
 | 19    | Production-readiness audit and deployment documents                                            | Done  |
+| 20    | Asking for access by email                                                                     | Done  |
 
 All planned phases are done. The app is not deployed. [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md) says what is
 proven, what is not, and what remains.
@@ -793,3 +794,26 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
 ### Removed
 
 - `Select`, which no page used, and exports that nothing imported
+
+## Phase 20: asking for access by email (2026-12-29)
+
+### Built
+
+- The first page of a device without access asks for a name and sends a request to the owner
+- An email with a link, through Resend, and the page `/dostep` that grants access with one button
+- The waiting page opens the cookbook by itself. Access lasts as before, 365 days from the last use
+- Limits against strangers, and a migration for the table `access_request`
+
+Setup links and `pnpm devices` work as before.
+
+### Verified
+
+- 550 unit tests, 341 integration tests, formatting, lint, types and both builds
+- The end-to-end tests in Chromium: 223 passed in the complete run. One test of photographs, `nobody else can open a photograph`,
+  timed out there while saving, which also kept the 2 backup tests from starting. Run again on their own, it passed 8 times in a row
+  and the backup tests passed
+
+### Not verified
+
+- A real email through Resend, which needs the key of the owner. The tests use a stand-in for it
+- Railway, Vercel and real phones

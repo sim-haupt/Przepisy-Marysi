@@ -11,31 +11,34 @@ and does not start.
 
 ## API (Railway)
 
-| Variable                  | Required | Default                  | In production                                                                                                            |
-| ------------------------- | -------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| `NODE_ENV`                | yes      | `production`             | `production`. Turns on the secure cookie and demands `https://`                                                          |
-| `DATABASE_URL`            | yes      |                          | Reference to the PostgreSQL service: `${{Postgres.DATABASE_URL}}`. **Secret**                                            |
-| `WEB_ORIGIN`              | yes      |                          | Address of the web app, such as `https://cookbook.example`, without a slash at the end. Several are separated by commas  |
-| `S3_ENDPOINT`             | yes      |                          | `ENDPOINT` of the bucket, with `https://`                                                                                |
-| `S3_REGION`               | no       | `auto`                   | `REGION` of the bucket                                                                                                   |
-| `S3_BUCKET`               | yes      |                          | `BUCKET` of the bucket. Not `RAILWAY_BUCKET_NAME`, which is another name                                                 |
-| `S3_ACCESS_KEY_ID`        | yes      |                          | `ACCESS_KEY_ID` of the bucket. **Secret**                                                                                |
-| `S3_SECRET_ACCESS_KEY`    | yes      |                          | `SECRET_ACCESS_KEY` of the bucket. **Secret**                                                                            |
-| `S3_FORCE_PATH_STYLE`     | no       | `false`                  | `false` for Railway, unless the Credentials tab of the bucket says "path style"                                          |
-| `OPENAI_API_KEY`          | no       |                          | Key of an OpenAI project. **Secret**. Without it, everything works except reading recipes and making images              |
-| `OPENAI_MODEL`            | no       | `gpt-6.3-astra`          | Reads recipes. Compare with `pnpm evaluate:recognition --model <name>` before changing it                                |
-| `OPENAI_REASONING_EFFORT` | no       | `medium`                 | `none`, `low`, `medium`, `high`, `xhigh` or `max`                                                                        |
-| `OPENAI_IMAGE_MODEL`      | no       | `gpt-image-2.6-sunburst` | Makes photographs of dishes                                                                                              |
-| `OPENAI_IMAGE_QUALITY`    | no       | `medium`                 | `auto`, `low`, `medium`, `high`, `xhigh` or `max`                                                                        |
-| `MAX_PHOTO_MEGABYTES`     | no       | `30`                     | Largest photograph                                                                                                       |
-| `MAX_PHOTO_MEGAPIXELS`    | no       | `64`                     | Needs up to 4 bytes of memory for each pixel                                                                             |
-| `MAX_BACKUP_GIGABYTES`    | no       | `10`                     | Largest backup to restore. It lies on the disk of the API meanwhile. On a small plan, set it below the size of that disk |
-| `LOG_LEVEL`               | no       | `info`                   | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent`                                                           |
-| `HOST`, `PORT`            | no       | `0.0.0.0`, `4000`        | Leave them out. Railway sets `PORT`                                                                                      |
+| Variable                  | Required | Default                                   | In production                                                                                                            |
+| ------------------------- | -------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `NODE_ENV`                | yes      | `production`                              | `production`. Turns on the secure cookie and demands `https://`                                                          |
+| `DATABASE_URL`            | yes      |                                           | Reference to the PostgreSQL service: `${{Postgres.DATABASE_URL}}`. **Secret**                                            |
+| `WEB_ORIGIN`              | yes      |                                           | Address of the web app, such as `https://cookbook.example`, without a slash at the end. Several are separated by commas  |
+| `ADMIN_EMAIL`             | no       |                                           | Gets the requests for access. Without a verified domain, it must be the address of the Resend account                    |
+| `RESEND_API_KEY`          | no       |                                           | Key of resend.com for sending these emails. **Secret**. Without both, only setup links give access                       |
+| `EMAIL_FROM`              | no       | `Przepisy Marysi <onboarding@resend.dev>` | Another sender needs a domain that is verified in Resend                                                                 |
+| `S3_ENDPOINT`             | yes      |                                           | `ENDPOINT` of the bucket, with `https://`                                                                                |
+| `S3_REGION`               | no       | `auto`                                    | `REGION` of the bucket                                                                                                   |
+| `S3_BUCKET`               | yes      |                                           | `BUCKET` of the bucket. Not `RAILWAY_BUCKET_NAME`, which is another name                                                 |
+| `S3_ACCESS_KEY_ID`        | yes      |                                           | `ACCESS_KEY_ID` of the bucket. **Secret**                                                                                |
+| `S3_SECRET_ACCESS_KEY`    | yes      |                                           | `SECRET_ACCESS_KEY` of the bucket. **Secret**                                                                            |
+| `S3_FORCE_PATH_STYLE`     | no       | `false`                                   | `false` for Railway, unless the Credentials tab of the bucket says "path style"                                          |
+| `OPENAI_API_KEY`          | no       |                                           | Key of an OpenAI project. **Secret**. Without it, everything works except reading recipes and making images              |
+| `OPENAI_MODEL`            | no       | `gpt-6.3-astra`                           | Reads recipes. Compare with `pnpm evaluate:recognition --model <name>` before changing it                                |
+| `OPENAI_REASONING_EFFORT` | no       | `medium`                                  | `none`, `low`, `medium`, `high`, `xhigh` or `max`                                                                        |
+| `OPENAI_IMAGE_MODEL`      | no       | `gpt-image-2.6-sunburst`                  | Makes photographs of dishes                                                                                              |
+| `OPENAI_IMAGE_QUALITY`    | no       | `medium`                                  | `auto`, `low`, `medium`, `high`, `xhigh` or `max`                                                                        |
+| `MAX_PHOTO_MEGABYTES`     | no       | `30`                                      | Largest photograph                                                                                                       |
+| `MAX_PHOTO_MEGAPIXELS`    | no       | `64`                                      | Needs up to 4 bytes of memory for each pixel                                                                             |
+| `MAX_BACKUP_GIGABYTES`    | no       | `10`                                      | Largest backup to restore. It lies on the disk of the API meanwhile. On a small plan, set it below the size of that disk |
+| `LOG_LEVEL`               | no       | `info`                                    | `fatal`, `error`, `warn`, `info`, `debug`, `trace` or `silent`                                                           |
+| `HOST`, `PORT`            | no       | `0.0.0.0`, `4000`                         | Leave them out. Railway sets `PORT`                                                                                      |
 
 Railway itself reads `RAILWAY_DEPLOYMENT_DRAINING_SECONDS`. Set it to `30`, see [DEPLOYMENT.md](DEPLOYMENT.md#2-the-api).
 
-`OPENAI_BASE_URL` leads to a stand-in for OpenAI in tests. The API refuses to start with it in production.
+`OPENAI_BASE_URL` and `RESEND_BASE_URL` lead to stand-ins in tests. The API refuses to start with them in production.
 
 ## Web app (Vercel)
 
@@ -60,6 +63,7 @@ variable that begins with `NEXT_PUBLIC_`**: it would become part of the public p
 | Secret           | How                                                                                                                                          |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | OpenAI key       | Create a new key, set it in Railway, wait for the deployment, delete the old key                                                             |
+| Resend key       | The same way, at resend.com                                                                                                                  |
 | Keys of a bucket | "Regenerate" in the Credentials tab of the bucket. The old secret stops at once, so photographs are missing until the API has started again  |
 | Database         | Change the password of the PostgreSQL service in Railway, then deploy the API again                                                          |
 | Devices          | `pnpm devices revoke <id>` or `revoke-all`, see [AUTHORIZATION.md](AUTHORIZATION.md). There is no signing key: each device has its own token |

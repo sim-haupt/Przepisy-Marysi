@@ -4,13 +4,13 @@ import type { ReactNode } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import { isNotAuthorized, useDeviceSession } from "@/lib/device-session";
 import { OpeningMessage } from "./opening-message";
-import { PrivateNotice } from "./private-notice";
+import { RequestAccess } from "./request-access";
 import { Button } from "./ui/button";
 import { ErrorMessage } from "./ui/feedback";
 import { StandalonePage } from "./ui/page";
 
 /**
- * Shows the cookbook on an authorized device and a short notice on any other. This is only
+ * Shows the cookbook on an authorized device and a way to ask for access on any other. This is only
  * about what is on the screen: the API protects the recipes themselves.
  */
 export function DeviceGate({ children }: { children: ReactNode }) {
@@ -19,7 +19,7 @@ export function DeviceGate({ children }: { children: ReactNode }) {
   if (isNotAuthorized(error))
     return (
       <StandalonePage>
-        <PrivateNotice />
+        <RequestAccess />
       </StandalonePage>
     );
   // Once open, the cookbook stays open while the connection is lost.

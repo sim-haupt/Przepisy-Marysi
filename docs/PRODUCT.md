@@ -79,7 +79,7 @@ All of these are on the page of the recipe. There is no separate cooking mode.
 
 - Backup and restoration
 - 30-day trash
-- Private device authorization
+- Private device authorization: a new device asks for access, and the owner grants it from an email
 
 ## Explicitly excluded
 

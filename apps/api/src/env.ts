@@ -40,6 +40,13 @@ const envSchema = z
       .string()
       .transform((value) => value.split(",").map((origin) => origin.trim()))
       .pipe(z.array(originSchema).min(1)),
+    /** Who gets the requests for access. Without it and the key, only setup links work. */
+    ADMIN_EMAIL: z.email().optional(),
+    /** Key of resend.com, which sends the emails. */
+    RESEND_API_KEY: z.string().optional(),
+    EMAIL_FROM: z.string().default("Przepisy Marysi <onboarding@resend.dev>"),
+    /** Only for tests, which run a stand-in on this computer. */
+    RESEND_BASE_URL: z.url({ protocol: /^https?$/ }).default("https://api.resend.com"),
     S3_ENDPOINT: z.url({ protocol: /^https?$/ }),
     S3_REGION: z.string().default("auto"),
     S3_BUCKET: z.string(),
@@ -63,6 +70,11 @@ const envSchema = z
     ({ NODE_ENV, S3_ENDPOINT }) =>
       NODE_ENV !== "production" || S3_ENDPOINT.startsWith("https://"),
     { path: ["S3_ENDPOINT"], message: "Must use https:// when NODE_ENV is production" },
+  )
+  .refine(
+    ({ NODE_ENV, RESEND_BASE_URL }) =>
+      NODE_ENV !== "production" || RESEND_BASE_URL === "https://api.resend.com",
+    { path: ["RESEND_BASE_URL"], message: "Must not be set when NODE_ENV is production" },
   )
   .refine(
     ({ NODE_ENV, OPENAI_BASE_URL }) => NODE_ENV !== "production" || !OPENAI_BASE_URL,

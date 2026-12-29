@@ -6,6 +6,10 @@ const MESSAGES: Record<ApiErrorCode, string> = {
   BAD_REQUEST: "Coś poszło nie tak. Spróbuj ponownie.",
   DEVICE_NOT_AUTHORIZED: "To urządzenie nie ma dostępu do książki kucharskiej.",
   SETUP_LINK_INVALID: "Ten link już nie działa. Poproś o nowy link aktywacyjny.",
+  GRANT_LINK_INVALID: "Ten link już nie działa. Użyj linku z najnowszej wiadomości.",
+  ACCESS_REQUESTS_UNAVAILABLE:
+    "Nie można jeszcze stąd poprosić o dostęp. Skontaktuj się z osobą, która opiekuje się książką.",
+  EMAIL_NOT_SENT: "Nie udało się wysłać prośby. Spróbuj ponownie za chwilę.",
   FORBIDDEN: "Coś poszło nie tak. Spróbuj ponownie.",
   NOT_FOUND: "Nie znaleziono tego, czego szukasz.",
   VERSION_CONFLICT: "Ten przepis zmienił się w międzyczasie. Otwórz go jeszcze raz.",

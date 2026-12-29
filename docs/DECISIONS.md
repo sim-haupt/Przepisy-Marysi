@@ -587,3 +587,10 @@ pages. The app never puts text from users into HTML, so the policy is a second l
 
 2026-12-28. Addresses are logged without what follows the "?", and Prisma uses its short messages, because the long ones can repeat
 the values of a query.
+
+## 100: New devices ask for access, and the owner grants it from an email
+
+2026-12-29. Wanted by the owner, in place of a shared name and password that was planned for an hour. The device gets its token when it
+asks and the token starts to work when the request is granted, so an answer that gets lost cannot lock the device out. The page behind
+the link waits for a button, because mail programs open links to check them. Resend was chosen because Railway blocks SMTP on small
+plans, and because it can write to the owner without a domain. Setup links stay as the way in when email does not work.

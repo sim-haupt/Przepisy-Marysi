@@ -5,7 +5,7 @@ const isCI = Boolean(process.env.CI);
 // Set this when the browser is installed outside Playwright's own folder.
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined;
 
-/** A stand-in for OpenAI, so that no test costs money or sends anything away. */
+/** A stand-in for OpenAI and for the email service, so that no test costs money or sends anything away. */
 export const FAKE_OPENAI = "http://localhost:4010";
 
 const DESIGN_SYSTEM = "**/design-system.spec.ts";
@@ -65,6 +65,9 @@ export default defineConfig({
       url: "http://localhost:4000/health",
       reuseExistingServer: false,
       env: {
+        ADMIN_EMAIL: "owner@example.com",
+        RESEND_API_KEY: "e2e",
+        RESEND_BASE_URL: FAKE_OPENAI,
         OPENAI_API_KEY: "e2e",
         OPENAI_BASE_URL: FAKE_OPENAI,
         OPENAI_MODEL: "e2e",

@@ -1,7 +1,36 @@
 # Device authorization
 
-The cookbook has no login. A phone or tablet is authorized once with a setup link and then
-simply opens. Every other device sees a short notice in Polish and nothing else.
+The cookbook has no password. A new phone or tablet asks for access once, the owner grants it with a
+link in an email, and from then on the cookbook simply opens. Every other device sees only the page
+that asks for access.
+
+## Asking for access
+
+1. The person enters a name and presses "Poproś o dostęp".
+2. The owner (`ADMIN_EMAIL`) gets an email with the name and a link, opens it on any device, and presses
+   "Zezwól na dostęp". Ignoring the email refuses the request.
+3. The waiting page asks every 10 seconds and opens the cookbook by itself. It can also be closed and opened
+   again later, in the same browser.
+
+The emails are sent through [Resend](https://resend.com), because Railway
+[blocks SMTP](https://docs.railway.com/networking/outbound-networking) on its smaller plans. Without a domain
+of your own, Resend delivers
+[only to the address of the Resend account](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain),
+which is enough here: register it with `ADMIN_EMAIL`. With `pnpm dev` and no key, the link appears in the log
+of the API instead.
+
+How it works:
+
+- The device gets its session token in the cookie as soon as it asks. The API accepts the token only after the
+  request was granted, so no second secret has to reach the device.
+- The link carries another random token, after `#` as in a setup link. The database stores hashes of both.
+- **Whoever has the link can grant access**, so do not forward the email. It passes through Resend, which can
+  keep a copy.
+- A link works for 7 days. Asking again replaces the earlier request and its link. A link that was used does not
+  let a revoked device in again.
+- The name is only what somebody typed. When in doubt, ask the person before pressing the button.
+- Strangers cannot fill the mailbox: at most 20 requests of the last 24 hours can wait, and 10 a minute for each
+  network address. When 20 wait, nobody else can ask until the next day, and a setup link still works.
 
 ## Managing devices
 
@@ -10,12 +39,12 @@ address in `WEB_ORIGIN`.
 
 | Command                             | What it does                                    |
 | ----------------------------------- | ----------------------------------------------- |
-| `pnpm devices link --name "Tablet"` | Prints a setup link for one device              |
+| `pnpm devices link --name "Tablet"` | Prints a setup link, the way in without email   |
 | `pnpm devices list`                 | Lists all devices with their ids and state      |
 | `pnpm devices revoke <id>`          | Ends the access of one device                   |
-| `pnpm devices revoke-all`           | Ends the access of all devices and unused links |
+| `pnpm devices revoke-all`           | Ends all access, unused links and open requests |
 
-To authorize a device:
+To authorize a device without an email:
 
 1. Create a link and send it to the device. It works once, within an hour.
 2. Open it in the browser that will be used every day, and press "Otwórz książkę".
@@ -24,9 +53,9 @@ Things to know:
 
 - Messaging apps often open links in a small browser of their own, which has its own
   cookies. The access would then belong to that app. Copy the link into the normal browser.
-- A home screen icon can have separate cookies as well, depending on the device. If it shows
-  the private notice, copy a second link into it or open the cookbook in the browser.
-- Deleting the browser's data ends the access on that device. Create a new link.
+- A home screen icon can have separate cookies as well, depending on the device. If it asks
+  for access, ask once more there or open the cookbook in the browser.
+- Deleting the browser's data ends the access on that device. Ask for access again.
 - Revoke a lost device at once.
 
 **In production**, run the command in a shell of the Railway API service (`railway ssh`),
@@ -112,11 +141,11 @@ cookie:
 2. **Device.** The session is looked up for each request, so revoking works at once. An
    unauthorized device gets 401, also for addresses that do not exist.
 3. **Rate.** 600 requests a minute for a device. 120 a minute for each network address
-   without access, and 20 attempts to redeem a link.
+   without access, 20 attempts to redeem a link of either kind, and 10 requests for access.
 
 **New routes are closed by default.** Endpoints for photographs and AI need no code of their
 own for this. A route is open only with `config: { access: "public" }`. Today that is
-`/health` and the redemption of setup links.
+`/health`, the redemption of setup links, and the three routes of `/access-request`.
 
 Photographs have no public address. The API reads them from the private storage and sends them
 itself, after the same check. The browser may keep the smaller copies for an hour
@@ -140,7 +169,7 @@ what to show:
 | Answer to `GET /device-session`  | On screen                                                                              |
 | -------------------------------- | -------------------------------------------------------------------------------------- |
 | 200                              | The cookbook                                                                           |
-| 401                              | The private notice. Loaded data, the offline copy and drafts are removed               |
+| 401                              | The page that asks for access. Loaded data, the offline copy and drafts are removed    |
 | No connection, or a server error | The cookbook with the offline copy. Without one, an explanation and "Spróbuj ponownie" |
 
 Only 401 means "not authorized". An outage never looks like a revoked device.

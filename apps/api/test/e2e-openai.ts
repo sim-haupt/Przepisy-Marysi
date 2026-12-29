@@ -6,7 +6,10 @@ import { type ImageRequest, paintedImage } from "./fake-image-api";
 import { answer, refused, running, type SentRequest } from "./fake-openai";
 
 /*
- * Stands in for OpenAI in the end-to-end tests, as a server of its own. A test says beforehand
+ * Stands in for OpenAI and for Resend in the end-to-end tests, as a server of its own. `GET /emails`
+ * returns the emails that would have been sent.
+ *
+ * For OpenAI, a test says beforehand
  * what the AI "reads" in its material:
  *
  *   PUT /answers/<code>  { "status": "running" | "down" } or { "status": "done", "text": "…" }
@@ -26,6 +29,7 @@ type Instruction =
   | { status: "painted" }
   | { status: "done"; text: string };
 
+const emails: unknown[] = [];
 const instructions = new Map<string, Instruction>();
 /** The code of the material that each response belongs to. */
 const responses = new Map<string, string>();
@@ -78,6 +82,11 @@ async function handle(
   const [, resource, id = ""] = (request.url ?? "").split("/");
   if (resource === "health") return { status: 200, body: {} };
   const body = await readBody(request);
+  if (resource === "emails") {
+    if (request.method === "GET") return { status: 200, body: emails };
+    emails.push(JSON.parse(body));
+    return { status: 200, body: { id: randomUUID() } };
+  }
   if (resource === "answers") {
     instructions.set(id, JSON.parse(body) as Instruction);
     return { status: 200, body: {} };

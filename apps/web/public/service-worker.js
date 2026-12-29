@@ -155,8 +155,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(answerFile(request));
     return;
   }
-  // A setup link needs the network, and its page must never be replaced by another one.
-  if (url.pathname === "/aktywacja") return;
+  // These links need the network, and their pages must never be replaced by another one.
+  if (url.pathname === "/aktywacja" || url.pathname === "/dostep") return;
   if (request.mode === "navigate") {
     event.respondWith(answerPage(request, url.pathname, ""));
     return;
