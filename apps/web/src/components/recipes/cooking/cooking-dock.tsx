@@ -203,11 +203,10 @@ function ReadingBar({ reading }: { reading: Reading }) {
 
   function stop() {
     stopReading();
-    // Back to where the reading was started. One of the two buttons is hidden.
-    for (const button of document.querySelectorAll<HTMLElement>(
-      "[data-read-aloud] button",
-    ))
-      if (button.offsetParent) button.focus({ preventScroll: true });
+    // Back to where the reading was started.
+    document
+      .querySelector<HTMLElement>("[data-read-aloud] button")
+      ?.focus({ preventScroll: true });
   }
 
   if (reading.status === "failed")

@@ -11,15 +11,19 @@ import { useFavourite, useRecipe } from "@/lib/recipes";
 import { RecipeOriginals } from "../photos/recipe-originals";
 import { AppearanceButton } from "../shell/appearance-button";
 import { TopBar } from "../shell/top-bar";
-import { Button, ButtonLink, PhotoButton } from "../ui/button";
+import { Button, ButtonLink } from "../ui/button";
 import { CategoryPill, ChipList, TagChip } from "../ui/chips";
 import { FavouriteButton } from "../ui/favourite-button";
 import { ErrorMessage, LoadingIndicator } from "../ui/feedback";
 import { FieldError } from "../ui/field";
 import { RecipeTitle, SectionHeading } from "../ui/headings";
-import { Icon, type IconName } from "../ui/icon";
+import { Icon } from "../ui/icon";
 import { RecipeImage } from "../ui/recipe-image";
-import { KeepScreenOn } from "./cooking/keep-screen-on";
+import {
+  KeepScreenOnButton,
+  KeepScreenOnProblem,
+  useKeepScreenOn,
+} from "./cooking/keep-screen-on";
 import { PrintRecipe } from "./cooking/print-recipe";
 import { ReadAloudSheet } from "./cooking/read-aloud";
 import { StepTimers } from "./cooking/step-timers";
@@ -29,44 +33,50 @@ import { MoveToTrash } from "./move-to-trash";
 /** One recipe, to read while cooking. Nothing is folded away. */
 export function RecipePage() {
   const { id } = useParams<{ id: string }>();
+  // Another recipe starts anew: the screen may go dark again, and nothing is being chosen.
+  return <OneRecipe key={id} id={id} />;
+}
+
+function OneRecipe({ id }: { id: string }) {
   // What the list knew is on the screen at once, while the rest is still loading.
   const { data: recipe, summary, error, isFetching, refetch, isOnlyHere } = useRecipe(id);
   const favourite = useFavourite();
   const [isChoosingReading, setIsChoosingReading] = useState(false);
-  const readAloud = {
-    icon: "read",
-    "aria-haspopup": "dialog",
-    onClick: () => setIsChoosingReading(true),
-    children: "Czytaj na głos",
-  } as const;
+  const screen = useKeepScreenOn();
 
   return (
     <div className="@container mx-auto max-w-[64rem]">
       <TopBar back="/" title="Przepis">
-        {summary && (
-          <FavouriteButton
-            title={summary.name}
-            isFavourite={summary.isFavourite}
-            onToggle={() => favourite.toggle(summary)}
-          />
-        )}
+        {summary && <KeepScreenOnButton {...screen} />}
         <AppearanceButton />
       </TopBar>
       <article className="flex flex-col gap-7">
         {summary && (
           <header className="flex flex-col gap-4">
-            <div className="relative aspect-4/3 overflow-hidden rounded-card @min-[44rem]:aspect-[2.2]">
-              <RecipeImage
-                title={summary.name}
-                sizes="(min-width: 68rem) 64rem, 100vw"
-                {...(summary.dishPhoto && photoSources(summary.dishPhoto))}
-              />
-              {recipe && summary.dishPhoto && (
-                <div
-                  data-read-aloud
-                  className="absolute bottom-3 left-3 @min-[44rem]:hidden"
-                >
-                  <PhotoButton {...readAloud} />
+            {/* Many categories in large text make the photograph higher, and never cover the heart. */}
+            <div className="relative flex aspect-4/3 flex-col items-start justify-between gap-3 p-3 @min-[44rem]:aspect-[2.2]">
+              <div className="absolute inset-0 overflow-hidden rounded-card">
+                <RecipeImage
+                  title={summary.name}
+                  sizes="(min-width: 68rem) 64rem, 100vw"
+                  {...(summary.dishPhoto && photoSources(summary.dishPhoto))}
+                />
+              </div>
+              <div className="relative self-end">
+                <FavouriteButton
+                  onPhoto
+                  title={summary.name}
+                  isFavourite={summary.isFavourite}
+                  onToggle={() => favourite.toggle(summary)}
+                />
+              </div>
+              {summary.categories.length > 0 && (
+                <div className="relative max-w-full">
+                  <ChipList label="Kategorie">
+                    {summary.categories.map((category) => (
+                      <CategoryPill key={category}>{category}</CategoryPill>
+                    ))}
+                  </ChipList>
                 </div>
               )}
             </div>
@@ -75,33 +85,37 @@ export function RecipePage() {
                 <FieldError>{errorMessage(favourite.error)}</FieldError>
               </div>
             )}
-            <div className="flex flex-col items-start gap-4 @min-[44rem]:flex-row @min-[44rem]:justify-between">
-              <div className="flex max-w-full min-w-0 flex-col gap-2">
-                <RecipeTitle>{summary.name}</RecipeTitle>
-                <Labels categories={summary.categories} tags={recipe?.tags ?? []} />
-              </div>
-              {recipe && (
-                <>
-                  <div data-read-aloud className="hidden shrink-0 @min-[44rem]:block">
-                    <Button {...readAloud} />
-                  </div>
-                  {!summary.dishPhoto && (
-                    <div data-read-aloud className="@min-[44rem]:hidden">
-                      <Button variant="secondary" {...readAloud} />
-                    </div>
-                  )}
-                </>
+            <KeepScreenOnProblem {...screen} />
+            <div className="flex min-w-0 flex-col gap-2">
+              <RecipeTitle>{summary.name}</RecipeTitle>
+              {recipe && recipe.tags.length > 0 && (
+                <ChipList label="Tagi">
+                  {recipe.tags.map((tag) => (
+                    <TagChip key={tag}>{tag}</TagChip>
+                  ))}
+                </ChipList>
               )}
             </div>
-            {recipe && <KeepScreenOn key={`screen-${id}`} />}
-            <UnfinishedEdit key={id} id={id} />
+            <UnfinishedEdit id={id} />
+            {recipe && (
+              <div data-read-aloud>
+                <Button
+                  variant="secondary"
+                  icon="read"
+                  aria-haspopup="dialog"
+                  onClick={() => setIsChoosingReading(true)}
+                >
+                  Czytaj na głos
+                </Button>
+              </div>
+            )}
           </header>
         )}
         {!summary && (
           <>
             <h1 className="sr-only">Przepis</h1>
             {/* The cookbook may have lost a recipe that this device still has. */}
-            <UnfinishedEdit key={id} id={id} />
+            <UnfinishedEdit id={id} />
           </>
         )}
         {recipe ? (
@@ -131,27 +145,6 @@ export function RecipePage() {
   );
 }
 
-function Labels({ categories, tags }: { categories: string[]; tags: string[] }) {
-  return (
-    <>
-      {categories.length > 0 && (
-        <ChipList label="Kategorie">
-          {categories.map((category) => (
-            <CategoryPill key={category}>{category}</CategoryPill>
-          ))}
-        </ChipList>
-      )}
-      {tags.length > 0 && (
-        <ChipList label="Tagi">
-          {tags.map((tag) => (
-            <TagChip key={tag}>{tag}</TagChip>
-          ))}
-        </ChipList>
-      )}
-    </>
-  );
-}
-
 /** The ids of ingredients and steps survive edits, so cooking tools can remember them. */
 function RecipeText({
   recipe,
@@ -170,7 +163,6 @@ function RecipeText({
         <Section
           id="ingredients"
           title="Składniki"
-          icon="ingredients"
           count={{
             value: ingredientCount,
             label: `Liczba składników: ${ingredientCount}`,
@@ -192,7 +184,7 @@ function RecipeText({
           </div>
         </Section>
 
-        <Section id="steps" title="Sposób przygotowania" icon="steps">
+        <Section id="steps" title="Sposób przygotowania">
           <ol className="flex flex-col gap-2.5">
             {recipe.steps.map((step, index) => (
               <Step key={step.id} recipe={recipe} step={step} number={index + 1} />
@@ -204,7 +196,7 @@ function RecipeText({
       {(recipe.tips.length > 0 || recipe.personalNotes) && (
         <div className="grid items-start gap-7 @min-[44rem]:auto-cols-fr @min-[44rem]:grid-flow-col @min-[44rem]:gap-6">
           {recipe.tips.length > 0 && (
-            <Section id="tips" title="Wskazówki" icon="tip">
+            <Section id="tips" title="Wskazówki">
               <div className="flex flex-col gap-3 rounded-card surface-card p-5">
                 {recipe.tips.map((tip, index) => (
                   <p key={index} className="whitespace-pre-line">
@@ -215,7 +207,7 @@ function RecipeText({
             </Section>
           )}
           {recipe.personalNotes && (
-            <Section id="notes" title="Moje notatki" icon="notes">
+            <Section id="notes" title="Moje notatki">
               <p className="rounded-card surface-card p-5 whitespace-pre-line">
                 {recipe.personalNotes}
               </p>
@@ -225,7 +217,7 @@ function RecipeText({
       )}
 
       {recipe.originalPhotos.length > 0 && (
-        <Section id="originals" title="Oryginalny przepis" icon="photos">
+        <Section id="originals" title="Oryginalny przepis">
           <RecipeOriginals photos={recipe.originalPhotos} />
         </Section>
       )}
@@ -313,19 +305,17 @@ function Step({
 function Section({
   id,
   title,
-  icon,
   count,
   children,
 }: {
   id: string;
   title: string;
-  icon: IconName;
   count?: { value: number; label: string };
   children: ReactNode;
 }) {
   return (
     <section aria-labelledby={id} className="flex min-w-0 flex-col gap-3">
-      <SectionHeading id={id} icon={icon} count={count}>
+      <SectionHeading id={id} count={count}>
         {title}
       </SectionHeading>
       {children}

@@ -613,7 +613,14 @@ the next page in memory, because they are too large for the storage of the brows
 of their own on "Dodaj przepis", because the buttons no longer lead to them. On a computer, "Zrób zdjęcie" opens the window with files.
 On an iPhone, the system itself asks whether to take from the photo library or from files, and a web page cannot skip that.
 
-## 103: The page with chosen photographs offers only the chosen way
+## 103: The recipe page has fewer things above the ingredients
+
+2026-12-29. Wanted by the owner. The screen is kept on with an icon beside "Aa" instead of a row with words, the heart and the
+categories lie on the photograph, and section headings have no icons. The icon is a light bulb, because a sun beside "Aa" would look
+like the choice between light and dark. A button without words cannot explain itself, so a refusal of the device is still
+written out on the page.
+
+## 104: The page with chosen photographs offers only the chosen way
 
 2026-12-29. Wanted by the owner: the other ways are on "Dodaj przepis" already. The device remembers the way that was chosen last, so
 that it is the same after a reload. Turning and typing by hand stay possible in the form of the recipe, which takes photographs too.

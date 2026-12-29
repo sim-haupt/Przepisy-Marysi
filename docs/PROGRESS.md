@@ -848,3 +848,13 @@ Setup links and `pnpm devices` work as before.
 - Verified: formatting, lint, types, both builds and 555 unit tests. The 341 integration tests and all 226 end-to-end tests in Chromium ran after the
   first point, and the end-to-end tests of photographs, forms, import, dish photographs and offline use again at the end
 - Not verified: a real camera and gallery on a phone
+
+## Recipe page rearranged (2026-12-29)
+
+Wanted by the owner. The screen is kept on with a light bulb beside "Aa", the heart and the categories lie on the photograph,
+"Czytaj na głos" is just above the ingredients on every screen size, the section headings have no icons, and the pages of the original
+have no visible captions.
+
+- Verified: formatting, lint, types, 341 integration tests, the unit tests and the end-to-end tests in Chromium. By eye: phone and
+  tablet, green and light
+- Not verified: real phones. The tests use a stand-in for keeping the screen on

@@ -379,3 +379,31 @@ for (const [appearance, textSize] of [
     }
   });
 }
+
+test("many categories on the photograph never cover the heart", async ({ page }) => {
+  const name = `Rogaliki ${word()}`;
+  await startRecipe(page, name);
+  // Only categories that exist: new ones would change the pages of tests that run beside this one.
+  for (const category of [
+    "Dania główne",
+    "Dania jednogarnkowe",
+    "Dania wegetariańskie",
+    "Naleśniki i placki",
+    "Sałatki i surówki",
+  ]) {
+    await button(page, category).click();
+  }
+  await saveRecipe(page, name);
+  await page.evaluate(() => {
+    document.documentElement.dataset.textSize = "extra-large";
+  });
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const heart = (await button(page, `Do ulubionych: ${name}`).boundingBox())!;
+    const pills = (await page.getByRole("list", { name: "Kategorie" }).boundingBox())!;
+    const heading = (await title(page, name).boundingBox())!;
+    expect(pills.y, `${width}`).toBeGreaterThanOrEqual(heart.y + heart.height);
+    expect(heading.y, `${width}`).toBeGreaterThan(pills.y + pills.height);
+    expect(pills.x + pills.width, `${width}`).toBeLessThanOrEqual(width);
+  }
+});
