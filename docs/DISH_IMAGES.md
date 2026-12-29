@@ -102,9 +102,9 @@ in random colours. They show that the code around the model works, and nothing a
 
 ## Verification with the real OpenAI
 
-**Not done yet, as of 2026-12-28.** No key was available. Unknown until then: whether OpenAI accepts
-the request as it is, how the photographs look, whether they belong together, how long one takes and
-what it costs. The model and the quality were chosen from OpenAI's documentation, not measured.
+**Done with the evaluation on 2026-12-29, for three recipes.** OpenAI accepts the request as it is. Not
+done: the whole way inside the app with the real OpenAI, and a comparison with other models and
+qualities. Three photographs show that the prompt works, not that every dish turns out well.
 
 `pnpm evaluate:dish-images` makes photographs of three invented recipes with the real prompt, model
 and image processing, without a database. It needs `OPENAI_API_KEY`, and each image is charged. The
@@ -119,8 +119,9 @@ Look at each photograph:
 - Are there text, watermarks, people, hands or several pictures in one?
 - Do the three look as if they belong to one cookbook?
 
-Then generate one in the app, accept it, save the recipe and reload. Write the result here:
+Then generate one in the app, accept it, save the recipe and reload. The cost is calculated from the
+tokens and the prices of OpenAI on that day. Write the result here:
 
-| Date | Model and quality | Prompt version | Time and cost | Result |
-| ---- | ----------------- | -------------- | ------------- | ------ |
-| –    | –                 | –              | –             | –      |
+| Date       | Model and quality                | Prompt version | Time and cost                         | Result                                                                                                                                                                                                                                              |
+| ---------- | -------------------------------- | -------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-29 | `gpt-image-2.6-sunburst`, medium | 1              | 17 s and about 0.044 dollars for each | Cheesecake, chicken soup and pierogi: right dish, whole, homemade, nothing on the plate that the recipe does not name, no text, people or hands. They look like one cookbook. The soup shows only noodles and carrots, as its tip says, and no meat |

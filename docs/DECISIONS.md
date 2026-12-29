@@ -384,7 +384,7 @@ API refuses the setting in production, where it could send photographs elsewhere
 2026-12-28. The image tool of the Responses API lets another model rewrite the prompt, and the prompt
 is part of the brief. The Image API uses it as it is. The cost: it has no requests in the background, so
 a restart in the middle of a request can be charged twice. The model `gpt-image-2.6-sunburst` and medium
-quality were chosen from the documentation and have not been measured.
+quality were chosen from the documentation. Three real photographs on 2026-12-29 confirmed them.
 
 ## 063: The template stays word for word, and a style paragraph follows
 

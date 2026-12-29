@@ -540,8 +540,8 @@ Run on Linux with Node.js 24, PostgreSQL 16 and the storage server Versity S3 Ga
 
 ### Not verified
 
-- **No real image has been generated.** No key was available. How the photographs look, how long they
-  take and what they cost is unknown. [DISH_IMAGES.md](DISH_IMAGES.md) says how to check it
+- The way through the app with the real OpenAI. The prompt, the model and the image processing were
+  checked on 2026-12-29 with three real photographs, see [DISH_IMAGES.md](DISH_IMAGES.md)
 - The button inside the review of an import in a browser. It is the same form as for other recipes, which
   was tested
 - Real phones and tablets, Safari and Firefox
