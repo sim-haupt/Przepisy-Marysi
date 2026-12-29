@@ -417,6 +417,9 @@ test("keeps nothing private in the caches of the app", async ({ page }) => {
   await expect(page.getByRole("region", { name: "Składniki" })).toBeVisible();
   const { files } = await stored(page);
   expect(files.length).toBeGreaterThan(30);
+  // The logo and the icon of the tab.
+  expect(files.filter(({ path }) => /\/avatar\.[^/]*webp$/.test(path))).toHaveLength(1);
+  expect(files.filter(({ path }) => path.startsWith("/icon.png"))).toHaveLength(1);
   const fromApi = files.filter(({ path }) => path.startsWith("/api/"));
   expect(fromApi.filter(({ cache }) => cache !== "photographs-1")).toEqual([]);
   expect(fromApi.filter(({ path }) => !path.startsWith("/api/photos/"))).toEqual([]);

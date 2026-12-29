@@ -624,3 +624,9 @@ written out on the page.
 
 2026-12-29. Wanted by the owner: the other ways are on "Dodaj przepis" already. The device remembers the way that was chosen last, so
 that it is the same after a reload. Turning and typing by hand stay possible in the form of the recipe, which takes photographs too.
+
+## 105: The logo is an avatar of Marysia
+
+2026-12-29. Wanted by the owner. The drawing was made with OpenAI from a photograph and a style sample of the owner. Neither of them
+is in the repository. It is a picture with fixed colours, so the two colours of the old logo left the design tokens. The favicon shows
+only the head, because the whole avatar cannot be read at 16 pixels.
