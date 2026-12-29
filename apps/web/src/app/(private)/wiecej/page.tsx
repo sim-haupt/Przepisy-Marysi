@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeading } from "@/components/ui/headings";
+import { PageHeader } from "@/components/shell/page-header";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { ReadingColumn } from "@/components/ui/page";
 
@@ -26,8 +26,8 @@ const PAGES: { href: string; label: string; icon: IconName }[] = [
 export default function MorePage() {
   return (
     <ReadingColumn>
-      <PageHeading>Więcej</PageHeading>
-      <ul className="mt-5 divide-y divide-divider overflow-hidden rounded-card surface-card">
+      <PageHeader title="Więcej" />
+      <ul className="divide-y divide-divider overflow-hidden rounded-card surface-card">
         {PAGES.map(({ href, label, icon }) => (
           <li key={href}>
             <Link

@@ -18,14 +18,13 @@ function BrandMark() {
   );
 }
 
-/** The mark beside a greeting, for the top of the main pages. */
-export function Greeting({ isHeading }: { isHeading: boolean }) {
-  const Title = isHeading ? "h1" : "p";
+/** The mark beside a greeting, for the top of the first page. */
+export function Greeting() {
   return (
     <div className="flex min-w-0 items-center gap-3">
       <BrandMark />
       <div className="min-w-0">
-        <Title className="font-greeting text-greeting">Witaj Mario!</Title>
+        <h1 className="font-greeting text-greeting">Witaj Mario!</h1>
         <p className="text-small text-ink-muted">Co dzisiaj pieczemy?</p>
       </div>
     </div>

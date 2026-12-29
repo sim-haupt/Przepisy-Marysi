@@ -3,15 +3,15 @@ import { KeptRecipes, UnfinishedNewRecipe } from "@/components/recipes/form/new-
 import { OpenImports } from "@/components/recipes/import/open-imports";
 import { WaitingPhotos } from "@/components/recipes/import/waiting";
 import { WaysToAdd } from "@/components/recipes/import/ways-to-add";
-import { PageHeading } from "@/components/ui/headings";
+import { PageHeader } from "@/components/shell/page-header";
 
 export const metadata: Metadata = { title: "Dodaj przepis" };
 
 export default function AddRecipePage() {
   return (
     <div className="@container mx-auto max-w-3xl">
-      <PageHeading>Dodaj przepis</PageHeading>
-      <div className="mt-5 flex flex-col gap-4">
+      <PageHeader title="Dodaj przepis" />
+      <div className="flex flex-col gap-4">
         <OpenImports />
         <WaitingPhotos />
         <UnfinishedNewRecipe />

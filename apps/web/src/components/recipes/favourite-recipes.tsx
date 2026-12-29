@@ -2,11 +2,9 @@
 
 import { useRef } from "react";
 import { ALL_RECIPES, useFavourite } from "@/lib/recipes";
-import { AppearanceButton } from "../shell/appearance-button";
-import { TopBar } from "../shell/top-bar";
+import { PageHeader } from "../shell/page-header";
 import { ButtonLink, RoundLink } from "../ui/button";
 import { EmptyState } from "../ui/feedback";
-import { PageHeading } from "../ui/headings";
 import { useToast } from "../ui/toast";
 import { RecipeList } from "./recipe-list";
 import { SEARCH_PATH } from "./recipe-search";
@@ -20,13 +18,9 @@ export function FavouriteRecipes() {
 
   return (
     <div className="@container">
-      <TopBar back="/">
+      <PageHeader title="Ulubione przepisy" titleRef={heading}>
         <RoundLink href={SEARCH_PATH} label="Szukaj przepisu" icon="search" />
-        <AppearanceButton />
-      </TopBar>
-      <div ref={heading} tabIndex={-1} className="mb-5 outline-none">
-        <PageHeading>Ulubione przepisy</PageHeading>
-      </div>
+      </PageHeader>
       <RecipeList
         selection={FAVOURITES}
         onFavouriteSaved={(recipe) => {

@@ -101,6 +101,7 @@ greeting "Witaj Mario!", which is in Lora, a serif font (`font-greeting`).
 | ------------------ | ----- | ---------- | ------- | -------------------------------------------------------------------------------- |
 | `text-name`        | 19 px | 21 px      | 500     | "Przepisy Marysi" and the top bar                                                |
 | `text-greeting`    | 26 px | 30 px      | 500     | "Witaj Mario!" at the top, in Lora                                               |
+| `text-header`      | 21 px | 30 px      | 500     | The main heading of a page in `PageHeader`                                       |
 | `text-page`        | 30 px | 34 px      | 500     | The main heading of a page                                                       |
 | `text-recipe`      | 32 px | 38 px      | 500     | The title of a recipe on its page                                                |
 | `text-section`     | 21 px | 24 px      | 500     | Headings of sections and dialogs                                                 |
@@ -159,7 +160,7 @@ Lucide, through `<Icon name="…">`, with a stroke of 1.5. The names describe me
 ## Logo
 
 `BrandMark` is a drawing of Marysia in a chef's hat (`avatar.webp`), the same in every theme.
-`BrandName` puts "Przepisy Marysi" beside it. On the three main pages, `Greeting` puts "Witaj Mario!" there, with
+`BrandName` puts "Przepisy Marysi" beside it. On the first page, `Greeting` puts "Witaj Mario!" there, with
 "Co dzisiaj pieczemy?" in grey below. `src/app/icon.png` is her head for the browser tab, and
 `src/app/apple-icon.png` the same on light green for an iPhone, which needs a picture without
 transparent parts. No subtitle. The photograph the drawing was made from must never be committed.
@@ -173,8 +174,9 @@ transparent parts. No subtitle. The photograph the drawing was made from must ne
   is hidden behind it. While the keyboard of a phone is open it is not there (`watch-keyboard.ts`).
 - `ActionBar replacesNavigation` hides the capsule while a read or a saved recipe is in the form. The bar then has only
   saving and "Anuluj". Running timers stay.
-- **`AppHeader`** is on the three pages without a page behind them: logo, greeting and "Aa". The
-  greeting is the main heading only on the first page.
+- **`AppHeader`** is only on the first page: logo, greeting and "Aa".
+- **`PageHeader`** is on "Ulubione przepisy", "Dodaj przepis" and "Więcej": "Wstecz", then the main heading of the page, and "Aa" on
+  the right. The heading is not repeated below. Favourites also have the search, to the left of "Aa".
 - **`TopBar`** is on all others: the round button "Wstecz", where the page belongs (not on a recipe), and round controls.
 - **`AppearanceButton`** ("Aa") opens appearance and text size on every page.
 

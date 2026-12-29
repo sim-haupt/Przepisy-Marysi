@@ -945,3 +945,11 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
 - Verified: formatting, lint, types, both builds, the unit tests of the web app, and the end-to-end tests in Chromium of forms, import, photographs,
   offline use, cooking tools and the first page. The changed safe area is imitated there
 - Not verified: Safari on an iPhone
+
+## One header for the pages of the navigation (2026-12-29)
+
+- "Ulubione przepisy", "Dodaj przepis" and "Więcej" have the same header: "Wstecz", the title and "Aa". It replaces the greeting on the
+  last two and the heading below. Favourites keep the search beside "Aa"
+- Verified: formatting, lint, types, both builds, the unit tests of the web app, and the end-to-end tests of the cookbook, categories, forms,
+  import, search and offline use in Chromium. By eye: a phone, also 320 px wide with the largest text, and a wide screen
+- Not verified: Safari and real phones

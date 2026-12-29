@@ -110,7 +110,7 @@ never flashes in the wrong colours. If a Content Security Policy is added, it ha
 script.
 
 `src/components/shell` surrounds every page in `(private)` with the header and the navigation. Pages
-below another one begin with a `TopBar`. `src/lib/watch-keyboard.ts` hides the navigation while the
+below another one begin with a `TopBar`, and the pages of the navigation with a `PageHeader`. `src/lib/watch-keyboard.ts` hides the navigation while the
 keyboard of a phone is open.
 Pages outside it use `StandalonePage`.
 

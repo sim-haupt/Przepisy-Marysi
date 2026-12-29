@@ -687,3 +687,9 @@ exists only when several recipes were read, moved from the bar to the end of the
 2026-12-29. Wanted by the owner. It replaces the green as the look of a device where nothing was chosen. A device now saves only the
 settings that were changed. Before, changing the size of the text also saved the green theme, so such a device stays green
 until another theme is chosen: a saved green that was wanted cannot be told from one that was not.
+
+## 115: The pages of the navigation share one header
+
+2026-12-29. Wanted by the owner. "Ulubione przepisy", "Dodaj przepis" and "Więcej" begin with "Wstecz", the title and "Aa" in one row, and
+the title is not repeated below. The greeting is only on the first page. The search stays in the favourites. The title is smaller
+than the headings of other pages, so that it fits into one line on a phone. With larger text it may take two.

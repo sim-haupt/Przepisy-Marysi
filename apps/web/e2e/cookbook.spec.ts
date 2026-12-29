@@ -307,6 +307,17 @@ test("every destination opens and is marked in the navigation", async ({ page })
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     await expect(page).toHaveTitle(`${pageTitle} – Przepisy Marysi`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    // The title lies in one row with "Wstecz" and "Aa".
+    const [back, title, appearance] = await Promise.all(
+      [
+        page.getByRole("button", { name: "Wstecz" }),
+        page.getByRole("heading", { level: 1 }),
+        page.getByRole("button", { name: /^Aa/ }),
+      ].map(async (part) => (await part.boundingBox())!),
+    );
+    expect(back!.x + back!.width).toBeLessThanOrEqual(title!.x);
+    expect(title!.x + title!.width).toBeLessThanOrEqual(appearance!.x);
+    expect(title!.height).toBeLessThan(back!.height);
     await expect(current).toHaveText([name]);
     expect(await problems(page)).toEqual([]);
   }

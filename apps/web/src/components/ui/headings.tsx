@@ -33,10 +33,16 @@ function TwoTone({ children }: { children: string }) {
 const isShort = (text: ReactNode): text is string =>
   typeof text === "string" && text.trim().split(/\s+/).length <= 3;
 
+type PageHeadingProps = {
+  children: ReactNode;
+  /** Between the round controls at the top, where it has to fit into a line. */
+  inHeader?: boolean;
+};
+
 /** The one main heading of a page. */
-export function PageHeading({ children }: { children: ReactNode }) {
+export function PageHeading({ children, inHeader = false }: PageHeadingProps) {
   return (
-    <h1 className="text-page">
+    <h1 className={inHeader ? "text-header" : "text-page"}>
       {isShort(children) ? <TwoTone>{children}</TwoTone> : children}
     </h1>
   );
