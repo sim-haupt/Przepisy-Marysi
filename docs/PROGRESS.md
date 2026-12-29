@@ -885,6 +885,15 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
   a row, and the 2 backup tests that wait for the others passed on their own. By eye: phone and tablet, light and dark, and the largest text
 - Not verified: Safari and real phones
 
+## A simpler review of a read recipe (2026-12-29)
+
+- "Oryginalny przepis" in the review of a read recipe shows the photographs without any buttons. A press enlarges them. Without
+  photographs, as after pasting a text, the section is not there
+- The bar at the bottom has "Zapisz przepis" and "Anuluj" in place of "Pokaż zdjęcie". "Anuluj" goes back to "Dodaj przepis", or to the
+  list of several found recipes, where the recipe waits with its corrections. A pasted text is in a section of its own on narrow screens
+- Verified: formatting, lint, types, both builds, the unit tests of the web app, and the end-to-end tests of import, photographs and forms in Chromium. The test of a
+  pasted text failed once for a reason that was not recorded, and then passed 14 times in a row
+
 ## Names of recipes with a capital letter (2026-12-29)
 
 - The name of a recipe always begins with a capital letter: typed, read by the AI, restored from a backup or saved before (a new migration)

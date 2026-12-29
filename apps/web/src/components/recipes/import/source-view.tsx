@@ -2,17 +2,13 @@
 
 import type { Photo } from "@przepisy/shared";
 import { OnePhoto, pageLabel, PhotoViewer } from "../../photos/photo-viewer";
-import { Button } from "../../ui/button";
 import { FullscreenDialog } from "../../ui/modal";
-import type { SourceKind } from "./doubt-note";
 
 type Source = {
   photos: Photo[];
   /** The pasted text. Null for photographs. */
   text: string | null;
 };
-
-const kindOf = ({ text }: Source): SourceKind => (text === null ? "photos" : "text");
 
 function SourceText({ text }: { text: string }) {
   return (
@@ -26,22 +22,6 @@ function SourceText({ text }: { text: string }) {
     >
       {text}
     </div>
-  );
-}
-
-/** Opens the original over the whole screen. The form behind stays exactly where it was. */
-export function SourceButton({ source, onOpen }: { source: Source; onOpen: () => void }) {
-  if (source.text === null && source.photos.length === 0) return null;
-  const isPhoto = kindOf(source) === "photos";
-  return (
-    <Button
-      fullWidth
-      variant="secondary"
-      icon={isPhoto ? "photos" : "paste"}
-      onClick={onOpen}
-    >
-      {isPhoto ? "Pokaż zdjęcie" : "Pokaż wklejony tekst"}
-    </Button>
   );
 }
 

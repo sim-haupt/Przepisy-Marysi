@@ -5,7 +5,7 @@ import { useState } from "react";
 import { photoSources } from "@/lib/photos";
 import { PhotoViewer } from "./photo-viewer";
 
-/** The photographed original on the page of a recipe. A press opens a page large. */
+/** The photographed original of a recipe, only to look at. A press opens a page large. */
 export function RecipeOriginals({ photos }: { photos: Photo[] }) {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   return (

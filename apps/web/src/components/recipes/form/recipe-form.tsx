@@ -58,6 +58,7 @@ import { LOST_PHOTOS, useStoredPhotos } from "@/lib/use-stored-photos";
 import { useUndo } from "@/lib/use-undo";
 import { DishPhoto } from "../../photos/dish-photo";
 import { OriginalPhotos } from "../../photos/original-photos";
+import { RecipeOriginals } from "../../photos/recipe-originals";
 import { Button, ButtonLink } from "../../ui/button";
 import { ExpandableSection } from "../../ui/expandable-section";
 import { FieldError, TextArea, TextInput } from "../../ui/field";
@@ -67,7 +68,7 @@ import { useToast } from "../../ui/toast";
 import { DOUBT_AREA, DoubtNote } from "../import/doubt-note";
 import { ReviewActions } from "../import/review-actions";
 import { ReviewIntro } from "../import/review-intro";
-import { SourceButton, SourcePanel, SourceViewer } from "../import/source-view";
+import { SourcePanel, SourceViewer } from "../import/source-view";
 import { CategoryField, TagField } from "./label-fields";
 import { LineList } from "./line-list";
 import {
@@ -252,6 +253,16 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
       ),
     };
   }
+  /** Leaves the review. What was read and corrected stays until the user deletes it. */
+  function cancelReview() {
+    if (isBusy) return;
+    if (review && isOneOfSeveral) {
+      return returnToPage(router, importPath(review.recognition.id));
+    }
+    showToast({ message: "Przepis czeka na stronie „Dodaj przepis”." });
+    returnToPage(router, "/dodaj");
+  }
+
   const doubtsOfLine = (id: string) => showDoubts(({ lineId }) => lineId === id);
   const doubtsOfPart = (part: Uncertainty["part"]) =>
     showDoubts((doubt) => doubt.part === part);
@@ -719,26 +730,44 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
           >
             <TagField form={form} onChange={setForm} />
           </ExpandableSection>
-          <ExpandableSection
-            title="Oryginalny przepis"
-            optional
-            headingLevel={2}
-            defaultOpen={initial.form.originalPhotos.length > 0}
-          >
-            <OriginalPhotos
-              photos={form.originalPhotos}
-              onChange={(change) =>
-                setForm((form) => ({
-                  ...form,
-                  originalPhotos: change(form.originalPhotos),
-                }))
-              }
-              uploads={uploads}
-              offerUndo={undo.offer}
-              onRotated={showRotated}
-            />
-          </ExpandableSection>
+          {review ? (
+            originals.length > 0 && (
+              <ExpandableSection title="Oryginalny przepis" headingLevel={2} defaultOpen>
+                <div className="flex flex-col gap-4">
+                  <RecipeOriginals photos={originals} />
+                </div>
+              </ExpandableSection>
+            )
+          ) : (
+            <ExpandableSection
+              title="Oryginalny przepis"
+              optional
+              headingLevel={2}
+              defaultOpen={initial.form.originalPhotos.length > 0}
+            >
+              <OriginalPhotos
+                photos={form.originalPhotos}
+                onChange={(change) =>
+                  setForm((form) => ({
+                    ...form,
+                    originalPhotos: change(form.originalPhotos),
+                  }))
+                }
+                uploads={uploads}
+                offerUndo={undo.offer}
+                onRotated={showRotated}
+              />
+            </ExpandableSection>
+          )}
         </div>
+        {review && source.text !== null && (
+          // Beside the form, where there is room for it.
+          <div className="@min-[52rem]:hidden">
+            <ExpandableSection title="Wklejony tekst" headingLevel={2}>
+              <p className="whitespace-pre-wrap">{source.text}</p>
+            </ExpandableSection>
+          </div>
+        )}
         {review && (
           <ReviewActions
             recognition={review.recognition}
@@ -790,11 +819,6 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
           </ButtonLink>
         )}
         <div className="flex flex-wrap gap-3 *:grow *:basis-52">
-          {review && (
-            <div className="flex @min-[52rem]:hidden">
-              <SourceButton source={source} onOpen={() => setIsSourceOpen(true)} />
-            </div>
-          )}
           {isOneOfSeveral && (
             <Button
               variant="secondary"
@@ -808,6 +832,11 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
           <Button pending={isBusy} onClick={() => handleSave()}>
             {isBusy ? "Zapisuję…" : "Zapisz przepis"}
           </Button>
+          {review && (
+            <Button variant="secondary" onClick={cancelReview}>
+              Anuluj
+            </Button>
+          )}
         </div>
       </ActionBar>
 
