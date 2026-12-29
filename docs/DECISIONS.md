@@ -597,3 +597,10 @@ the values of a query.
 asks and the token starts to work when the request is granted, so an answer that gets lost cannot lock the device out. The page behind
 the link waits for a button, because mail programs open links to check them. Resend was chosen because Railway blocks SMTP on small
 plans, and because it can write to the owner without a domain. Setup links stay as the way in when email does not work.
+
+## 101: The camera and the gallery open from "Dodaj przepis"
+
+2026-12-29. Wanted by the owner: the page between the press and the camera asked the same question again. The chosen files travel to
+the next page in memory, because they are too large for the storage of the browser. Photographs that wait on the device have a card
+of their own on "Dodaj przepis", because the buttons no longer lead to them. On a computer, "Zrób zdjęcie" opens the window with files.
+On an iPhone, the system itself asks whether to take from the photo library or from files, and a web page cannot skip that.

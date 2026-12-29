@@ -78,11 +78,9 @@ test("offers four ways to add a recipe", async ({ page }) => {
     "Wpisz ręcznieDodaj przepis samodzielnie.",
   ]);
   expect(await problems(page)).toEqual([]);
-  for (const name of ["Zrób zdjęcie", "Wybierz zdjęcia", "Wklej tekst"]) {
-    await ways.getByRole("link", { name }).click();
-    await expect(title(page, name)).toBeVisible();
-    await page.getByRole("button", { name: "Wstecz" }).click();
-  }
+  await ways.getByRole("link", { name: "Wklej tekst" }).click();
+  await expect(title(page, "Wklej tekst")).toBeVisible();
+  await page.getByRole("button", { name: "Wstecz" }).click();
   await ways.getByRole("link", { name: "Wpisz ręcznie" }).click();
   await expect(title(page, "Nowy przepis")).toBeVisible();
 });

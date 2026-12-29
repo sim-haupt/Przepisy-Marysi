@@ -40,7 +40,6 @@ const PAGES = [
   "/dodaj/recznie",
   "/dodaj/tekst",
   "/dodaj/zdjecia",
-  "/dodaj/zdjecie",
   `/przepisy/${ID}`,
   `/przepisy/${ID}/popraw`,
   "/ulubione",

@@ -1,7 +1,7 @@
 "use client";
 
 import { MAX_ORIGINAL_PHOTOS, type Photo } from "@przepisy/shared";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import { photoSources, useRotatePhoto } from "@/lib/photos";
 import { type Direction, moveLine, type OriginalPhoto } from "@/lib/recipe-form";
@@ -26,6 +26,8 @@ type OriginalPhotosProps = {
   first?: "camera" | "gallery" | "none";
   /** Shows each photograph so large that one can see whether it is sharp. */
   largePreviews?: boolean;
+  /** Gives files that were chosen on the page before, and gives them only once. */
+  takePicked?: () => File[];
 };
 
 /** The pages of an original recipe: adding, ordering, turning, replacing and removing them. */
@@ -37,6 +39,7 @@ export function OriginalPhotos({
   onRotated,
   first = "none",
   largePreviews = false,
+  takePicked,
 }: OriginalPhotosProps) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -59,6 +62,16 @@ export function OriginalPhotos({
     for (const { id, file } of added) uploads.start(id, file);
     if (added.length > 0) setAnnouncement(`Wybrane zdjęcia: ${added.length}.`);
   }
+
+  const addPicked = useEffectEvent(() => {
+    const files = takePicked?.() ?? [];
+    if (files.length > 0) add(files);
+  });
+  useEffect(() => {
+    // Not at once: in development, React mounts twice, and the first time ends all uploads.
+    const timer = setTimeout(() => addPicked());
+    return () => clearTimeout(timer);
+  }, []);
 
   function remove(item: OriginalPhoto) {
     const index = photos.indexOf(item);

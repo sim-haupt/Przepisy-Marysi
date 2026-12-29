@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import { readDraft, removeDraft, writeDraft } from "@/lib/recipe-drafts";
+import { takePickedPhotos } from "@/lib/picked-photos";
 import { placePhoto, updatePhotos } from "@/lib/recipe-form";
 import { importPath, useStartRecognition } from "@/lib/recognitions";
 import { uploadProblem, usePhotoUploads } from "@/lib/use-photo-uploads";
@@ -18,14 +19,8 @@ import { ConfirmDialog } from "../../ui/modal";
 import { ActionBar, ReadingColumn } from "../../ui/page";
 import { emptyDraft, RESUME_PATH } from "./new-recipe";
 
-type NewRecipePhotosProps = {
-  title: string;
-  /** The button that stands out. */
-  first: "camera" | "gallery";
-};
-
 /** Photographs of an original recipe. The AI reads them, or the user copies them by hand. */
-export function NewRecipePhotos({ title, first }: NewRecipePhotosProps) {
+export function NewRecipePhotos() {
   const router = useRouter();
   // Photographs that were not sent yet are here again, whichever page they were added on.
   const [draft, setDraft] = useState(() => readDraft("photos") ?? emptyDraft());
@@ -88,7 +83,7 @@ export function NewRecipePhotos({ title, first }: NewRecipePhotosProps) {
   return (
     <ReadingColumn>
       <TopBar back="/dodaj" title="Dodaj przepis" />
-      <PageHeading>{title}</PageHeading>
+      <PageHeading>Zdjęcia przepisu</PageHeading>
       <div className="mt-6 pb-10">
         {lostPhotos && (
           <div role="alert" className="mb-4">
@@ -107,7 +102,8 @@ export function NewRecipePhotos({ title, first }: NewRecipePhotosProps) {
           uploads={uploads}
           offerUndo={offer}
           onRotated={(photo) => setForm((form) => updatePhotos(form, [photo]))}
-          first={first}
+          first="gallery"
+          takePicked={takePickedPhotos}
         />
       </div>
       {photos.length > 0 && (

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { NewRecipePhotos } from "@/components/recipes/form/new-recipe-photos";
 
-export const metadata: Metadata = { title: "Wybierz zdjęcia" };
+export const metadata: Metadata = { title: "Zdjęcia przepisu" };
 
-export default function ChoosePhotosPage() {
-  return <NewRecipePhotos title="Wybierz zdjęcia" first="gallery" />;
+export default function RecipePhotosPage() {
+  return <NewRecipePhotos />;
 }

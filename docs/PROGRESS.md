@@ -827,3 +827,11 @@ Setup links and `pnpm devices` work as before.
   in the description. [RECOGNITION.md](RECOGNITION.md) has the results
 - This closes the open points of phases 10 and 11 about real calls. **Real handwriting is still not
   tested**, because the test pages are drawn with fonts
+
+## The camera and the gallery open at once (2026-12-29)
+
+- "Zrób zdjęcie" on "Dodaj przepis" opens the camera and "Wybierz zdjęcia" the gallery, without a page in between. The page with the
+  chosen photographs comes after that. `/dodaj/zdjecie` is gone
+- Photographs that were not read yet have a card on "Dodaj przepis" with "Wróć do zdjęć"
+- Verified: formatting, lint, types, both builds, 552 unit tests, 341 integration tests and 226 end-to-end tests in Chromium
+- Not verified: a real camera and gallery on a phone
