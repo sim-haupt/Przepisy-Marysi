@@ -35,9 +35,9 @@ const chosen = () =>
 it("starts with the look of the device and standard text", async () => {
   deviceIsDark = true;
   await openSettings();
-  expect(chosen()).toEqual(["Naturalna zieleń", "Jak w telefonie", "Standardowa"]);
+  expect(chosen()).toEqual(["Czerń i biel", "Jak w telefonie", "Standardowa"]);
   expect(root.dataset).toMatchObject({
-    palette: "sage",
+    palette: "mono",
     theme: "dark",
     textSize: "standard",
   });
@@ -63,18 +63,24 @@ it("applies a choice at once and saves it", async () => {
   });
 });
 
-it("the saved black and white theme is there before the page is drawn", () => {
-  localStorage.setItem("colour-theme", "mono");
+it("a saved green theme is there before the page is drawn", () => {
+  localStorage.setItem("colour-theme", "sage");
   // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call
   new Function(displayPreferencesScript)();
-  expect(root.dataset.palette).toBe("mono");
+  expect(root.dataset.palette).toBe("sage");
+});
+
+it("saves only what was chosen, so the rest follows the defaults", async () => {
+  await openSettings();
+  await userEvent.click(screen.getByRole("radio", { name: "Duża" }));
+  expect({ ...localStorage }).toEqual({ "text-size": "large" });
 });
 
 it("follows a change made in another tab", async () => {
   const stop = await openSettings();
   localStorage.setItem("text-size", "extra-large");
   act(() => void window.dispatchEvent(new StorageEvent("storage")));
-  expect(chosen()).toEqual(["Naturalna zieleń", "Jak w telefonie", "Bardzo duża"]);
+  expect(chosen()).toEqual(["Czerń i biel", "Jak w telefonie", "Bardzo duża"]);
   expect(root.dataset.textSize).toBe("extra-large");
   stop();
 });
@@ -101,7 +107,7 @@ it("the script inside the page ignores damaged values", () => {
   // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call
   new Function(displayPreferencesScript)();
   expect(root.dataset).toMatchObject({
-    palette: "sage",
+    palette: "mono",
     theme: "light",
     textSize: "standard",
   });

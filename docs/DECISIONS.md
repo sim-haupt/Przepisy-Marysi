@@ -681,3 +681,9 @@ page, and "Aa" in the upper right corner beside the search. The small arrangemen
 2026-12-29. Wanted by the owner: only saving and "Anuluj" at the bottom. "Anuluj" on a saved recipe returns to it, and asks first when something
 was changed, because giving changes up cannot be undone. In the review it keeps everything, as before. "Sprawdzone, zapiszę później", which
 exists only when several recipes were read, moved from the bar to the end of the form. The form for a recipe typed by hand keeps the navigation.
+
+## 114: Black and white is the default colour theme
+
+2026-12-29. Wanted by the owner. It replaces the green as the look of a device where nothing was chosen. A device now saves only the
+settings that were changed. Before, changing the size of the text also saved the green theme, so such a device stays green
+until another theme is chosen: a saved green that was wanted cannot be told from one that was not.

@@ -6,7 +6,7 @@ import {
 } from "./apply-display-preferences";
 
 const DEFAULTS: DisplayPreferences = {
-  colourTheme: "sage",
+  colourTheme: "mono",
   appearance: "system",
   textSize: "standard",
 };
@@ -45,9 +45,10 @@ function update(next: DisplayPreferences) {
 export function setDisplayPreferences(change: Partial<DisplayPreferences>) {
   const next = { ...(current ?? read()), ...change };
   try {
-    localStorage.setItem("colour-theme", next.colourTheme);
-    localStorage.setItem("appearance", next.appearance);
-    localStorage.setItem("text-size", next.textSize);
+    // Only what was chosen: the rest keeps following the defaults.
+    if (change.colourTheme) localStorage.setItem("colour-theme", change.colourTheme);
+    if (change.appearance) localStorage.setItem("appearance", change.appearance);
+    if (change.textSize) localStorage.setItem("text-size", change.textSize);
   } catch {
     // Without storage the choice lasts until the page is closed.
   }

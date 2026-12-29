@@ -2,7 +2,7 @@
 
 The visual identity of Przepisy Marysi: light, airy and calm, like a good modern app on a phone.
 A soft gradient, clean white cards with diffused shadows, thin outline icons, and large photographs of
-food. The user chooses between three colour themes: a natural green, a Nordic blue, and black and white. It is comfortable
+food. The user chooses between three colour themes: black and white, a natural green and a Nordic blue. It is comfortable
 for an older woman because it is clear, not because it looks like an app for seniors.
 
 It follows mockups by the owner for the green and the blue theme. Black and white has the same shapes in neutral greys. See everything in one
@@ -22,8 +22,8 @@ Tailwind's own palette is removed, so `bg-gray-100` does nothing. No component c
 
 Two choices are independent. Both are on `<html>`, and each device remembers them.
 
-- **The colour theme**, `data-palette`: `sage` ("Naturalna zieleń", the default), `nordic`
-  ("Skandynawski błękit") or `mono` ("Czerń i biel").
+- **The colour theme**, `data-palette`: `mono` ("Czerń i biel", the default), `sage`
+  ("Naturalna zieleń") or `nordic` ("Skandynawski błękit").
 - **Light or dark**, `data-theme`: "Jasny", "Ciemny" or "Jak w telefonie".
 
 | Token                   | Class                      | Green     | Green, dark | Blue      | Blue, dark | Black and white | Black and white, dark | Use                                                |

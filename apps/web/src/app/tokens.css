@@ -56,8 +56,58 @@
   --info: #9cc7e2;
 }
 
-/* Naturalna zieleń */
+/* Czerń i biel, the default */
 :root,
+[data-palette="mono"] {
+  --background-top: #f9f9f9;
+  --background-bottom: #ebebeb;
+
+  --text-primary: #1a1a1a;
+  --text-secondary: #4a4a4a;
+  --text-muted: #575757;
+  --text-heading-muted: #737373;
+
+  --accent-primary: #1a1a1a;
+  --accent-hover: #333333;
+  --accent-active: #454545;
+  --accent-text: #1a1a1a;
+  --on-accent: #ffffff;
+  --accent-soft: #e4e4e4;
+  --secondary: #d2d2d2;
+  --on-secondary: #1a1a1a;
+
+  --surface-panel: #ffffff;
+  --surface-card: #ffffff;
+  --surface-card-hover: #fafafa;
+  --surface-control: #ffffff;
+  --surface-control-hover: #f4f4f4;
+  --surface-control-active: #e8e8e8;
+  --surface-subtle: #ededed;
+  --surface-hover: rgb(0 0 0 / 7%);
+  --surface-field: #ffffff;
+  /* Controls that lie on a photograph. */
+  --surface-photo: #ffffff;
+  --surface-photo-hover: #f3f3f3;
+  --inset-card: #f4f4f4;
+  --inset-card-hover: #ececec;
+  --inset-control: #e6e6e6;
+  --inset-control-hover: #dbdbdb;
+  --inset-control-active: #cecece;
+
+  --border-divider: rgb(0 0 0 / 12%);
+  --border-field: #bdbdbd;
+  --border-control: #6e6e6e;
+
+  --navigation-background: #141414;
+  --navigation-text: #f5f5f5;
+  --navigation-active: #ffffff;
+  --navigation-active-text: #141414;
+
+  --overlay: rgb(0 0 0 / 50%);
+  --shadow-color: 0 0 0;
+}
+
+/* Naturalna zieleń */
 [data-palette="sage"] {
   --background-top: #f5f5ef;
   --background-bottom: #dfe9df;
@@ -157,58 +207,59 @@
   --shadow-color: 34 56 74;
 }
 
-/* Czerń i biel */
-[data-palette="mono"] {
-  --background-top: #f9f9f9;
-  --background-bottom: #ebebeb;
+/* Czerń i biel, dark */
+[data-theme="dark"],
+[data-theme="dark"] [data-palette="mono"] {
+  --background-top: #0d0d0d;
+  --background-bottom: #1a1a1a;
 
-  --text-primary: #1a1a1a;
-  --text-secondary: #4a4a4a;
-  --text-muted: #575757;
-  --text-heading-muted: #737373;
+  --text-primary: #f5f5f5;
+  --text-secondary: #d6d6d6;
+  --text-muted: #c8c8c8;
+  --text-heading-muted: #a8a8a8;
 
-  --accent-primary: #1a1a1a;
-  --accent-hover: #333333;
-  --accent-active: #454545;
-  --accent-text: #1a1a1a;
-  --on-accent: #ffffff;
-  --accent-soft: #e4e4e4;
+  --accent-primary: #f0f0f0;
+  --accent-hover: #ffffff;
+  --accent-active: #dcdcdc;
+  --accent-text: #f0f0f0;
+  --on-accent: #141414;
+  --accent-soft: #474747;
   --secondary: #d2d2d2;
   --on-secondary: #1a1a1a;
 
-  --surface-panel: #ffffff;
-  --surface-card: #ffffff;
-  --surface-card-hover: #fafafa;
-  --surface-control: #ffffff;
-  --surface-control-hover: #f4f4f4;
-  --surface-control-active: #e8e8e8;
-  --surface-subtle: #ededed;
-  --surface-hover: rgb(0 0 0 / 7%);
-  --surface-field: #ffffff;
+  --surface-panel: #262626;
+  --surface-card: #262626;
+  --surface-card-hover: #2d2d2d;
+  --surface-control: #2d2d2d;
+  --surface-control-hover: #383838;
+  --surface-control-active: #444444;
+  --surface-subtle: #202020;
+  --surface-hover: rgb(255 255 255 / 10%);
+  --surface-field: #1c1c1c;
   /* Controls that lie on a photograph. */
-  --surface-photo: #ffffff;
-  --surface-photo-hover: #f3f3f3;
-  --inset-card: #f4f4f4;
-  --inset-card-hover: #ececec;
-  --inset-control: #e6e6e6;
-  --inset-control-hover: #dbdbdb;
-  --inset-control-active: #cecece;
+  --surface-photo: #303030;
+  --surface-photo-hover: #3e3e3e;
+  --inset-card: #2f2f2f;
+  --inset-card-hover: #383838;
+  --inset-control: #3e3e3e;
+  --inset-control-hover: #494949;
+  --inset-control-active: #555555;
 
-  --border-divider: rgb(0 0 0 / 12%);
-  --border-field: #bdbdbd;
-  --border-control: #6e6e6e;
+  --border-divider: rgb(255 255 255 / 15%);
+  --border-field: #6a6a6a;
+  --border-control: #adadad;
 
-  --navigation-background: #141414;
+  --navigation-background: #000000;
   --navigation-text: #f5f5f5;
-  --navigation-active: #ffffff;
+  --navigation-active: #f0f0f0;
   --navigation-active-text: #141414;
 
-  --overlay: rgb(0 0 0 / 50%);
+  --overlay: rgb(0 0 0 / 68%);
   --shadow-color: 0 0 0;
 }
 
 /* Naturalna zieleń, dark */
-[data-theme="dark"],
+[data-theme="dark"][data-palette="sage"],
 [data-theme="dark"] [data-palette="sage"] {
   --background-top: #141b17;
   --background-bottom: #1c2922;
@@ -306,57 +357,6 @@
   --navigation-active-text: #1d2d3a;
 
   --overlay: rgb(5 9 13 / 66%);
-  --shadow-color: 0 0 0;
-}
-
-/* Czerń i biel, dark */
-[data-theme="dark"][data-palette="mono"],
-[data-theme="dark"] [data-palette="mono"] {
-  --background-top: #0d0d0d;
-  --background-bottom: #1a1a1a;
-
-  --text-primary: #f5f5f5;
-  --text-secondary: #d6d6d6;
-  --text-muted: #c8c8c8;
-  --text-heading-muted: #a8a8a8;
-
-  --accent-primary: #f0f0f0;
-  --accent-hover: #ffffff;
-  --accent-active: #dcdcdc;
-  --accent-text: #f0f0f0;
-  --on-accent: #141414;
-  --accent-soft: #474747;
-  --secondary: #d2d2d2;
-  --on-secondary: #1a1a1a;
-
-  --surface-panel: #262626;
-  --surface-card: #262626;
-  --surface-card-hover: #2d2d2d;
-  --surface-control: #2d2d2d;
-  --surface-control-hover: #383838;
-  --surface-control-active: #444444;
-  --surface-subtle: #202020;
-  --surface-hover: rgb(255 255 255 / 10%);
-  --surface-field: #1c1c1c;
-  /* Controls that lie on a photograph. */
-  --surface-photo: #303030;
-  --surface-photo-hover: #3e3e3e;
-  --inset-card: #2f2f2f;
-  --inset-card-hover: #383838;
-  --inset-control: #3e3e3e;
-  --inset-control-hover: #494949;
-  --inset-control-active: #555555;
-
-  --border-divider: rgb(255 255 255 / 15%);
-  --border-field: #6a6a6a;
-  --border-control: #adadad;
-
-  --navigation-background: #000000;
-  --navigation-text: #f5f5f5;
-  --navigation-active: #f0f0f0;
-  --navigation-active-text: #141414;
-
-  --overlay: rgb(0 0 0 / 68%);
   --shadow-color: 0 0 0;
 }
 
