@@ -37,8 +37,8 @@ export function categoryEmoji(name: string): string {
 }
 
 type CategoryEmojiProps = {
-  /** The name of the category. Without it, the emoji stands for all categories. */
-  name?: string;
+  /** The name of the category. */
+  name: string;
   size?: "small" | "medium";
 };
 
@@ -48,7 +48,7 @@ const SIZES = { small: "text-chip", medium: "text-card" };
 export function CategoryEmoji({ name, size = "medium" }: CategoryEmojiProps) {
   return (
     <span aria-hidden className={`shrink-0 ${SIZES[size]} leading-none`}>
-      {name === undefined ? "🍽️" : categoryEmoji(name)}
+      {categoryEmoji(name)}
     </span>
   );
 }

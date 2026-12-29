@@ -151,7 +151,7 @@ Lucide, through `<Icon name="…">`, with a stroke of 1.5. The names describe me
   thing it clears or removes. In a list, `about` adds the name of the row for screen readers.
 
 - Categories have an emoji beside their name instead (`category-emoji.tsx`), each device in its own
-  drawing. Emoji are used nowhere else. The user names categories freely, so it is found by the beginning of a word, and a fork and a knife stand for all others.
+  drawing. "Wszystkie" keeps the outline icon with four squares. Emoji are used nowhere else. The user names categories freely, so it is found by the beginning of a word, and a fork and a knife stand for all others.
 - The sections of a recipe have one beside their heading. Ingredients themselves never have any.
 
 ## Logo
