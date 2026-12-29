@@ -172,7 +172,7 @@ transparent parts. No subtitle. The photograph the drawing was made from must ne
   is hidden behind it. While the keyboard of a phone is open it is not there (`watch-keyboard.ts`).
 - **`AppHeader`** is on the three pages without a page behind them: logo, name and "Aa". The first page has the
   greeting instead of the name.
-- **`TopBar`** is on all others: the round button "Wstecz", where the page belongs, and round controls.
+- **`TopBar`** is on all others: the round button "Wstecz", where the page belongs (not on a recipe), and round controls.
 - **`AppearanceButton`** ("Aa") opens appearance and text size on every page.
 
 ## Recipes
