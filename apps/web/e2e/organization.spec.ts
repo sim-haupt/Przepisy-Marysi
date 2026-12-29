@@ -19,7 +19,7 @@ const label = () => `${MARK} ${word()}`;
 
 const title = (page: Page, name: string) =>
   page.getByRole("heading", { level: 1, name, exact: true });
-const button = (page: Page, name: string) =>
+const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: true });
 const row = (page: Page, name: string) =>
   page.locator("main").getByRole("listitem").filter({ hasText: name });
@@ -44,7 +44,7 @@ async function startRecipe(page: Page, name: string) {
 }
 
 async function saveRecipe(page: Page, name: string) {
-  await button(page, "Zapisz przepis").click();
+  await button(page, /^Zapisz( przepis)?$/).click();
   await expect(title(page, name)).toBeVisible();
   await expect(page.getByRole("region", { name: "Składniki" })).toBeVisible();
   return new URL(page.url()).pathname;

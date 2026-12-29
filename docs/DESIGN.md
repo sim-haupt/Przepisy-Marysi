@@ -2,16 +2,16 @@
 
 The visual identity of Przepisy Marysi: light, airy and calm, like a good modern app on a phone.
 A soft gradient, clean white cards with diffused shadows, thin outline icons, and large photographs of
-food. The user chooses between two colour themes, a natural green and a Nordic blue. It is comfortable
+food. The user chooses between three colour themes: a natural green, a Nordic blue, and black and white. It is comfortable
 for an older woman because it is clear, not because it looks like an app for seniors.
 
-It follows mockups by the owner, one for each colour theme. See everything in one
+It follows mockups by the owner for the green and the blue theme. Black and white has the same shapes in neutral greys. See everything in one
 place: run `pnpm dev` and open http://localhost:3000/design-system.
 
 **This is the only design system.** Every screen uses the tokens and components below. No component
 has its own colours, sizes or shadows. If something is missing, add it here first.
 
-What does not belong to it: serif type (only the greeting on the first page has it), weights above 600, thick or grey outlines, strong shadows,
+What does not belong to it: serif type (only the greeting has it), weights above 600, thick or grey outlines, strong shadows,
 translucent cards, decorative patterns or illustrations, emoji as icons (only categories have one), cards inside
 cards, stacked or layered photographs, and promotional or decorative texts.
 
@@ -22,41 +22,41 @@ Tailwind's own palette is removed, so `bg-gray-100` does nothing. No component c
 
 Two choices are independent. Both are on `<html>`, and each device remembers them.
 
-- **The colour theme**, `data-palette`: `sage` ("Naturalna zieleń", the default) or `nordic`
-  ("Skandynawski błękit").
+- **The colour theme**, `data-palette`: `sage` ("Naturalna zieleń", the default), `nordic`
+  ("Skandynawski błękit") or `mono` ("Czerń i biel").
 - **Light or dark**, `data-theme`: "Jasny", "Ciemny" or "Jak w telefonie".
 
-| Token                   | Class                      | Green     | Green, dark | Blue      | Blue, dark | Use                                                |
-| ----------------------- | -------------------------- | --------- | ----------- | --------- | ---------- | -------------------------------------------------- |
-| `background-top`        | none, drawn once on `body` | `#F5F5EF` | `#141B17`   | `#F1F4F7` | `#13191F`  | The start of the gradient                          |
-| `background-bottom`     | none                       | `#DFE9DF` | `#1C2922`   | `#DCE7EF` | `#1B2732`  | Its end                                            |
-| `text-primary`          | `text-ink`                 | `#202B25` | `#F1F6F2`   | `#202A32` | `#F1F5F8`  | Main text                                          |
-| `text-secondary`        | `text-ink-secondary`       | `#4A574F` | `#CFDAD2`   | `#495660` | `#CED8E0`  | Hints and categories                               |
-| `text-muted`            | `text-ink-muted`           | `#55625A` | `#C0CDC4`   | `#54616C` | `#C0CCD5`  | Placeholders and quiet icons                       |
-| `text-heading-muted`    | `text-heading-muted`       | `#5B7A69` | `#9DBCA9`   | `#587690` | `#9AB6CA`  | The first word of a large title, nothing smaller   |
-| `accent-primary`        | `bg-accent`                | `#315C48` | `#A9CEB3`   | `#344E64` | `#A8C9DE`  | Main buttons, the chosen category, switches, focus |
-| `accent-text`           | `text-accent-text`         | `#315C48` | `#BCDCC4`   | `#344E64` | `#BBD8EA`  | Text buttons, links, small icons                   |
-| `secondary`             | `bg-secondary`             | `#B9D2BC` | `#B9D2BC`   | `#B5CDDD` | `#B5CDDD`  | The number of a step                               |
-| `accent-soft`           | `bg-accent-soft`           | `#D4E7D5` | `#35503F`   | `#D6E6F1` | `#344D60`  | Count badges, category pills, a chosen row         |
-| `surface-card`          | `surface-card`             | `#FFFFFF` | `#25322B`   | `#FFFFFF` | `#24303A`  | Cards                                              |
-| `inset-card`            | none, see Surfaces         | `#F1F6F1` | `#2C3B33`   | `#F0F5F9` | `#2B3944`  | A group inside a card or panel                     |
-| `inset-control`         | none, see Surfaces         | `#E1EDE2` | `#384B40`   | `#E0EBF3` | `#374957`  | A button inside a card or panel                    |
-| `border-field`          | `border-border-field`      | `#B3C4B7` | `#5C7266`   | `#B0C0CC` | `#5B6F7E`  | The edge of a text field                           |
-| `border-control`        | `border-outline`           | `#66766C` | `#A3B5A9`   | `#64747F` | `#A2B3C0`  | The edge of a checkbox, radio button and switch    |
-| `navigation-background` | `bg-navigation`            | `#193529` | `#0C1611`   | `#1D2D3A` | `#0B131A`  | The capsule and notifications                      |
-| `navigation-active`     | `bg-navigation-active`     | `#B9D2BC` | `#B9D2BC`   | `#B5CDDD` | `#B5CDDD`  | The current destination                            |
+| Token                   | Class                      | Green     | Green, dark | Blue      | Blue, dark | Black and white | Black and white, dark | Use                                                |
+| ----------------------- | -------------------------- | --------- | ----------- | --------- | ---------- | --------------- | --------------------- | -------------------------------------------------- |
+| `background-top`        | none, drawn once on `body` | `#F5F5EF` | `#141B17`   | `#F1F4F7` | `#13191F`  | `#F9F9F9`       | `#0D0D0D`             | The start of the gradient                          |
+| `background-bottom`     | none                       | `#DFE9DF` | `#1C2922`   | `#DCE7EF` | `#1B2732`  | `#EBEBEB`       | `#1A1A1A`             | Its end                                            |
+| `text-primary`          | `text-ink`                 | `#202B25` | `#F1F6F2`   | `#202A32` | `#F1F5F8`  | `#1A1A1A`       | `#F5F5F5`             | Main text                                          |
+| `text-secondary`        | `text-ink-secondary`       | `#4A574F` | `#CFDAD2`   | `#495660` | `#CED8E0`  | `#4A4A4A`       | `#D6D6D6`             | Hints and categories                               |
+| `text-muted`            | `text-ink-muted`           | `#55625A` | `#C0CDC4`   | `#54616C` | `#C0CCD5`  | `#575757`       | `#C8C8C8`             | Placeholders and quiet icons                       |
+| `text-heading-muted`    | `text-heading-muted`       | `#5B7A69` | `#9DBCA9`   | `#587690` | `#9AB6CA`  | `#737373`       | `#A8A8A8`             | The first word of a large title, nothing smaller   |
+| `accent-primary`        | `bg-accent`                | `#315C48` | `#A9CEB3`   | `#344E64` | `#A8C9DE`  | `#1A1A1A`       | `#F0F0F0`             | Main buttons, the chosen category, switches, focus |
+| `accent-text`           | `text-accent-text`         | `#315C48` | `#BCDCC4`   | `#344E64` | `#BBD8EA`  | `#1A1A1A`       | `#F0F0F0`             | Text buttons, links, small icons                   |
+| `secondary`             | `bg-secondary`             | `#B9D2BC` | `#B9D2BC`   | `#B5CDDD` | `#B5CDDD`  | `#D2D2D2`       | `#D2D2D2`             | The number of a step                               |
+| `accent-soft`           | `bg-accent-soft`           | `#D4E7D5` | `#35503F`   | `#D6E6F1` | `#344D60`  | `#E4E4E4`       | `#474747`             | Count badges, category pills, a chosen row         |
+| `surface-card`          | `surface-card`             | `#FFFFFF` | `#25322B`   | `#FFFFFF` | `#24303A`  | `#FFFFFF`       | `#262626`             | Cards                                              |
+| `surface-photo`         | `surface-photo`            | `#FFFFFF` | `#2C3537`   | `#FFFFFF` | `#2C3537`  | `#FFFFFF`       | `#303030`             | Controls that lie on a photograph                  |
+| `inset-card`            | none, see Surfaces         | `#F1F6F1` | `#2C3B33`   | `#F0F5F9` | `#2B3944`  | `#F4F4F4`       | `#2F2F2F`             | A group inside a card or panel                     |
+| `inset-control`         | none, see Surfaces         | `#E1EDE2` | `#384B40`   | `#E0EBF3` | `#374957`  | `#E6E6E6`       | `#3E3E3E`             | A button inside a card or panel                    |
+| `border-field`          | `border-border-field`      | `#B3C4B7` | `#5C7266`   | `#B0C0CC` | `#5B6F7E`  | `#BDBDBD`       | `#6A6A6A`             | The edge of a text field                           |
+| `border-control`        | `border-outline`           | `#66766C` | `#A3B5A9`   | `#64747F` | `#A2B3C0`  | `#6E6E6E`       | `#ADADAD`             | The edge of a checkbox, radio button and switch    |
+| `navigation-background` | `bg-navigation`            | `#193529` | `#0C1611`   | `#1D2D3A` | `#0B131A`  | `#141414`       | `#000000`             | The capsule and notifications                      |
+| `navigation-active`     | `bg-navigation-active`     | `#B9D2BC` | `#B9D2BC`   | `#B5CDDD` | `#B5CDDD`  | `#FFFFFF`       | `#F0F0F0`             | The current destination                            |
 
-The same in both colour themes:
+The same in every colour theme, so hearts, warnings, photographs and emoji keep their colours in black and white too:
 
-| Token                     | Class                         | Light               | Dark                | Use                               |
-| ------------------------- | ----------------------------- | ------------------- | ------------------- | --------------------------------- |
-| `favourite`               | `text-favourite`              | `#C65D50`           | `#E88B7E`           | A filled heart, nothing else      |
-| `surface-photo`           | `surface-photo`               | `#FFFFFF`           | `#2C3537`           | Controls that lie on a photograph |
-| `danger`, `danger-soft`   | `bg-danger`, `bg-danger-soft` | `#9B2F2F` `#F8E3E1` | `#F8C0BA` `#4B2C2D` | Deleting and errors               |
-| `warning`, `warning-soft` | `text-warning` …              | `#74490A` `#FBECC9` | `#F0C878` `#453819` | An uncertain place of an import   |
-| `success`, `info`         | `text-success`, `text-info`   | `#3A5D3F` `#2C566F` | `#B4CF9A` `#9CC7E2` | Reserved for states               |
+| Token                     | Class                         | Light               | Dark                | Use                             |
+| ------------------------- | ----------------------------- | ------------------- | ------------------- | ------------------------------- |
+| `favourite`               | `text-favourite`              | `#C65D50`           | `#E88B7E`           | A filled heart, nothing else    |
+| `danger`, `danger-soft`   | `bg-danger`, `bg-danger-soft` | `#9B2F2F` `#F8E3E1` | `#F8C0BA` `#4B2C2D` | Deleting and errors             |
+| `warning`, `warning-soft` | `text-warning` …              | `#74490A` `#FBECC9` | `#F0C878` `#453819` | An uncertain place of an import |
+| `success`, `info`         | `text-success`, `text-info`   | `#3A5D3F` `#2C566F` | `#B4CF9A` `#9CC7E2` | Reserved for states             |
 
-`tokens.test.ts` checks all of them on every surface, for both colour themes, light and dark, also with
+`tokens.test.ts` checks all of them on every surface, for every colour theme, light and dark, also with
 more contrast: 4.5 to 1 for text and 3 to 1 for controls. Add new pairs there. Devices that ask for more
 contrast get a dark edge around every surface.
 
@@ -100,7 +100,7 @@ greeting "Witaj Mario!", which is in Lora, a serif font (`font-greeting`).
 | Class              | Phone | From 48rem | Weight  | Use                                                                              |
 | ------------------ | ----- | ---------- | ------- | -------------------------------------------------------------------------------- |
 | `text-name`        | 19 px | 21 px      | 500     | "Przepisy Marysi" and the top bar                                                |
-| `text-greeting`    | 26 px | 30 px      | 500     | "Witaj Mario!" on the first page, in Lora                                        |
+| `text-greeting`    | 26 px | 30 px      | 500     | "Witaj Mario!" at the top, in Lora                                               |
 | `text-page`        | 30 px | 34 px      | 500     | The main heading of a page                                                       |
 | `text-recipe`      | 32 px | 38 px      | 500     | The title of a recipe on its page                                                |
 | `text-section`     | 21 px | 24 px      | 500     | Headings of sections and dialogs                                                 |
@@ -159,7 +159,7 @@ Lucide, through `<Icon name="…">`, with a stroke of 1.5. The names describe me
 ## Logo
 
 `BrandMark` is a drawing of Marysia in a chef's hat (`avatar.webp`), the same in every theme.
-`BrandName` puts "Przepisy Marysi" beside it. On the first page, `Greeting` puts "Witaj Mario!" there, with
+`BrandName` puts "Przepisy Marysi" beside it. On the three main pages, `Greeting` puts "Witaj Mario!" there, with
 "Co dzisiaj pieczemy?" in grey below. `src/app/icon.png` is her head for the browser tab, and
 `src/app/apple-icon.png` the same on light green for an iPhone, which needs a picture without
 transparent parts. No subtitle. The photograph the drawing was made from must never be committed.
@@ -171,8 +171,8 @@ transparent parts. No subtitle. The photograph the drawing was made from must ne
   dark text, the others are pictures directly on the dark capsule. It is 60 px high, 64 px from 48rem. From the text size "Duża", all four show their names below the icons.
 - `AppShell` measures its height (`--navigation-height`), so that no content, save button or notification
   is hidden behind it. While the keyboard of a phone is open it is not there (`watch-keyboard.ts`).
-- **`AppHeader`** is on the three pages without a page behind them: logo, name and "Aa". The first page has the
-  greeting instead of the name.
+- **`AppHeader`** is on the three pages without a page behind them: logo, greeting and "Aa". The
+  greeting is the main heading only on the first page.
 - **`TopBar`** is on all others: the round button "Wstecz", where the page belongs (not on a recipe), and round controls.
 - **`AppearanceButton`** ("Aa") opens appearance and text size on every page.
 

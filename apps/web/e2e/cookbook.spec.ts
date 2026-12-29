@@ -306,6 +306,7 @@ test("every destination opens and is marked in the navigation", async ({ page })
     await navigation.getByRole("link", { name }).click();
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     await expect(page).toHaveTitle(`${pageTitle} – Przepisy Marysi`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(current).toHaveText([name]);
     expect(await problems(page)).toEqual([]);
   }
@@ -358,8 +359,10 @@ for (const [colours, appearance] of [
   ["sage", "dark"],
   ["nordic", "light"],
   ["nordic", "dark"],
+  ["mono", "light"],
+  ["mono", "dark"],
 ] as const) {
-  // The colours do not change any size, so the second theme is checked with one text size.
+  // The colours do not change any size, so the other themes are checked with one text size.
   for (const textSize of colours === "sage"
     ? ["standard", "large", "extra-large"]
     : ["standard"]) {

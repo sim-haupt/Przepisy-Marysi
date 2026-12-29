@@ -63,6 +63,13 @@ it("applies a choice at once and saves it", async () => {
   });
 });
 
+it("the saved black and white theme is there before the page is drawn", () => {
+  localStorage.setItem("colour-theme", "mono");
+  // eslint-disable-next-line @typescript-eslint/no-implied-eval, @typescript-eslint/no-unsafe-call
+  new Function(displayPreferencesScript)();
+  expect(root.dataset.palette).toBe("mono");
+});
+
 it("follows a change made in another tab", async () => {
   const stop = await openSettings();
   localStorage.setItem("text-size", "extra-large");

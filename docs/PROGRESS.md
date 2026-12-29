@@ -880,7 +880,8 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
 
 ## A greeting on the first page (2026-12-29)
 
-- "Witaj Mario!" in the serif font Lora, with "Co dzisiaj pieczemy?" in grey below, replaces "Przepisy Marysi" at the top of the first page
+- "Witaj Mario!" in the serif font Lora, with "Co dzisiaj pieczemy?" in grey below, replaces "Przepisy Marysi" at the top of the first page,
+  and later also of "Dodaj przepis" and "Więcej"
 - Verified: formatting, lint, types, both builds, the unit and integration tests and the end-to-end tests in Chromium. In the complete
   run, one test of the recipe form met the limit of requests of the API, because all tests share one address. It then passed 6 times in
   a row, and the 2 backup tests that wait for the others passed on their own. By eye: phone and tablet, light and dark, and the largest text
@@ -900,6 +901,22 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
 - The name of a recipe always begins with a capital letter: typed, read by the AI, restored from a backup or saved before (a new migration)
 - Verified: formatting, lint, types, both builds, the unit and integration tests, and the end-to-end tests in Chromium
 - Not verified: the migration on the database at Railway
+
+## A black and white colour theme (2026-12-29)
+
+- "Czerń i biel" is the third choice under "Motyw kolorystyczny", light and dark, with its own preview
+- Verified: formatting, lint, types, both builds, the unit tests, and the end-to-end tests of the cookbook, design system, foundation and
+  offline use in Chromium. The offline test of kept photographs failed once on the phone size, for a reason that was not found, and then
+  passed 12 times in a row. By eye: phone, light and dark, one wide screen in light, and the settings with the largest text
+- Not verified: Safari and real phones
+
+## The original while editing a saved recipe (2026-12-29)
+
+- "Oryginalny przepis" shows each photograph with two icons, replacing and deleting. A press enlarges it. The hint, "Powiększ", "Obróć",
+  the order of pages and the buttons for further photographs are gone. Without any photograph, one can still be added
+- The button of this form says "Zapisz". For new and read recipes it stays "Zapisz przepis"
+- Verified: formatting, lint, types, both builds, the unit tests of the web app, and the end-to-end tests of photographs, dish photographs, forms,
+  import, categories and offline use in Chromium. The form is not wider than the screen at 320 to 430 px, also with very long words
 
 ## Favourites like the first page (2026-12-29)
 

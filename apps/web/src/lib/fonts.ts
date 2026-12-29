@@ -8,7 +8,7 @@ const outfit = Outfit({
   variable: "--font-outfit",
 });
 
-// Only for the greeting on the first page.
+// Only for the greeting at the top of the main pages.
 const lora = Lora({
   subsets: ["latin", "latin-ext"],
   variable: "--font-lora",
