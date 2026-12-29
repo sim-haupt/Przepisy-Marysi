@@ -95,7 +95,7 @@ export function RecipeCard({
         </Heading>
         {categories.length > 0 && (
           <p className="flex items-center gap-2 text-small text-ink-secondary">
-            <CategoryEmoji name={categories[0]} size="small" />
+            <CategoryEmoji name={categories[0]!} size="small" />
             <span className="min-w-0 hyphens-auto">{categories.join(", ")}</span>
           </p>
         )}
