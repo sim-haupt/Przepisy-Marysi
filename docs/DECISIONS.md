@@ -615,12 +615,23 @@ On an iPhone, the system itself asks whether to take from the photo library or f
 
 ## 103: The recipe page has fewer things above the ingredients
 
-2026-12-29. Wanted by the owner. The screen is kept on with an icon beside "Aa" instead of a row with words, the heart and the
+2026-12-29. Wanted by the owner. Keeping the screen on and reading aloud are icons beside "Aa", the heart and the
 categories lie on the photograph, and section headings have no icons. The icon is a light bulb, because a sun beside "Aa" would look
 like the choice between light and dark. A button without words cannot explain itself, so a refusal of the device is still
 written out on the page.
 
-## 104: A recipe needs no preparation steps
+## 104: The page with chosen photographs offers only the chosen way
+
+2026-12-29. Wanted by the owner: the other ways are on "Dodaj przepis" already. The device remembers the way that was chosen last, so
+that it is the same after a reload. Turning and typing by hand stay possible in the form of the recipe, which takes photographs too.
+
+## 105: The logo is an avatar of Marysia
+
+2026-12-29. Wanted by the owner. The drawing was made with OpenAI from a photograph and a style sample of the owner. Neither of them
+is in the repository. It is a picture with fixed colours, so the two colours of the old logo left the design tokens. The favicon shows
+only the head, because the whole avatar cannot be read at 16 pixels.
+
+## 106: A recipe needs no preparation steps
 
 2026-12-29. Wanted by the owner: many family recipes are only a list of ingredients. A name and an ingredient are still required,
 in the form, the API, the database and backups. The review of a read recipe does not mention missing steps, and the

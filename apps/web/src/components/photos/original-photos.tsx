@@ -4,13 +4,15 @@ import { MAX_ORIGINAL_PHOTOS, type Photo } from "@przepisy/shared";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import { photoSources, useRotatePhoto } from "@/lib/photos";
+import type { PhotoSource } from "@/lib/picked-photos";
 import { type Direction, moveLine, type OriginalPhoto } from "@/lib/recipe-form";
 import { useHasCamera } from "@/lib/use-has-camera";
 import type { PhotoUploads } from "@/lib/use-photo-uploads";
 import type { OfferUndo } from "@/lib/use-undo";
 import { MoveButtons } from "../recipes/form/line-list";
-import { IconButton } from "../ui/button";
+import { IconButton, RoundButton } from "../ui/button";
 import { FieldError } from "../ui/field";
+import { Icon } from "../ui/icon";
 import { useFileInput, PhotoPicker } from "./photo-picker";
 import { PhotoViewer } from "./photo-viewer";
 import { UploadPreview, UploadState } from "./upload-state";
@@ -21,11 +23,12 @@ type OriginalPhotosProps = {
   uploads: PhotoUploads;
   offerUndo: OfferUndo;
   /** A photograph was turned and has new addresses. */
-  onRotated: (photo: Photo) => void;
-  /** The button that stands out while there are no photographs. */
-  first?: "camera" | "gallery" | "none";
-  /** Shows each photograph so large that one can see whether it is sharp. */
-  largePreviews?: boolean;
+  onRotated?: (photo: Photo) => void;
+  /**
+   * Collects photographs for reading. Only the way that the user has chosen is offered, and each
+   * photograph is so large that one can see whether it is sharp.
+   */
+  source?: PhotoSource;
   /** Gives files that were chosen on the page before, and gives them only once. */
   takePicked?: () => File[];
 };
@@ -37,8 +40,7 @@ export function OriginalPhotos({
   uploads,
   offerUndo,
   onRotated,
-  first = "none",
-  largePreviews = false,
+  source,
   takePicked,
 }: OriginalPhotosProps) {
   const [openId, setOpenId] = useState<string | null>(null);
@@ -112,7 +114,7 @@ export function OriginalPhotos({
               index={index}
               count={photos.length}
               uploads={uploads}
-              isLarge={largePreviews}
+              source={source}
               onOpen={() => setOpenId(item.photo?.id ?? null)}
               onRemove={() => remove(item)}
               onMove={(direction) => moveItem(item, direction)}
@@ -137,7 +139,8 @@ export function OriginalPhotos({
         <PhotoPicker
           multiple
           onPick={add}
-          first={photos.length > 0 ? "none" : first}
+          only={source}
+          first={photos.length > 0 ? "none" : source}
           cameraLabel={photos.length > 0 ? "Zrób kolejne zdjęcie" : "Zrób zdjęcie"}
           galleryLabel={photos.length > 0 ? "Wybierz kolejne zdjęcia" : "Wybierz zdjęcia"}
         />
@@ -159,7 +162,7 @@ function PhotoItem({
   index,
   count,
   uploads,
-  isLarge,
+  source,
   onOpen,
   onRemove,
   onMove,
@@ -169,24 +172,27 @@ function PhotoItem({
   index: number;
   count: number;
   uploads: PhotoUploads;
-  isLarge: boolean;
+  source?: PhotoSource;
   onOpen: () => void;
   onRemove: () => void;
   onMove: (direction: Direction) => void;
-  onRotated: (photo: Photo) => void;
+  onRotated?: (photo: Photo) => void;
 }) {
+  const isLarge = source !== undefined;
   const hasCamera = useHasCamera();
+  const takesPhoto = source ? source === "camera" : hasCamera;
   const replacement = useFileInput(([file]) => file && uploads.start(id, file), {
-    camera: hasCamera,
+    camera: takesPhoto,
   });
-  const rotate = useRotatePhoto(onRotated);
+  const rotate = useRotatePhoto((photo) => onRotated?.(photo));
   const upload = uploads.uploads.get(id);
   const name = `Strona ${index + 1}`;
+  const replaceLabel = takesPhoto ? "Zrób ponownie" : "Zamień";
   const isReady = photo !== null && !upload;
 
   return (
     <li data-photo={id} className="flex flex-col gap-3 rounded-card surface-card p-4">
-      <div className="flex flex-wrap items-start gap-4">
+      <div className="relative flex flex-wrap items-start gap-4">
         <div
           className={`shrink-0 overflow-hidden rounded-tile bg-surface-subtle ${isLarge ? "h-[min(60dvh,36rem)] w-full" : "aspect-3/4 w-28"}`}
         >
@@ -212,6 +218,20 @@ function PhotoItem({
             )
           )}
         </div>
+        {isLarge && (
+          <div className="absolute top-3 right-3 flex gap-2">
+            <RoundButton
+              onPhoto
+              label={`${replaceLabel}: ${name}`}
+              onClick={replacement.open}
+            >
+              <Icon name={takesPhoto ? "camera" : "photos"} />
+            </RoundButton>
+            <RoundButton onPhoto label={`Usuń: ${name}`} onClick={onRemove}>
+              <Icon name="delete" />
+            </RoundButton>
+          </div>
+        )}
         <div className="flex min-w-0 grow basis-40 flex-col gap-2">
           <p data-page className="font-medium">
             {count > 1 ? `${name} z ${count}` : name}
@@ -229,28 +249,30 @@ function PhotoItem({
           )}
         </div>
       </div>
-      <div className="-mx-2 flex flex-wrap gap-x-1">
-        {isReady && (
-          <>
-            <IconButton icon="zoom-in" label="Powiększ" about={name} onClick={onOpen} />
-            <IconButton
-              icon="rotate"
-              label="Obróć"
-              about={name}
-              aria-disabled={rotate.isPending || undefined}
-              onClick={() => !rotate.isPending && rotate.mutate(photo)}
-            />
-          </>
-        )}
-        <IconButton
-          icon={hasCamera ? "camera" : "photos"}
-          label={hasCamera ? "Zrób ponownie" : "Zamień"}
-          about={name}
-          onClick={replacement.open}
-        />
-        <IconButton icon="delete" label="Usuń" about={name} onClick={onRemove} />
-        {replacement.input}
-      </div>
+      {!isLarge && (
+        <div className="-mx-2 flex flex-wrap gap-x-1">
+          {isReady && (
+            <>
+              <IconButton icon="zoom-in" label="Powiększ" about={name} onClick={onOpen} />
+              <IconButton
+                icon="rotate"
+                label="Obróć"
+                about={name}
+                aria-disabled={rotate.isPending || undefined}
+                onClick={() => !rotate.isPending && rotate.mutate(photo)}
+              />
+            </>
+          )}
+          <IconButton
+            icon={takesPhoto ? "camera" : "photos"}
+            label={replaceLabel}
+            about={name}
+            onClick={replacement.open}
+          />
+          <IconButton icon="delete" label="Usuń" about={name} onClick={onRemove} />
+        </div>
+      )}
+      {replacement.input}
       {count > 1 && (
         <MoveButtons
           what={name}

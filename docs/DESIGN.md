@@ -45,8 +45,6 @@ Two choices are independent. Both are on `<html>`, and each device remembers the
 | `border-control`        | `border-outline`           | `#66766C` | `#A3B5A9`   | `#64747F` | `#A2B3C0`  | The edge of a checkbox, radio button and switch    |
 | `navigation-background` | `bg-navigation`            | `#193529` | `#0C1611`   | `#1D2D3A` | `#0B131A`  | The capsule and notifications                      |
 | `navigation-active`     | `bg-navigation-active`     | `#B9D2BC` | `#B9D2BC`   | `#B5CDDD` | `#B5CDDD`  | The current destination                            |
-| `brand-book`            | `fill-brand-book`          | `#315C48` | `#A9CEB3`   | `#344E64` | `#A8C9DE`  | The book of the logo                               |
-| `brand-leaves`          | `fill-brand-leaves`        | `#7FA686` | `#6F9C7C`   | `#7BA0BA` | `#6C93AD`  | Its leaves                                         |
 
 The same in both colour themes:
 
@@ -146,8 +144,8 @@ Lucide, through `<Icon name="…">`, with a stroke of 1.5. The names describe me
 
 - The main action of a screen and everything in a dialog has words.
 - An icon may stand alone only as a round control in a known place: back, "Aa", the light bulb for the
-  screen, heart, search, filters,
-  sorting, close, and the navigation at standard text size. It then has an accessible name and a tooltip.
+  screen, the loudspeaker for reading aloud, heart, search, filters, sorting, close, replacing and deleting in the corner of a photograph
+  that was just chosen, and the navigation at standard text size. It then has an accessible name and a tooltip.
 - `IconButton` puts the word below the picture. `labelHidden` is allowed only for an X inside the
   thing it clears or removes. In a list, `about` adds the name of the row for screen readers.
 
@@ -157,10 +155,10 @@ Lucide, through `<Icon name="…">`, with a stroke of 1.5. The names describe me
 
 ## Logo
 
-`BrandMark` is an open cookbook with two leaves that grow from its centre, in two colours
-of the theme.
-`BrandName` puts "Przepisy Marysi" beside it. `src/app/icon.svg` is the same mark in
-green for the browser tab, lighter on a dark device. No gradients, no shadows, no subtitle.
+`BrandMark` is a drawing of Marysia in a chef's hat (`avatar.webp`), the same in every theme.
+`BrandName` puts "Przepisy Marysi" beside it. `src/app/icon.png` is her head for the browser tab, and
+`src/app/apple-icon.png` the same on light green for an iPhone, which needs a picture without
+transparent parts. No subtitle. The photograph the drawing was made from must never be committed.
 
 ## Navigation
 
@@ -192,7 +190,7 @@ nothing is generated for the design. Without a photograph, `RecipeImage` shows a
 first letter of the name.
 
 **The recipe page.** Photograph, title, ingredients, steps, tips, notes, original, and at the end
-"Popraw przepis".
+"Edytuj", "Drukuj" and "Do kosza", always in one row (`ButtonRow`).
 
 - On the photograph lie the heart in the upper right corner and the categories in the lower left one.
   They are tinted pills with an emoji. Tags are white pills without one, below the title. With many categories, the photograph
@@ -207,13 +205,13 @@ first letter of the name.
 
 **Cooking tools.** They are on the same page, and none of them is in the way of the text.
 
-- "Czytaj na głos": a secondary button just above the ingredients. It asks what to read.
+- "Czytaj na głos": a `RoundButton` with a loudspeaker, left of the light bulb. It asks what to read.
 - "Nie wygaszaj ekranu": a `RoundButton` with a light bulb beside "Aa". It is white while off and filled
   with the accent colour while on. If the device refuses, the reason appears above the title.
 - "Uruchom minutnik — 30 min": a secondary button below the text of its step. A running timer takes its
   place, with the time that is left and its controls.
 - The step that is being read has an edge in the accent colour and a loudspeaker in place of its number.
-- "Drukuj przepis": beside "Popraw przepis" at the end of the page. Deleting belongs there, too.
+- "Drukuj": beside "Edytuj" at the end of the page. Deleting belongs there, too.
 
 **Bars above the navigation** (`CookingDock`). A running timer is there on every page, and the controls
 of the voice while it reads. Each is one `surface-panel`. When four words do not fit side by side, for
@@ -255,6 +253,7 @@ All are in `apps/web/src/components/ui`.
 | The main action, once per screen        | `Button`                                                                     |
 | Other actions                           | `Button variant="secondary"`, `"text"` for the least important               |
 | Deleting                                | `Button variant="destructive"` in a question, `"destructive-soft"` on a page |
+| Short buttons that stay in one row      | `ButtonRow`                                                                  |
 | Going to another page                   | `ButtonLink`                                                                 |
 | A round control without a word          | `RoundButton`, `RoundLink`                                                   |
 | A small action with a picture           | `IconButton`                                                                 |

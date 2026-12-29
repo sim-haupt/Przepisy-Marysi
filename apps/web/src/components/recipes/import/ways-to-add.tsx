@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
-import { handOverPhotos } from "@/lib/picked-photos";
+import { handOverPhotos, type PhotoSource } from "@/lib/picked-photos";
 import { useFileInput } from "../../photos/photo-picker";
 import { OnlineOnlyNote } from "../../shell/connection-notice";
 import { Icon, type IconName } from "../../ui/icon";
@@ -20,12 +20,14 @@ export function WaysToAdd() {
   // The chosen files are only in memory, so the next page should be ready for them.
   useEffect(() => router.prefetch(PHOTOS_PATH), [router]);
 
-  function collect(files: File[]) {
-    handOverPhotos(files);
+  function collect(files: File[], source: PhotoSource) {
+    handOverPhotos(files, source);
     router.push(PHOTOS_PATH);
   }
-  const camera = useFileInput(collect, { camera: true });
-  const gallery = useFileInput(collect, { multiple: true });
+  const camera = useFileInput((files) => collect(files, "camera"), { camera: true });
+  const gallery = useFileInput((files) => collect(files, "gallery"), {
+    multiple: true,
+  });
 
   return (
     <>

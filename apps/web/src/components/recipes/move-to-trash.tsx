@@ -27,7 +27,7 @@ export function MoveToTrash({ recipe }: { recipe: Pick<RecipeSummary, "id" | "na
           setIsAsking(true);
         }}
       >
-        Przenieś do kosza
+        Do kosza
       </Button>
       <ConfirmDialog
         open={isAsking}

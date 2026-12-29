@@ -93,7 +93,7 @@ test("a recipe goes to the trash after a question, and comes back whole", async 
   const before = await page.locator("article").innerText();
   await expect.poll(() => kept(page), { timeout: 20_000 }).toContain(name);
 
-  await button(page, "Przenieś do kosza").click();
+  await button(page, "Do kosza").click();
   await expect(dialog(page)).toContainText("Przenieść przepis do kosza?");
   await expect(dialog(page)).toContainText("Możesz go przywrócić przez 30 dni.");
   await expect(dialog(page).getByRole("button")).toHaveText([
@@ -106,7 +106,7 @@ test("a recipe goes to the trash after a question, and comes back whole", async 
   await expect(dialog(page)).toBeHidden();
   expect(await trashed(page)).not.toContain(name);
 
-  await button(page, "Przenieś do kosza").click();
+  await button(page, "Do kosza").click();
   await dialog(page).getByRole("button", { name: "Przenieś do kosza" }).click();
   await expect(page.getByText(`Przepis „${name}” jest w koszu.`)).toBeVisible();
   await expect(page).toHaveURL("/");
@@ -163,9 +163,9 @@ test("without a connection, the question stays open and says why", async ({ page
   const name = `Tort ${word()}`;
   const id = await createRecipe(page, name);
   await page.goto(`/przepisy/${id}`);
-  await expect(button(page, "Przenieś do kosza")).toBeVisible();
+  await expect(button(page, "Do kosza")).toBeVisible();
   await page.context().setOffline(true);
-  await button(page, "Przenieś do kosza").click();
+  await button(page, "Do kosza").click();
   await dialog(page).getByRole("button", { name: "Przenieś do kosza" }).click();
   await expect(dialog(page).getByRole("alert")).not.toBeEmpty();
   await page.context().setOffline(false);

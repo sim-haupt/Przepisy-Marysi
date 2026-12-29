@@ -29,7 +29,7 @@ export type Reading = {
 };
 
 /** How the voice of a device sounds best to someone who is cooking at the same time. */
-const RATE = 0.9;
+const RATE = 0.75;
 const CHECK_EVERY_MS = 1_000;
 /** A device that is still silent after this will not start any more. */
 const SILENT_CHECKS = 6;

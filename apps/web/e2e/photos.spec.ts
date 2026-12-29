@@ -60,7 +60,15 @@ const region = (page: Page, name: string) =>
 const pages = (page: Page) =>
   page.getByRole("list", { name: "Zdjęcia przepisu" }).getByRole("listitem");
 const readyPages = (page: Page) =>
-  pages(page).filter({ has: page.getByRole("button", { name: /^Obróć/ }) });
+  pages(page).filter({ has: page.locator('img[src*="/api/photos/"]') });
+/** The names of everything that can be pressed for the photographs that were just chosen. */
+const actions = (page: Page) =>
+  page
+    .locator("main")
+    .getByRole("button", { name: /zdjęci|^Zrób|^Zamień|^Usuń|^Obróć|ręcznie/ })
+    .evaluateAll((buttons) =>
+      buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent),
+    );
 const gallery = (page: Page) => page.locator("main [data-photo-input=gallery][multiple]");
 /** Which photograph is on which page, told by its address. */
 const order = (page: Page) =>
@@ -94,19 +102,31 @@ async function save(page: Page, name: string) {
   await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
 }
 
+/** Opens the collected photographs in the form for new recipes, as after a failed reading. */
+async function moveToForm(page: Page) {
+  await page.evaluate(() => {
+    const photos = localStorage.getItem("recipe-draft:photos")!;
+    localStorage.setItem("recipe-draft:new", photos);
+  });
+  await page.goto("/dodaj/recznie?szkic");
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Nowy przepis" }),
+  ).toBeVisible();
+}
+
 /** A saved recipe with this many original photographs. The page of the recipe is open. */
 async function addRecipe(page: Page, count: number) {
   const name = `Zeszyt ${word()}`;
-  await page.goto("/dodaj/zdjecia");
+  await page.goto("/dodaj/recznie");
+  await page.getByRole("button", { name: /^Oryginalny przepis/ }).click();
   const photos = await makePhotos(page, count);
   await gallery(page).setInputFiles(photos);
   await expect(readyPages(page)).toHaveCount(count);
-  await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
   await finishRecipe(page, name);
   return { name, photos };
 }
 
-test("several pages are chosen, put in order, turned, replaced and saved", async ({
+test("several pages are chosen, put in order, replaced, turned in the form and saved", async ({
   page,
 }) => {
   await page.goto("/dodaj");
@@ -126,6 +146,18 @@ test("several pages are chosen, put in order, turned, replaced and saved", async
     "Strona 3 z 3",
   ]);
   expect(await problems(page)).toEqual([]);
+  // Only what belongs to the gallery, and no turning or typing.
+  await expect
+    .poll(() => actions(page))
+    .toEqual([
+      "Zamień: Strona 1",
+      "Usuń: Strona 1",
+      "Zamień: Strona 2",
+      "Usuń: Strona 2",
+      "Zamień: Strona 3",
+      "Usuń: Strona 3",
+      "Wybierz kolejne zdjęcia",
+    ]);
   const [a, b, c] = await order(page);
 
   await page.getByRole("button", { name: "Przenieś wyżej: Strona 3" }).click();
@@ -139,6 +171,16 @@ test("several pages are chosen, put in order, turned, replaced and saved", async
   await page.getByRole("button", { name: "Cofnij" }).click();
   await expect.poll(() => order(page)).toEqual([c, a, b]);
 
+  // Another photograph takes the place of the second page.
+  await pages(page).nth(1).locator("input").setInputFiles(better!);
+  await expect.poll(async () => (await order(page))[1]).not.toBe(a);
+  await expect(readyPages(page)).toHaveCount(3);
+  const chosen = await order(page);
+  expect(chosen).toEqual([c, expect.any(String), b]);
+
+  // The form of a recipe takes the same photographs, and can turn them.
+  await moveToForm(page);
+  expect(await order(page)).toEqual(chosen);
   const image = pages(page).first().locator("img");
   const upright = await image.getAttribute("src");
   await page.getByRole("button", { name: "Obróć: Strona 1" }).click();
@@ -150,19 +192,6 @@ test("several pages are chosen, put in order, turned, replaced and saved", async
       ),
     )
     .toBe(true);
-
-  // Another photograph takes the place of the second page.
-  await pages(page).nth(1).locator("input").setInputFiles(better!);
-  await expect.poll(async () => (await order(page))[1]).not.toBe(a);
-  await expect(readyPages(page)).toHaveCount(3);
-  const chosen = await order(page);
-  expect(chosen).toEqual([c, expect.any(String), b]);
-
-  await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Nowy przepis" }),
-  ).toBeVisible();
-  expect(await order(page)).toEqual(chosen);
   await finishRecipe(page, `Zeszyt ${word()}`);
 
   const originals = region(page, "Oryginalny przepis");
@@ -188,6 +217,12 @@ test("the camera opens at once, and its photograph waits on the device until it 
   await (await chooser).setFiles(photo!);
   await expect(readyPages(page)).toHaveCount(1);
   const before = await order(page);
+  const cameraOnly = [
+    "Zrób ponownie: Strona 1",
+    "Usuń: Strona 1",
+    "Zrób kolejne zdjęcie",
+  ];
+  await expect.poll(() => actions(page)).toEqual(cameraOnly);
   await page.goto("/dodaj");
   await expect(
     page.getByText("Czekają tu zdjęcia, których jeszcze nie odczytano."),
@@ -196,40 +231,13 @@ test("the camera opens at once, and its photograph waits on the device until it 
   await page.getByRole("link", { name: "Wróć do zdjęć" }).click();
   await expect(readyPages(page)).toHaveCount(1);
   expect(await order(page)).toEqual(before);
-
-  // Another recipe that is not finished must not disappear without a question.
-  await page.evaluate(() => {
-    const photos = localStorage.getItem("recipe-draft:photos")!;
-    localStorage.setItem("recipe-draft:new", photos);
-  });
-  await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
-  await page.getByRole("button", { name: "Zostaw przepis" }).click();
-
-  // Without room for it, nothing is lost and the page says why it stays.
-  await page.evaluate(() => {
-    const original = Object.getOwnPropertyDescriptor(Storage.prototype, "setItem")!;
-    Storage.prototype.setItem = () => {
-      Object.defineProperty(Storage.prototype, "setItem", original);
-      throw new DOMException("Full", "QuotaExceededError");
-    };
-  });
-  await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
-  await page.getByRole("button", { name: "Usuń go i zacznij nowy" }).click();
-  await expect(page.getByText("Na tym urządzeniu brakuje miejsca.")).toBeVisible();
-  await expect(readyPages(page)).toHaveCount(1);
-
-  await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
-  await page.getByRole("button", { name: "Usuń go i zacznij nowy" }).click();
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Nowy przepis" }),
-  ).toBeVisible();
-  expect(await order(page)).toEqual(before);
+  await expect.poll(() => actions(page)).toEqual(cameraOnly);
 
   // A photograph that the API does not know any more is explained and taken out.
   await page.route("**/api/photos/renew", (route) =>
     route.fulfill({ json: { photos: [] } }),
   );
-  await page.goto("/dodaj/recznie?szkic");
+  await moveToForm(page);
   await expect(page.getByText("Niektórych zdjęć już nie ma")).toBeVisible();
   await expect(pages(page)).toHaveCount(0);
 });
@@ -267,7 +275,7 @@ test("a lost connection is survived, and a wrong file is explained", async ({ pa
   await expect(item.getByRole("alert")).toContainText("Brak połączenia.");
   expect(await problems(page)).toEqual([]);
   // Nothing gets lost by going on too early.
-  await page.getByRole("button", { name: "Wpisz ręcznie" }).click();
+  await page.getByRole("button", { name: "Odczytaj przepis" }).click();
   await expect(page.getByText("Nie wszystkie zdjęcia się dodały.")).toBeVisible();
   await page.unroute("**/api/photos?*");
   await retry.click();
@@ -375,7 +383,7 @@ test("a dish photograph is looked at first, replaced and removed, and the origin
     height: 1000,
   });
 
-  await page.getByRole("link", { name: "Popraw przepis" }).click();
+  await page.getByRole("link", { name: "Edytuj" }).click();
   await pick.setInputFiles(rejected!);
   await expect(dialog.getByRole("img", { name: "Nowe zdjęcie potrawy" })).toBeVisible();
   expect(await problems(page)).toEqual([]);
@@ -392,7 +400,7 @@ test("a dish photograph is looked at first, replaced and removed, and the origin
   const before = await dish.getAttribute("src");
 
   await page.goto(address);
-  await page.getByRole("link", { name: "Popraw przepis" }).click();
+  await page.getByRole("link", { name: "Edytuj" }).click();
   await pick.setInputFiles(second!);
   await expect(use).toBeEnabled();
   await use.click();
