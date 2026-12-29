@@ -756,6 +756,7 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
                 uploads={uploads}
                 offerUndo={undo.offer}
                 onRotated={showRotated}
+                isSaved={initial.base !== null}
               />
             </ExpandableSection>
           )}
@@ -830,7 +831,7 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
             </Button>
           )}
           <Button pending={isBusy} onClick={() => handleSave()}>
-            {isBusy ? "Zapisuję…" : "Zapisz przepis"}
+            {isBusy ? "Zapisuję…" : initial.base ? "Zapisz" : "Zapisz przepis"}
           </Button>
           {review && (
             <Button variant="secondary" onClick={cancelReview}>

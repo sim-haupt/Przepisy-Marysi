@@ -283,7 +283,7 @@ test("keeps a new recipe on the device and saves it when the connection is back"
   await button(page, "Wróć do przepisu").click();
   await expect(page.getByLabel("Nazwa przepisu")).toHaveValue(name);
 
-  await button(page, "Zapisz przepis").click();
+  await button(page, /^Zapisz( przepis)?$/).click();
   await page.waitForURL(/\/przepisy\/[\w-]+$/);
   const id = page.url().split("/").at(-1)!;
   await expect(
@@ -319,7 +319,7 @@ test("asks what to do when a recipe was changed on another device", async ({ pag
   await goOffline(page);
   await page.goto(`/przepisy/${id}/popraw`);
   await page.getByLabel("Nazwa przepisu").fill(`${before} mój`);
-  await button(page, "Zapisz przepis").click();
+  await button(page, /^Zapisz( przepis)?$/).click();
   await page.waitForURL(/\/przepisy\/[\w-]+$/);
   await expect(
     page.getByRole("heading", { level: 1, name: `${before} mój` }),
@@ -339,7 +339,7 @@ test("asks what to do when a recipe was changed on another device", async ({ pag
   await link(page, "Zobacz, co zrobić").click();
   await link(page, "Otwórz i zdecyduj").click();
   await expect(page.getByLabel("Nazwa przepisu")).toHaveValue(`${before} mój`);
-  await button(page, "Zapisz przepis").click();
+  await button(page, /^Zapisz( przepis)?$/).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(await nameOnServer(page, id)).toBe(`${before} siostry`);
   await page.getByRole("dialog").getByRole("button", { name: /moj/i }).click();
@@ -362,7 +362,7 @@ test("takes over changes and deletions, and never brings a deleted recipe back",
   await goOffline(page);
   await page.goto(`/przepisy/${editedId}/popraw`);
   await page.getByLabel("Nazwa przepisu").fill(`${edited}nowe`);
-  await button(page, "Zapisz przepis").click();
+  await button(page, /^Zapisz( przepis)?$/).click();
   await page.waitForURL(/\/przepisy\/[\w-]+$/);
   await page.goto("/");
   await expect(recipe(page, gone)).toBeVisible();
@@ -383,7 +383,7 @@ test("takes over changes and deletions, and never brings a deleted recipe back",
   await page.goto(`/przepisy/${editedId}`);
   await expect(page.getByText(/usunięty z książki/)).toBeVisible();
   await link(page, "Otwórz i zdecyduj").click();
-  await button(page, "Zapisz przepis").click();
+  await button(page, /^Zapisz( przepis)?$/).click();
   await button(page, "Zapisz jako nowy przepis").click();
   await page.waitForURL((url) => /^\/przepisy\/[\w-]+$/.test(url.pathname));
   const newId = page.url().split("/").at(-1)!;
@@ -502,13 +502,13 @@ test("works with a connection when the storage is full, and says so", async ({
   const name = uniqueName("Bez miejsca");
   await fillForm(page, name);
   await page.context().setOffline(true);
-  await button(page, "Zapisz przepis").click();
+  await button(page, /^Zapisz( przepis)?$/).click();
   // Nothing claims that it is stored anywhere, and the form stays.
   await expect(alert(page)).toBeVisible();
   await expect(page.getByText("Zapisano na tym urządzeniu")).toHaveCount(0);
   await expect(page.getByLabel("Nazwa przepisu")).toHaveValue(name);
   await page.context().setOffline(false);
-  await button(page, "Zapisz przepis").click();
+  await button(page, /^Zapisz( przepis)?$/).click();
   await expect(page.getByText("Przepis został zapisany.")).toBeVisible();
 });
 

@@ -97,7 +97,7 @@ async function finishRecipe(page: Page, name: string) {
 }
 
 async function save(page: Page, name: string) {
-  await page.getByRole("button", { name: "Zapisz przepis" }).click();
+  await page.getByRole("button", { name: /^Zapisz( przepis)?$/ }).click();
   await expect(page.getByText("Przepis został zapisany.")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1, name, exact: true })).toBeVisible();
 }
@@ -415,6 +415,56 @@ test("a dish photograph is looked at first, replaced and removed, and the origin
   await save(page, name);
   await expect(dish).toHaveCount(0);
   expect(await originals.getAttribute("src")).toBe(original);
+});
+
+test("the original of a saved recipe can only be replaced and removed", async ({
+  page,
+  isMobile,
+}) => {
+  const { name } = await addRecipe(page, 2);
+  await page.getByRole("link", { name: "Edytuj" }).click();
+  await expect(readyPages(page)).toHaveCount(2);
+  const form = page.locator("[id]", { has: pages(page) }).last();
+  const names = () =>
+    form
+      .getByRole("button")
+      .evaluateAll((buttons) =>
+        buttons.map((button) => button.getAttribute("aria-label") ?? button.textContent),
+      );
+  const replace = isMobile ? "Zrób ponownie" : "Zamień";
+  const controls = (page: number) =>
+    ["Powiększ", replace, "Usuń"].map((action) => `${action}: Strona ${page}`);
+  expect(await names()).toEqual([...controls(1), ...controls(2)]);
+  await expect(page.getByText("Jeśli przepis zajmuje kilka stron")).toBeHidden();
+  expect(await problems(page)).toEqual([]);
+
+  // A press on the photograph enlarges it.
+  await page.getByRole("button", { name: "Powiększ: Strona 2" }).click();
+  await expect(
+    page.getByRole("dialog").getByRole("heading", { name: "Strona 2 z 2" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  const [first, second] = await order(page);
+  const [better, another] = await makePhotos(page, 2);
+  await pages(page).first().locator("input").setInputFiles(better!);
+  await expect.poll(async () => (await order(page))[0]).not.toBe(first);
+  await expect(readyPages(page)).toHaveCount(2);
+  expect((await order(page))[1]).toBe(second);
+
+  // Without any photograph, there is a way to add one again.
+  await page.getByRole("button", { name: "Usuń: Strona 2" }).click();
+  await page.getByRole("button", { name: "Usuń: Strona 1" }).click();
+  await expect(pages(page)).toHaveCount(0);
+  await gallery(page).setInputFiles(another!);
+  await expect(readyPages(page)).toHaveCount(1);
+  expect(await names()).toEqual(controls(1));
+  const [added] = await order(page);
+  await expect(page.getByRole("button", { name: "Zapisz", exact: true })).toBeVisible();
+  await save(page, name);
+  const saved = region(page, "Oryginalny przepis").locator("img");
+  await expect(saved).toHaveCount(1);
+  await expect(saved).toHaveAttribute("src", new RegExp(added!));
 });
 
 test("nobody else can open a photograph", async ({ page, browser }) => {

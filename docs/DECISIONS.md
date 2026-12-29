@@ -664,3 +664,9 @@ saved before. In the review of a read recipe, the capital letter alone does not 
 greys. Only the interface is black and white: photographs, emoji, the avatar, hearts, warnings and errors keep their colours, because
 they carry meaning. The colour of controls on photographs moved from the shared tokens into the colour themes, because it was
 slightly green in dark mode.
+
+## 111: The original of a saved recipe can only be replaced and removed
+
+2026-12-29. Wanted by the owner. Turning, changing the order and adding further pages were on the form of a saved recipe before. They
+belong to collecting the photographs now, and to the form of a recipe that is typed by hand. A saved recipe without any original still
+offers to add photographs, because there is no other way to give it one.
