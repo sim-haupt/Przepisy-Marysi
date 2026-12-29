@@ -535,7 +535,7 @@ for (const [appearance, textSize] of [
         ].map((action) => action.boundingBox()),
       );
       expect(new Set(boxes.map((box) => box!.y)).size, `one row at ${width}px`).toBe(1);
-      const text = (await section(page, "Składniki").boundingBox())!;
+      const text = (await page.locator("article").boundingBox())!;
       expect(boxes[2]!.x + boxes[2]!.width, `${width}px`).toBeLessThanOrEqual(
         text.x + text.width + 1,
       );
