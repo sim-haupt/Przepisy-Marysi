@@ -232,6 +232,18 @@ test("a photographed recipe is read, checked against the photograph and saved", 
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
   expect(await problems(page)).toEqual([]);
 
+  // The original is only there to look at. A press on a photograph enlarges it.
+  await expect(page.locator("[data-photo-input][multiple]")).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: /^(Obróć|Zamień|Zrób ponownie|Usuń): Strona/ }),
+  ).toHaveCount(0);
+  await button(page, "Strona 2").click();
+  await expect(
+    page.getByRole("dialog").getByRole("heading", { name: "Strona 2 z 2" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+
   // It cannot be saved before the uncertain places are settled.
   await writeNotes(page);
   await button(page, "Zapisz przepis").click();
@@ -262,7 +274,12 @@ test("a photographed recipe is read, checked against the photograph and saved", 
   await expect(page.getByText("Poprawione.")).toBeVisible();
   await expect(openDoubts(page)).toHaveCount(1);
 
-  // Corrections survive a reload.
+  // "Anuluj" leaves, and what was read and corrected waits. So it does after a reload.
+  await button(page, "Anuluj").click();
+  await expect(title(page, "Dodaj przepis")).toBeVisible();
+  await expect(page.getByText("Przepis czeka na stronie „Dodaj przepis”.")).toBeVisible();
+  await waiting.getByRole("link", { name: "Wróć do odczytu" }).click();
+  await expect(ingredient(page, 2)).toHaveValue(`350 g ${flour}`);
   await page.reload();
   await expect(ingredient(page, 2)).toHaveValue(`350 g ${flour}`);
   await expect(openDoubts(page)).toHaveCount(1);
@@ -285,6 +302,7 @@ test("a photographed recipe is read, checked against the photograph and saved", 
 
 test("a pasted text is put in order, and a lost connection loses nothing", async ({
   page,
+  isMobile,
 }) => {
   test.slow();
   const name = `Zupa ${word()}`;
@@ -323,6 +341,11 @@ test("a pasted text is put in order, and a lost connection loses nothing", async
 
   await expect(title(page, "Sprawdź przepis")).toBeVisible(READING);
   await expect(page.getByText("Sprawdź tę nazwę we wklejonym tekście.")).toBeVisible();
+  // Beside the form or, on a phone, in a section of its own.
+  if (isMobile) await button(page, "Wklejony tekst").click();
+  await expect(
+    page.getByText(material.text).filter({ visible: true }).first(),
+  ).toBeVisible();
   await button(page, "Zobacz tekst").click();
   await expect(page.getByRole("dialog").getByText(material.text)).toBeVisible();
   await button(page, "Zamknij").click();
@@ -552,7 +575,7 @@ test("a failed reading keeps the photographs and offers ways to go on", async ({
   const name = `Placek ${word()}`;
   await button(page, "Wpisz przepis ręcznie").click();
   await expect(title(page, "Wpisz przepis")).toBeVisible();
-  await expect(storedPages(page)).toHaveCount(1);
+  await expect(button(page, "Strona 1")).toBeVisible();
   await nameField(page).fill(name);
   await ingredient(page, 1).fill(`${word()} mąki`);
   await page.getByRole("textbox", { name: "Krok 1", exact: true }).fill("Upiec.");
@@ -644,11 +667,9 @@ test("the review fits on every screen, also with large text and dark colours", a
         expect(await problems(page), `${where} ${address}`).toEqual([]);
       }
       if (look === "light") {
-        // Beside the form where there is room, and one press away where there is not.
+        // Beside the form where there is room. The section with the original is always there.
         await expect(panel).toBeVisible({ visible: width >= 1024 });
-        await expect(button(page, "Pokaż zdjęcie")).toBeVisible({
-          visible: width < 1024,
-        });
+        await expect(button(page, "Strona 1")).toBeVisible();
       }
     }
   }
