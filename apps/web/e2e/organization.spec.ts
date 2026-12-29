@@ -108,7 +108,7 @@ test("a category is created in the form, renamed and deleted, and its recipe sta
   const path = await saveRecipe(page, name);
   await expect(
     page.getByRole("list", { name: "Kategorie" }).getByRole("listitem"),
-  ).toHaveText(["Ciasta", category]);
+  ).toHaveText(["🍰Ciasta", `🍴${category}`]);
 
   await openFromMore(page, "Kategorie");
   await expect(row(page, category)).toContainText("1 przepis");

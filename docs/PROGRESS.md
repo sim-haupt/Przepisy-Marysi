@@ -825,13 +825,22 @@ Setup links and `pnpm devices` work as before.
   guessed, and an instruction hidden in a text was ignored
 - The case with the German text was changed: it now accepts an ingredient that the original names only
   in the description. [RECOGNITION.md](RECOGNITION.md) has the results
-- This closes the open points of phases 10 and 11 about real calls. **Real handwriting is still not
-  tested**, because the test pages are drawn with fonts
+- This closes the open points of phases 10 and 11 about real calls
+- One real handwritten page was then read with four models. The default changed from `gpt-6.3-astra` at
+  medium effort to `gpt-6.2-sol` at low effort, which costs about a quarter. More real pages, older
+  handwriting and photographs of printed cookbooks are still not tested
+
+## Emoji for categories (2026-12-29)
+
+- Categories have an emoji in place of an outline icon: in the row above the recipes, on the cards and on the recipe page.
+  Main courses, side dishes, pasta, dumplings and pancakes now have one of their own instead of the fork and knife
+- Verified: `pnpm check`, the end-to-end tests in Chromium, and by eye on a phone and a wide screen, light and dark. The emoji of
+  iPhones and Samsung phones look different from those seen here and were not checked
 
 ## The camera and the gallery open at once (2026-12-29)
 
 - "Zrób zdjęcie" on "Dodaj przepis" opens the camera and "Wybierz zdjęcia" the gallery, without a page in between. The page with the
   chosen photographs comes after that. `/dodaj/zdjecie` is gone
 - Photographs that were not read yet have a card on "Dodaj przepis" with "Wróć do zdjęć"
-- Verified: formatting, lint, types, both builds, 552 unit tests, 341 integration tests and 226 end-to-end tests in Chromium
+- Verified: formatting, lint, types, both builds, 554 unit tests, 341 integration tests and 226 end-to-end tests in Chromium
 - Not verified: a real camera and gallery on a phone

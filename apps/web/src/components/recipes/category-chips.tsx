@@ -3,7 +3,7 @@
 import { type FocusEvent, useEffect, useRef, useState } from "react";
 import { useCategories } from "@/lib/labels";
 import { RoundButton } from "../ui/button";
-import { categoryIcon } from "../ui/category-icon";
+import { CategoryEmoji } from "../ui/category-emoji";
 import { TabChip } from "../ui/chips";
 import { Icon } from "../ui/icon";
 
@@ -98,7 +98,7 @@ export function CategoryChips({ selected, onChange }: CategoryChipsProps) {
       >
         <li className="shrink-0">
           <TabChip
-            icon="category"
+            picture={<CategoryEmoji />}
             selected={selected.length === 0}
             onToggle={() => onChange([])}
           >
@@ -110,7 +110,7 @@ export function CategoryChips({ selected, onChange }: CategoryChipsProps) {
           return (
             <li key={id} className="shrink-0">
               <TabChip
-                icon={categoryIcon(name)}
+                picture={<CategoryEmoji name={name} />}
                 selected={selected.includes(id)}
                 onToggle={() => onChange(isOnly ? [] : [id])}
               >

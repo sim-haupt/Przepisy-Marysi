@@ -329,6 +329,9 @@ cost is that OpenAI stores the photographs until the API deletes them after savi
 
 ## 053: The strongest model by default
 
+Replaced on 2026-12-29: the default is now `gpt-6.2-sol` at low effort. The owner asked for the cheapest
+model that is accurate, and [RECOGNITION.md](RECOGNITION.md) has the measurements on a real page.
+
 2026-12-28. `gpt-6.3-astra` costs about four times as much as `gpt-6.2-sol`. At OpenAI's prices in
 December 2026 that is an estimated 0.10 to 0.20 dollars for a page, and a family has some hundreds of
 pages, once. A wrong quantity in a recipe costs more. This is a choice from documentation, not from
@@ -598,7 +601,12 @@ asks and the token starts to work when the request is granted, so an answer that
 the link waits for a button, because mail programs open links to check them. Resend was chosen because Railway blocks SMTP on small
 plans, and because it can write to the owner without a domain. Setup links stay as the way in when email does not work.
 
-## 101: The camera and the gallery open from "Dodaj przepis"
+## 101: Categories have an emoji instead of an outline icon
+
+2026-12-29. Wanted by the owner. This is the only exception to "no emoji as icons". Only emoji from 2017 or earlier are used, so that
+older phones have them. They are hidden from screen readers, which would otherwise read their names aloud before each category.
+
+## 102: The camera and the gallery open from "Dodaj przepis"
 
 2026-12-29. Wanted by the owner: the page between the press and the camera asked the same question again. The chosen files travel to
 the next page in memory, because they are too large for the storage of the browser. Photographs that wait on the device have a card

@@ -1,7 +1,7 @@
 # Production readiness
 
 Audit of 2026-12-28. **The code is ready for a first deployment. It is not proven in production**: nothing has run on Vercel or
-Railway, the AI has read only drawn test pages and no real notebook, and no real phone or tablet has been used.
+Railway, the AI has read drawn test pages and only one real handwritten page, and no real phone or tablet has been used.
 
 | Status         | Meaning                                                                                             |
 | -------------- | --------------------------------------------------------------------------------------------------- |
@@ -25,7 +25,7 @@ Evidence names the end-to-end tests in `apps/web/e2e` and the integration tests 
 | Camera capture                         | NOT TESTED | The button opens the file field with `capture`. No camera was used                                                                                                              |
 | Gallery uploads                        | PASS       | `photos.spec`: several pages, order, turning, replacing, wrong files, lost connection                                                                                           |
 | HEIC photographs                       | PARTIAL    | HEIC test files are converted with orientation and colours, and the original stays. No photograph straight from an iPhone                                                       |
-| Handwritten recipe recognition         | PARTIAL    | The real model read all drawn test pages without an error on 2026-12-29. **Real handwriting is not tested**                                                                     |
+| Handwritten recipe recognition         | PARTIAL    | The real model read all drawn test pages without an error on 2026-12-29. One real page was read with every quantity right. **More real handwriting is needed**                  |
 | Printed recipe recognition             | PARTIAL    | The real model read the drawn test pages without an error. No photograph of a real cookbook                                                                                     |
 | Multiple-page recipes                  | PARTIAL    | `import.spec` with a stand-in, and the real model joined the drawn pages correctly                                                                                              |
 | Multiple recipes in one photograph     | PARTIAL    | `import.spec` with a stand-in, and the real model separated the drawn recipes correctly                                                                                         |

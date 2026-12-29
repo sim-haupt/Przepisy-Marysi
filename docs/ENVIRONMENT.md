@@ -26,8 +26,8 @@ and does not start.
 | `S3_SECRET_ACCESS_KEY`    | yes      |                                           | `SECRET_ACCESS_KEY` of the bucket. **Secret**                                                                            |
 | `S3_FORCE_PATH_STYLE`     | no       | `false`                                   | `false` for Railway, unless the Credentials tab of the bucket says "path style"                                          |
 | `OPENAI_API_KEY`          | no       |                                           | Key of an OpenAI project. **Secret**. Without it, everything works except reading recipes and making images              |
-| `OPENAI_MODEL`            | no       | `gpt-6.3-astra`                           | Reads recipes. Compare with `pnpm evaluate:recognition --model <name>` before changing it                                |
-| `OPENAI_REASONING_EFFORT` | no       | `medium`                                  | `none`, `low`, `medium`, `high`, `xhigh` or `max`                                                                        |
+| `OPENAI_MODEL`            | no       | `gpt-6.2-sol`                             | Reads recipes. Compare with `pnpm evaluate:recognition --model <name>` before changing it                                |
+| `OPENAI_REASONING_EFFORT` | no       | `low`                                     | `none`, `low`, `medium`, `high`, `xhigh` or `max`                                                                        |
 | `OPENAI_IMAGE_MODEL`      | no       | `gpt-image-2.6-sunburst`                  | Makes photographs of dishes                                                                                              |
 | `OPENAI_IMAGE_QUALITY`    | no       | `medium`                                  | `auto`, `low`, `medium`, `high`, `xhigh` or `max`                                                                        |
 | `MAX_PHOTO_MEGABYTES`     | no       | `30`                                      | Largest photograph                                                                                                       |
