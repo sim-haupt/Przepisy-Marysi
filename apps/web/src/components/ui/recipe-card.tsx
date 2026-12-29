@@ -1,8 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { categoryIcon } from "./category-icon";
+import { CategoryEmoji } from "./category-emoji";
 import { Skeleton } from "./feedback";
-import { Icon } from "./icon";
 import { RecipeImage } from "./recipe-image";
 
 /*
@@ -96,9 +95,7 @@ export function RecipeCard({
         </Heading>
         {categories.length > 0 && (
           <p className="flex items-center gap-2 text-small text-ink-secondary">
-            <span className="text-accent-text">
-              <Icon name={categoryIcon(categories[0]!)} size="small" />
-            </span>
+            <CategoryEmoji name={categories[0]} size="small" />
             <span className="min-w-0 hyphens-auto">{categories.join(", ")}</span>
           </p>
         )}

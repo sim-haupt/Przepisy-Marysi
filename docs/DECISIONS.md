@@ -597,3 +597,8 @@ the values of a query.
 asks and the token starts to work when the request is granted, so an answer that gets lost cannot lock the device out. The page behind
 the link waits for a button, because mail programs open links to check them. Resend was chosen because Railway blocks SMTP on small
 plans, and because it can write to the owner without a domain. Setup links stay as the way in when email does not work.
+
+## 101: Categories have an emoji instead of an outline icon
+
+2026-12-29. Wanted by the owner. This is the only exception to "no emoji as icons". Only emoji from 2017 or earlier are used, so that
+older phones have them. They are hidden from screen readers, which would otherwise read their names aloud before each category.

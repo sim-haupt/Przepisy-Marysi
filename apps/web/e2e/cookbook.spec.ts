@@ -147,11 +147,14 @@ test("the row of categories shows one category at a time, also without swiping",
   await expect(chip("Wszystkie")).toHaveAttribute("aria-pressed", "true");
   await expect(chip("Kolacje")).not.toBeInViewport();
   const more = page.getByRole("button", { name: "Pokaż kolejne kategorie" });
+  const first = page.getByRole("button", { name: "Pokaż pierwsze kategorie" });
+  // The last category can be in view a few pixels before the end of the row.
   await expect(async () => {
     if (await more.isVisible()) await more.click();
-    await expect(chip("Kolacje")).toBeInViewport({ ratio: 1, timeout: 700 });
-  }).toPass();
-  await page.getByRole("button", { name: "Pokaż pierwsze kategorie" }).click();
+    await expect(first).toBeVisible({ timeout: 700 });
+  }).toPass({ intervals: [100] });
+  await expect(chip("Kolacje")).toBeInViewport({ ratio: 1 });
+  await first.click();
   await chip("Zupy").click();
   await expect(chip("Zupy")).toHaveAttribute("aria-pressed", "true");
   await expect(chip("Wszystkie")).toHaveAttribute("aria-pressed", "false");

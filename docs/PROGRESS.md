@@ -827,3 +827,10 @@ Setup links and `pnpm devices` work as before.
   in the description. [RECOGNITION.md](RECOGNITION.md) has the results
 - This closes the open points of phases 10 and 11 about real calls. **Real handwriting is still not
   tested**, because the test pages are drawn with fonts
+
+## Emoji for categories (2026-12-29)
+
+- Categories have an emoji in place of an outline icon: in the row above the recipes, on the cards and on the recipe page.
+  Main courses, side dishes, pasta, dumplings and pancakes now have one of their own instead of the fork and knife
+- Verified: `pnpm check`, the end-to-end tests in Chromium, and by eye on a phone and a wide screen, light and dark. The emoji of
+  iPhones and Samsung phones look different from those seen here and were not checked

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { IconButton } from "./button";
-import { categoryIcon } from "./category-icon";
-import { Icon, type IconName } from "./icon";
+import { CategoryEmoji } from "./category-emoji";
+import { Icon } from "./icon";
 
 const CHIP =
   "inline-flex min-h-12 max-w-full cursor-pointer items-center gap-2 rounded-full px-5 py-2 text-left text-chip transition-colors";
@@ -45,18 +45,18 @@ export function FilterChip({ children, selected, onToggle }: FilterChipProps) {
 /** One of a row of chips above a list, of which one is chosen. */
 export function TabChip({
   children,
-  icon,
+  picture,
   selected,
   onToggle,
-}: FilterChipProps & { icon?: IconName }) {
+}: FilterChipProps & { picture?: ReactNode }) {
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onToggle}
-      className={`${CHOICE} whitespace-nowrap focus-visible:-outline-offset-2 ${icon ? "pl-4" : ""}`}
+      className={`${CHOICE} whitespace-nowrap focus-visible:-outline-offset-2 ${picture ? "pl-4" : ""}`}
     >
-      {icon && <Icon name={icon} />}
+      {picture}
       {children}
     </button>
   );
@@ -106,11 +106,11 @@ export function TagChip({
   );
 }
 
-/** The category of a recipe on its own page, with its picture. */
+/** The category of a recipe on its own page, with its emoji. */
 export function CategoryPill({ children }: { children: string }) {
   return (
     <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-accent-soft py-1 pr-4 pl-3 text-chip">
-      <Icon name={categoryIcon(children)} size="small" />
+      <CategoryEmoji name={children} size="small" />
       <span className="min-w-0">{children}</span>
     </span>
   );
