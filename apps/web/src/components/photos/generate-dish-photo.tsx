@@ -1,11 +1,11 @@
 "use client";
 
 import type { DishImageRecipe, Photo } from "@przepisy/shared";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { errorMessage } from "@/lib/api/error-messages";
 import { failureMessage, isGenerating, useDishImages } from "@/lib/dish-images";
 import { photoSources } from "@/lib/photos";
-import { Button } from "../ui/button";
+import { Button, ButtonRow } from "../ui/button";
 import { ErrorMessage, LoadingIndicator } from "../ui/feedback";
 import { FieldError } from "../ui/field";
 import { Dialog } from "../ui/modal";
@@ -18,6 +18,8 @@ type GenerateDishPhotoProps = {
   /** The photograph that the recipe has now. It stays until another one is accepted. */
   current: Photo | null;
   onUse: (photo: Photo) => void;
+  /** The buttons for other ways to get a photograph, which share the row. */
+  children: ReactNode;
 };
 
 /**
@@ -29,6 +31,7 @@ export function GenerateDishPhoto({
   recipe,
   current,
   onUse,
+  children,
 }: GenerateDishPhotoProps) {
   const { images, isOffline, start, accept, discard } = useDishImages(recipeId);
   /** Closed at once, also when the API does not answer. */
@@ -89,10 +92,13 @@ export function GenerateDishPhoto({
 
   return (
     <>
-      <div className="flex flex-col gap-2 *:w-full">
-        <Button variant="secondary" icon="generate" onClick={generate}>
-          Wygeneruj zdjęcie
-        </Button>
+      <div className="@container flex flex-col gap-2">
+        <ButtonRow>
+          {children}
+          <Button icon="generate" aria-label="Wygeneruj zdjęcie" onClick={generate}>
+            Wygeneruj
+          </Button>
+        </ButtonRow>
         <div role="alert" className="empty:hidden">
           {isIncomplete && !recipe && (
             <FieldError>

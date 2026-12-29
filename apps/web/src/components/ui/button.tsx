@@ -95,7 +95,8 @@ export function ButtonLink({
 
 /**
  * Buttons with one or two short words that always stay in one row. On a phone they fill its width,
- * and where the words do not fit beside the pictures, they go below them. Needs a `@container`.
+ * and where the words do not fit beside the pictures, they go below them. With the largest text on a
+ * small phone, the words are a little smaller. Needs a `@container`.
  */
 export function ButtonRow({ children }: { children: ReactNode }) {
   return <div className={ROW}>{children}</div>;
@@ -103,7 +104,7 @@ export function ButtonRow({ children }: { children: ReactNode }) {
 
 /* Only the buttons, because their dialogs are beside them. */
 const ROW =
-  "flex gap-2 @min-[32rem]:gap-3 @max-[32rem]:[&>:is(a,button)]:grow @max-[32rem]:[&>:is(a,button)]:gap-2 @max-[32rem]:[&>:is(a,button)]:px-2 @max-[21rem]:[&>:is(a,button)]:flex-col @max-[21rem]:[&>:is(a,button)]:gap-1 @max-[21rem]:[&>:is(a,button)]:rounded-tile @max-[21rem]:[&>:is(a,button)]:px-1";
+  "flex gap-2 @min-[32rem]:gap-3 @max-[32rem]:[&>:is(a,button)]:grow @max-[32rem]:[&>:is(a,button)]:gap-2 @max-[32rem]:[&>:is(a,button)]:px-2 @max-[21rem]:[&>:is(a,button)]:flex-col @max-[21rem]:[&>:is(a,button)]:gap-1 @max-[21rem]:[&>:is(a,button)]:rounded-tile @max-[21rem]:[&>:is(a,button)]:px-1 @max-[15rem]:gap-1 @max-[15rem]:[&>:is(a,button)]:text-small";
 
 type IconButtonProps = Omit<
   ComponentProps<"button">,

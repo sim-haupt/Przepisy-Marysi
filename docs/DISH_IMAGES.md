@@ -47,6 +47,9 @@ in three widths that are cut to 4:3 from the middle. A result of another size is
 
 ## From the button to the recipe
 
+The button says "Wygeneruj" and is green. It shares a row with "Zrób" and "Wybierz". Screen readers
+hear the whole name, such as "Wygeneruj zdjęcie".
+
 1. `POST /dish-images` stores a job with an id that the web app has chosen, and answers at once. A
    repeated request with this id does nothing. While a job of the recipe is on its way, another one
    is not started. A device can start 10 in a minute. There is no monthly limit.
