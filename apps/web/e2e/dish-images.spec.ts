@@ -264,22 +264,20 @@ test("the preview fits on every screen, also with large text and dark colours", 
   revoke(device);
 });
 
-test("the three ways to a photograph share one row, also with large text", async ({
+test("the photograph and the row below it fit on every phone, also with large text", async ({
   page,
   isMobile,
 }) => {
   test.skip(!isMobile, "Only a touch screen offers the camera.");
   const section = page.getByRole("region", { name: "Zdjęcie potrawy" });
-  for (const size of ["Standardowa", "Bardzo duża"]) {
-    await page.goto("/wiecej/wyglad");
-    await page.getByRole("radio", { name: size }).check({ force: true });
+  const row = section.getByRole("button").filter({ hasText: /./ });
+  const bin = section.getByRole("button", { name: "Usuń zdjęcie potrawy" });
+
+  async function fits(where: string) {
     for (const width of [320, 390, 768]) {
-      const where = `${size} ${width}`;
       await page.setViewportSize({ width, height: 800 });
-      await page.goto("/dodaj/recznie");
-      const buttons = section.getByRole("button");
-      await expect(buttons, where).toHaveText(["Zrób", "Wybierz", "Wygeneruj"]);
-      const boxes = await buttons.evaluateAll((all) =>
+      await expect(row, where).toHaveText(["Zrób", "Wybierz", "Wygeneruj"]);
+      const boxes = await row.evaluateAll((all) =>
         all.map((button) => {
           const { top, right } = button.getBoundingClientRect();
           const word = button.querySelector("span")!.getBoundingClientRect();
@@ -290,12 +288,57 @@ test("the three ways to a photograph share one row, also with large text", async
           };
         }),
       );
-      expect(new Set(boxes.map(({ top }) => top)).size, where).toBe(1);
-      expect(
-        boxes.some(({ isCut }) => isCut),
-        where,
-      ).toBe(false);
-      expect(boxes[2]!.right, where).toBeLessThanOrEqual(width - 16);
+      const at = `${where} ${width}`;
+      expect(new Set(boxes.map(({ top }) => top)).size, at).toBe(1);
+      expect(boxes.filter(({ isCut }) => isCut).length, at).toBe(0);
+      expect(boxes[2]!.right, at).toBeLessThanOrEqual(width - 16);
+      const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(pageWidth, at).toBeLessThanOrEqual(width);
+      if (await bin.isVisible()) {
+        const photo = (await chosen(page).boundingBox())!;
+        const button = (await bin.boundingBox())!;
+        expect(photo.x + photo.width, at).toBeLessThanOrEqual(width - 16);
+        // In the upper right corner of the photograph.
+        expect(button.y - photo.y, at).toBeLessThan(20);
+        expect(photo.x + photo.width - button.x - button.width, at).toBeLessThan(20);
+      }
     }
+  }
+
+  for (const size of ["Standardowa", "Bardzo duża"]) {
+    await page.goto("/wiecej/wyglad");
+    await page.getByRole("radio", { name: size }).check({ force: true });
+    await page.goto("/dodaj/recznie");
+    await fits(size);
+
+    const picture = await page.evaluate(() => {
+      const canvas = Object.assign(document.createElement("canvas"), {
+        width: 1200,
+        height: 900,
+      });
+      const context = canvas.getContext("2d")!;
+      context.fillStyle = "peru";
+      context.fillRect(0, 0, 1200, 900);
+      return canvas.toDataURL("image/jpeg").split(",")[1]!;
+    });
+    await section
+      .locator("[data-photo-input=gallery]")
+      .first()
+      .setInputFiles({
+        name: "placek.jpg",
+        mimeType: "image/jpeg",
+        buffer: Buffer.from(picture, "base64"),
+      });
+    await inDialog(page, "Użyj tego zdjęcia").click();
+    await expect(chosen(page)).toBeVisible();
+    await fits(`${size}, with a photograph`);
+    expect(await problems(page)).toEqual([]);
+
+    await bin.click();
+    await expect(chosen(page)).toHaveCount(0);
+    await page.getByRole("button", { name: "Cofnij" }).click();
+    await expect(chosen(page)).toBeVisible();
+    await bin.click();
+    await expect(chosen(page)).toHaveCount(0);
   }
 });

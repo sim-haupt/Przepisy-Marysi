@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CategoryEmoji } from "./category-emoji";
+import { CategoryPill } from "./chips";
 import { Skeleton } from "./feedback";
 import { RecipeImage } from "./recipe-image";
 
@@ -60,7 +60,7 @@ export function RecipeCard({
         />
       </div>
       <div className={TEXT}>
-        <Heading className="text-card font-medium text-wrap hyphens-auto">
+        <Heading className="text-recipe-card font-medium text-wrap hyphens-auto">
           <Link
             href={href}
             className="outline-none after:absolute after:inset-0 after:rounded-card focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-accent focus-visible:after:outline-solid"
@@ -69,10 +69,13 @@ export function RecipeCard({
           </Link>
         </Heading>
         {categories.length > 0 && (
-          <p className="flex items-center gap-2 text-small text-ink-secondary">
-            <CategoryEmoji name={categories[0]!} size="small" />
-            <span className="min-w-0 hyphens-auto">{categories.join(", ")}</span>
-          </p>
+          <ul className="mt-1 flex flex-wrap gap-1.5">
+            {categories.map((category) => (
+              <li key={category} className="flex max-w-full">
+                <CategoryPill size="small">{category}</CategoryPill>
+              </li>
+            ))}
+          </ul>
         )}
         {note && <p className="text-small text-accent-text">{note}</p>}
         {error}

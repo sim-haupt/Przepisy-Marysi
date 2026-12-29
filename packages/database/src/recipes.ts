@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import {
+  capitalizeName,
   parseSearch,
   publishedRecipeSchema,
   type PhotoRole,
@@ -247,7 +248,7 @@ export async function createRecipe(
       data: {
         id: newId,
         status,
-        name: content.name,
+        name: savedName(content),
         personalNotes: content.personalNotes,
       },
     });
@@ -305,7 +306,7 @@ export function updateRecipe(
     await tx.recipe.update({
       where: { id },
       data: {
-        name: content.name,
+        name: savedName(content),
         personalNotes: content.personalNotes,
         updatedAt: new Date(),
       },
@@ -478,9 +479,11 @@ export async function purgeTrash(db: DatabaseClient, trashedBefore: Date) {
 
 const textOf = (line: Line) => (typeof line === "string" ? line : line.text);
 
+const savedName = ({ name }: Pick<RecipeContent, "name">) => name && capitalizeName(name);
+
 function textOnly(content: RecipeChange): RecipeContent {
   return {
-    name: content.name,
+    name: savedName(content),
     personalNotes: content.personalNotes,
     tips: content.tips,
     categoryIds: content.categoryIds,

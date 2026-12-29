@@ -835,6 +835,7 @@ Setup links and `pnpm devices` work as before.
 - Categories have an emoji in place of an outline icon: in the row above the recipes, on the cards, on the recipe page, and where categories
   are chosen in the form and in "Filtry".
   Main courses, side dishes, pasta, dumplings and pancakes now have one of their own instead of the fork and knife
+- On the cards, each category is a small pill. In "Ulubione" at 320 px, the word "wegetariańskie" still takes two lines
 - Verified: `pnpm check`, the end-to-end tests in Chromium, and by eye on a phone and a wide screen, light and dark. The emoji of
   iPhones and Samsung phones look different from those seen here and were not checked
 
@@ -883,4 +884,29 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
 - Verified: formatting, lint, types, both builds, the unit and integration tests and the end-to-end tests in Chromium. In the complete
   run, one test of the recipe form met the limit of requests of the API, because all tests share one address. It then passed 6 times in
   a row, and the 2 backup tests that wait for the others passed on their own. By eye: phone and tablet, light and dark, and the largest text
+- Not verified: Safari and real phones
+
+## A simpler review of a read recipe (2026-12-29)
+
+- "Oryginalny przepis" in the review of a read recipe shows the photographs without any buttons. A press enlarges them. Without
+  photographs, as after pasting a text, the section is not there
+- The bar at the bottom has "Zapisz przepis" and "Anuluj" in place of "Pokaż zdjęcie". "Anuluj" goes back to "Dodaj przepis", or to the
+  list of several found recipes, where the recipe waits with its corrections. A pasted text is in a section of its own on narrow screens
+- Verified: formatting, lint, types, both builds, the unit tests of the web app, and the end-to-end tests of import, photographs and forms in Chromium. The test of a
+  pasted text failed once for a reason that was not recorded, and then passed 14 times in a row
+
+## Names of recipes with a capital letter (2026-12-29)
+
+- The name of a recipe always begins with a capital letter: typed, read by the AI, restored from a backup or saved before (a new migration)
+- Verified: formatting, lint, types, both builds, the unit and integration tests, and the end-to-end tests in Chromium
+- Not verified: the migration on the database at Railway
+
+## Favourites like the first page (2026-12-29)
+
+- On a phone, "Ulubione przepisy" has one wide card in a row, the same as the first page, and "Aa" in the upper right corner beside
+  the search. The smaller arrangement of the card is gone
+- The name on the card of a recipe is 1.5rem on every screen, on the first page and in the favourites
+- Verified: formatting, lint, types, both builds, the unit and integration tests, and the end-to-end tests in Chromium. In the
+  complete run, two tests of other pages ran out of time and passed when they were repeated. After combining this with other
+  changes of the day, the end-to-end tests that touch cards and favourites ran again. By eye: a phone, also 320 px wide with the largest text
 - Not verified: Safari and real phones

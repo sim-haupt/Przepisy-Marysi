@@ -179,7 +179,7 @@ describe("what is saved", () => {
   it("leaves out empty lines and includes a tag that was only typed", () => {
     const form: RecipeForm = {
       ...emptyForm(),
-      name: " Placek ",
+      name: " placek ",
       groups: [group("1", ""), group("2", null, "mąka", " "), group("3", " Krem ")],
       steps: [line("s", " Piec. "), line("t", "")],
       newTag: " Od  babci ",

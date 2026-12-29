@@ -8,7 +8,7 @@ import { AppearanceButton } from "./appearance-button";
 
 type TopBarProps = {
   /** Where the page belongs. Its own heading follows below. */
-  title?: ReactNode;
+  title?: string;
   /**
    * The page behind this one. "Wstecz" returns to where the user came from, with its search,
    * filters and place. Someone who opened the address directly gets to this page instead.

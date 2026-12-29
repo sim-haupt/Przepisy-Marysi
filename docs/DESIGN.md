@@ -104,7 +104,8 @@ greeting "Witaj Mario!", which is in Lora, a serif font (`font-greeting`).
 | `text-page`        | 30 px | 34 px      | 500     | The main heading of a page                                                       |
 | `text-recipe`      | 32 px | 38 px      | 500     | The title of a recipe on its page                                                |
 | `text-section`     | 21 px | 24 px      | 500     | Headings of sections and dialogs                                                 |
-| `text-card`        | 18 px | 20 px      | 500     | Recipe names in lists                                                            |
+| `text-recipe-card` | 24 px | 24 px      | 500     | Recipe names on the cards                                                        |
+| `text-card`        | 18 px | 20 px      | 500     | Recipe names in the trash, dialogs and other lists                               |
 | `text-body`        | 17 px | 19 px      | 400     | Everything else, and the default                                                 |
 | `text-instruction` | 17 px | 19 px      | 400     | Steps, with more space between lines                                             |
 | `text-control`     | 17 px | 17 px      | 400–500 | Buttons, labels, fields                                                          |
@@ -172,13 +173,13 @@ transparent parts. No subtitle. The photograph the drawing was made from must ne
   is hidden behind it. While the keyboard of a phone is open it is not there (`watch-keyboard.ts`).
 - **`AppHeader`** is on the three pages without a page behind them: logo, name and "Aa". The first page has the
   greeting instead of the name.
-- **`TopBar`** is on all others: the round button "Wstecz", where the page belongs, and round controls.
+- **`TopBar`** is on all others: the round button "Wstecz", where the page belongs (not on a recipe), and round controls.
 - **`AppearanceButton`** ("Aa") opens appearance and text size on every page.
 
 ## Recipes
 
 **Cards.** `RecipeCard` is always the same: the photograph, below it the name, and below that the
-categories with an emoji. Nothing but the heart lies on the photograph. The collection
+categories as small tinted pills with their emoji. Nothing but the heart lies on the photograph. The collection
 and the favourites look the same: one wide column on a phone.
 
 Cards never show times, difficulty, servings, ratings or descriptions, and never several photographs.
@@ -195,6 +196,7 @@ first letter of the name.
 - On the photograph lie the heart in the upper right corner and the categories in the lower left one.
   They are tinted pills with an emoji. Tags are white pills without one, below the title. With many categories, the photograph
   grows, so that they never cover the heart.
+- In the form, the photograph of the dish has a bin in its upper right corner, with an undo.
 - The headings of its sections have no icons.
 - The pages of the original have no visible captions. Screen readers hear "Strona 1".
 - Ingredients lie in one white surface with fine lines between them, exactly as written. The amount is

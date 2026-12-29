@@ -86,6 +86,9 @@
   --text-section--line-height: 1.25;
   --text-section--letter-spacing: -0.02em;
   --text-section--font-weight: 500;
+  --text-recipe-card: var(--type-recipe-card);
+  --text-recipe-card--line-height: 1.2;
+  --text-recipe-card--letter-spacing: -0.02em;
   --text-card: var(--type-card);
   --text-card--line-height: 1.25;
   --text-card--letter-spacing: -0.015em;

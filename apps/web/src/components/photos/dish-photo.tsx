@@ -7,9 +7,10 @@ import { photoSources, useRotatePhoto } from "@/lib/photos";
 import { useHasCamera } from "@/lib/use-has-camera";
 import { type PhotoUploads, usePhotoUploads } from "@/lib/use-photo-uploads";
 import type { OfferUndo } from "@/lib/use-undo";
-import { Button, IconButton } from "../ui/button";
+import { Button, IconButton, RoundButton } from "../ui/button";
 import { FieldError } from "../ui/field";
 import { SectionHeading } from "../ui/headings";
+import { Icon } from "../ui/icon";
 import { Dialog } from "../ui/modal";
 import { RecipeImage } from "../ui/recipe-image";
 import { GenerateDishPhoto } from "./generate-dish-photo";
@@ -56,13 +57,25 @@ export function DishPhoto({
     <section aria-labelledby="dish-photo" className="flex flex-col gap-4">
       <SectionHeading id="dish-photo">Zdjęcie potrawy</SectionHeading>
       {photo ? (
-        <div className="aspect-4/3 max-w-md overflow-hidden rounded-tile">
+        <div className="relative aspect-4/3 max-w-md overflow-hidden rounded-tile">
           <RecipeImage
             title={title}
             alt="Wybrane zdjęcie potrawy"
             sizes="28rem"
             {...photoSources(photo)}
           />
+          <div className="absolute top-3 right-3">
+            <RoundButton
+              onPhoto
+              label="Usuń zdjęcie potrawy"
+              onClick={() => {
+                onChange(null);
+                offerUndo("Zdjęcie potrawy usunięte.", () => onChange(photo));
+              }}
+            >
+              <Icon name="delete" />
+            </RoundButton>
+          </div>
         </div>
       ) : (
         <p className="text-small text-ink-secondary">
@@ -96,20 +109,6 @@ export function DishPhoto({
       </GenerateDishPhoto>
       {camera.input}
       {gallery.input}
-      {photo && (
-        <div>
-          <Button
-            variant="destructive-soft"
-            icon="delete"
-            onClick={() => {
-              onChange(null);
-              offerUndo("Zdjęcie potrawy usunięte.", () => onChange(photo));
-            }}
-          >
-            Usuń zdjęcie potrawy
-          </Button>
-        </div>
-      )}
       <NewDishPhotoDialog
         candidate={candidate}
         uploads={uploads}

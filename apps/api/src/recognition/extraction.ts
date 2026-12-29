@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  capitalizeName,
   type DraftProblem,
   type ImportDraftContent,
   importDraftContentSchema,
@@ -155,7 +156,7 @@ function readRecipe(recipe: ExtractedRecipe, source: Source): FoundRecipe | null
 
   return {
     content: check(importDraftContentSchema, {
-      name,
+      name: name && capitalizeName(name),
       ingredientGroups,
       steps,
       tips,
