@@ -46,8 +46,7 @@ function OneRecipe({ id }: { id: string }) {
 
   return (
     <div className="@container mx-auto max-w-[64rem]">
-      {/* On the smallest phones with the largest text, the controls need the room of the title. */}
-      <TopBar back="/" title={<span className="@max-[13.5rem]:hidden">Przepis</span>}>
+      <TopBar back="/">
         {/* First, so that the others stay in place when it appears. */}
         {recipe && (
           <div data-read-aloud>
