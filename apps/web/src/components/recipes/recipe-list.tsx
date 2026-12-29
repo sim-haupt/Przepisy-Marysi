@@ -13,8 +13,6 @@ import { FavouriteButton } from "../ui/favourite-button";
 import { RECIPE_GRID, RecipeCard, RecipeCardSkeleton } from "../ui/recipe-card";
 
 type RecipeListProps = {
-  /** Small cards in at least two columns, also on a phone. */
-  layout?: "adaptive" | "compact";
   headingLevel?: 2 | 3;
   selection: RecipeSelection;
   /** Shown when nothing matches. */
@@ -25,7 +23,6 @@ type RecipeListProps = {
 
 /** Recipes as cards, with everything that can happen while they load. */
 export function RecipeList({
-  layout = "adaptive",
   headingLevel = 2,
   selection,
   empty,
@@ -70,9 +67,9 @@ export function RecipeList({
     return (
       <div className="flex flex-col gap-6">
         <LoadingIndicator>Wczytuję przepisy…</LoadingIndicator>
-        <div className={RECIPE_GRID[layout]}>
+        <div className={RECIPE_GRID}>
           {Array.from({ length: 4 }, (_, index) => (
-            <RecipeCardSkeleton key={index} layout={layout} />
+            <RecipeCardSkeleton key={index} />
           ))}
         </div>
       </div>
@@ -87,13 +84,12 @@ export function RecipeList({
 
   return (
     <>
-      <ul ref={list} aria-label="Przepisy" className={RECIPE_GRID[layout]}>
+      <ul ref={list} aria-label="Przepisy" className={RECIPE_GRID}>
         {recipes.map((recipe) => {
           const photo = recipe.dishPhoto && photoSources(recipe.dishPhoto);
           return (
             <li key={recipe.id}>
               <RecipeCard
-                layout={layout}
                 headingLevel={headingLevel}
                 title={recipe.name}
                 href={`/przepisy/${recipe.id}`}

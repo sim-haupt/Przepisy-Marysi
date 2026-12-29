@@ -48,20 +48,7 @@ export function DesignSystemPreview() {
         <DisplaySettings />
       </Section>
       <Section title="Karty przepisów">
-        <div className={RECIPE_GRID.compact}>
-          {recipes.map(({ isFavourite = false, ...recipe }) => (
-            <RecipeCard
-              key={recipe.title}
-              layout="compact"
-              href="/design-system"
-              {...recipe}
-              action={
-                <FavouriteToggle title={recipe.title} initially={isFavourite} onPhoto />
-              }
-            />
-          ))}
-        </div>
-        <div className={RECIPE_GRID.adaptive}>
+        <div className={RECIPE_GRID}>
           {recipes.map(({ isFavourite = false, ...recipe }) => (
             <RecipeCard
               key={recipe.title}
@@ -83,7 +70,7 @@ export function DesignSystemPreview() {
       <Messages />
       <Section title="Wczytywanie">
         <LoadingIndicator>Wczytuję przepisy…</LoadingIndicator>
-        <div className={RECIPE_GRID.adaptive}>
+        <div className={RECIPE_GRID}>
           <RecipeCardSkeleton />
           <RecipeCardSkeleton />
         </div>

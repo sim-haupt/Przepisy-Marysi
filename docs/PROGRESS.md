@@ -880,7 +880,8 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
 
 ## A greeting on the first page (2026-12-29)
 
-- "Witaj Mario!" in the serif font Lora, with "Co dzisiaj pieczemy?" in grey below, replaces "Przepisy Marysi" at the top of the first page
+- "Witaj Mario!" in the serif font Lora, with "Co dzisiaj pieczemy?" in grey below, replaces "Przepisy Marysi" at the top of the first page,
+  and later also of "Dodaj przepis" and "Więcej"
 - Verified: formatting, lint, types, both builds, the unit and integration tests and the end-to-end tests in Chromium. In the complete
   run, one test of the recipe form met the limit of requests of the API, because all tests share one address. It then passed 6 times in
   a row, and the 2 backup tests that wait for the others passed on their own. By eye: phone and tablet, light and dark, and the largest text
@@ -916,6 +917,16 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
 - The button of this form says "Zapisz". For new and read recipes it stays "Zapisz przepis"
 - Verified: formatting, lint, types, both builds, the unit tests of the web app, and the end-to-end tests of photographs, dish photographs, forms,
   import, categories and offline use in Chromium. The form is not wider than the screen at 320 to 430 px, also with very long words
+
+## Favourites like the first page (2026-12-29)
+
+- On a phone, "Ulubione przepisy" has one wide card in a row, the same as the first page, and "Aa" in the upper right corner beside
+  the search. The smaller arrangement of the card is gone
+- The name on the card of a recipe is 1.5rem on every screen, on the first page and in the favourites
+- Verified: formatting, lint, types, both builds, the unit and integration tests, and the end-to-end tests in Chromium. In the
+  complete run, two tests of other pages ran out of time and passed when they were repeated. After combining this with other
+  changes of the day, the end-to-end tests that touch cards and favourites ran again. By eye: a phone, also 320 px wide with the largest text
+- Not verified: Safari and real phones
 
 ## Only save and cancel at the bottom of a recipe form (2026-12-29)
 

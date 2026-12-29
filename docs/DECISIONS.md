@@ -641,8 +641,8 @@ older drafts can still be opened.
 ## 107: The first page greets Maria, in a serif font
 
 2026-12-29. Wanted by the owner. "Witaj Mario!" with "Co dzisiaj pieczemy?" replaces the name at the top of the first page. Lora is the
-only serif font and is used only there. The name of the cookbook stays on "Dodaj przepis", "Więcej", the pages for new devices and in the
-title of the browser tab.
+only serif font and is used only there. The owner then wanted it on "Dodaj przepis" and "Więcej", too. The name of the
+cookbook stays on the pages for new devices and in the title of the browser tab.
 
 ## 108: The review of a read recipe only shows the original
 
@@ -671,7 +671,12 @@ slightly green in dark mode.
 belong to collecting the photographs now, and to the form of a recipe that is typed by hand. A saved recipe without any original still
 offers to add photographs, because there is no other way to give it one.
 
-## 112: Checking and editing a recipe have no navigation
+## 112: Favourites look like the first page
+
+2026-12-29. Wanted by the owner. Favourites had smaller cards in two columns on a phone. They now have the same wide cards as the first
+page, and "Aa" in the upper right corner beside the search. The small arrangement of the card had no other use and is gone.
+
+## 113: Checking and editing a recipe have no navigation
 
 2026-12-29. Wanted by the owner: only saving and "Anuluj" at the bottom. "Anuluj" on a saved recipe returns to it, and asks first when something
 was changed, because giving changes up cannot be undone. In the review it keeps everything, as before. "Sprawdzone, zapiszę później", which

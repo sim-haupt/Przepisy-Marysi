@@ -405,6 +405,8 @@
   --type-page: min(1.875rem, 10vw);
   --type-recipe: min(2rem, 10.5vw);
   --type-section: 1.3125rem;
+  /* The name on the card of a recipe. It has one size on every screen. */
+  --type-recipe-card: 1.5rem;
   --type-card: 1.125rem;
   --type-body: 1.0625rem;
   --type-control: 1.0625rem;

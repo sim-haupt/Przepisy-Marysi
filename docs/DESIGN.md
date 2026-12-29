@@ -11,7 +11,7 @@ place: run `pnpm dev` and open http://localhost:3000/design-system.
 **This is the only design system.** Every screen uses the tokens and components below. No component
 has its own colours, sizes or shadows. If something is missing, add it here first.
 
-What does not belong to it: serif type (only the greeting on the first page has it), weights above 600, thick or grey outlines, strong shadows,
+What does not belong to it: serif type (only the greeting has it), weights above 600, thick or grey outlines, strong shadows,
 translucent cards, decorative patterns or illustrations, emoji as icons (only categories have one), cards inside
 cards, stacked or layered photographs, and promotional or decorative texts.
 
@@ -100,11 +100,12 @@ greeting "Witaj Mario!", which is in Lora, a serif font (`font-greeting`).
 | Class              | Phone | From 48rem | Weight  | Use                                                                              |
 | ------------------ | ----- | ---------- | ------- | -------------------------------------------------------------------------------- |
 | `text-name`        | 19 px | 21 px      | 500     | "Przepisy Marysi" and the top bar                                                |
-| `text-greeting`    | 26 px | 30 px      | 500     | "Witaj Mario!" on the first page, in Lora                                        |
+| `text-greeting`    | 26 px | 30 px      | 500     | "Witaj Mario!" at the top, in Lora                                               |
 | `text-page`        | 30 px | 34 px      | 500     | The main heading of a page                                                       |
 | `text-recipe`      | 32 px | 38 px      | 500     | The title of a recipe on its page                                                |
 | `text-section`     | 21 px | 24 px      | 500     | Headings of sections and dialogs                                                 |
-| `text-card`        | 18 px | 20 px      | 500     | Recipe names in lists                                                            |
+| `text-recipe-card` | 24 px | 24 px      | 500     | Recipe names on the cards                                                        |
+| `text-card`        | 18 px | 20 px      | 500     | Recipe names in the trash, dialogs and other lists                               |
 | `text-body`        | 17 px | 19 px      | 400     | Everything else, and the default                                                 |
 | `text-instruction` | 17 px | 19 px      | 400     | Steps, with more space between lines                                             |
 | `text-control`     | 17 px | 17 px      | 400–500 | Buttons, labels, fields                                                          |
@@ -158,7 +159,7 @@ Lucide, through `<Icon name="…">`, with a stroke of 1.5. The names describe me
 ## Logo
 
 `BrandMark` is a drawing of Marysia in a chef's hat (`avatar.webp`), the same in every theme.
-`BrandName` puts "Przepisy Marysi" beside it. On the first page, `Greeting` puts "Witaj Mario!" there, with
+`BrandName` puts "Przepisy Marysi" beside it. On the three main pages, `Greeting` puts "Witaj Mario!" there, with
 "Co dzisiaj pieczemy?" in grey below. `src/app/icon.png` is her head for the browser tab, and
 `src/app/apple-icon.png` the same on light green for an iPhone, which needs a picture without
 transparent parts. No subtitle. The photograph the drawing was made from must never be committed.
@@ -172,26 +173,22 @@ transparent parts. No subtitle. The photograph the drawing was made from must ne
   is hidden behind it. While the keyboard of a phone is open it is not there (`watch-keyboard.ts`).
 - `ActionBar replacesNavigation` hides the capsule while a read or a saved recipe is in the form. The bar then has only
   saving and "Anuluj". Running timers stay.
-- **`AppHeader`** is on the three pages without a page behind them: logo, name and "Aa". The first page has the
-  greeting instead of the name.
+- **`AppHeader`** is on the three pages without a page behind them: logo, greeting and "Aa". The
+  greeting is the main heading only on the first page.
 - **`TopBar`** is on all others: the round button "Wstecz", where the page belongs (not on a recipe), and round controls.
 - **`AppearanceButton`** ("Aa") opens appearance and text size on every page.
 
 ## Recipes
 
 **Cards.** `RecipeCard` is always the same: the photograph, below it the name, and below that the
-categories as small tinted pills with their emoji. Nothing but the heart lies on the photograph. It has two sizes.
-
-- `adaptive`, for the collection: one wide column on a phone.
-- `compact`, for favourites: two columns also on a phone, with room for two lines of the name, so that
-  the cards have one height. Only longer names make their row higher.
+categories as small tinted pills with their emoji. Nothing but the heart lies on the photograph. The collection
+and the favourites look the same: one wide column on a phone.
 
 Cards never show times, difficulty, servings, ratings or descriptions, and never several photographs.
 `RECIPE_GRID` holds the columns: two from 30rem, three from 50rem, four from 68rem. Because the
 width is in rem, larger text gives fewer.
 
-**Photographs** fill their frame (`object-cover`): 16 to 9 on cards, 10 to 7 on the small ones of a
-phone, 4 to 3 on the page of a recipe and 2.2 to 1 there from 44rem. Backgrounds are never removed, and
+**Photographs** fill their frame (`object-cover`): 16 to 9 on cards, 4 to 3 on the page of a recipe and 2.2 to 1 there from 44rem. Backgrounds are never removed, and
 nothing is generated for the design. Without a photograph, `RecipeImage` shows a plain plate with the
 first letter of the name.
 
@@ -322,7 +319,7 @@ surfaces, and a light accent with dark text on it. Nothing is pure black. "Jasny
 
 ## Screens
 
-320 px to 1440 px. Phones have one column, and two for favourites. From 48rem, type and spacing grow a
+320 px to 1440 px. Phones have one column. From 48rem, type and spacing grow a
 little, sheets become dialogs and the collection has two or more columns. A computer gets more columns
 and a centred page, not larger components.
 
