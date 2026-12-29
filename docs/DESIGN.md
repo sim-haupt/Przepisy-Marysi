@@ -45,8 +45,6 @@ Two choices are independent. Both are on `<html>`, and each device remembers the
 | `border-control`        | `border-outline`           | `#66766C` | `#A3B5A9`   | `#64747F` | `#A2B3C0`  | The edge of a checkbox, radio button and switch    |
 | `navigation-background` | `bg-navigation`            | `#193529` | `#0C1611`   | `#1D2D3A` | `#0B131A`  | The capsule and notifications                      |
 | `navigation-active`     | `bg-navigation-active`     | `#B9D2BC` | `#B9D2BC`   | `#B5CDDD` | `#B5CDDD`  | The current destination                            |
-| `brand-book`            | `fill-brand-book`          | `#315C48` | `#A9CEB3`   | `#344E64` | `#A8C9DE`  | The book of the logo                               |
-| `brand-leaves`          | `fill-brand-leaves`        | `#7FA686` | `#6F9C7C`   | `#7BA0BA` | `#6C93AD`  | Its leaves                                         |
 
 The same in both colour themes:
 
@@ -157,10 +155,10 @@ Lucide, through `<Icon name="…">`, with a stroke of 1.5. The names describe me
 
 ## Logo
 
-`BrandMark` is an open cookbook with two leaves that grow from its centre, in two colours
-of the theme.
-`BrandName` puts "Przepisy Marysi" beside it. `src/app/icon.svg` is the same mark in
-green for the browser tab, lighter on a dark device. No gradients, no shadows, no subtitle.
+`BrandMark` is a drawing of Marysia in a chef's hat (`avatar.webp`), the same in every theme.
+`BrandName` puts "Przepisy Marysi" beside it. `src/app/icon.png` is her head for the browser tab, and
+`src/app/apple-icon.png` the same on light green for an iPhone, which needs a picture without
+transparent parts. No subtitle. The photograph the drawing was made from must never be committed.
 
 ## Navigation
 

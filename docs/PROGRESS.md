@@ -858,3 +858,12 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
 - Verified: formatting, lint, types, 341 integration tests, the unit tests and the end-to-end tests in Chromium. By eye: phone and
   tablet, green and light
 - Not verified: real phones. The tests use a stand-in for keeping the screen on
+
+## An avatar as logo and favicon (2026-12-29)
+
+- A drawing of Marysia in a chef's hat replaces the open book beside "Przepisy Marysi", in the browser tab and on the home screen
+- The service worker also keeps pictures that only scripts name. Without that, the logo was missing on a device that had only synchronized
+- Verified: formatting, lint, types, both builds, the unit tests, 341 integration tests and the end-to-end tests in Chromium. The complete
+  run had failures only in the new check of the kept logo, which then passed together with all tests of offline use and backup. By eye:
+  phone and tablet, light and dark, both colour themes, and the largest text
+- Not verified: Safari, and the icon on the home screen of a real phone

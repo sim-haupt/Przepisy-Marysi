@@ -114,12 +114,17 @@ async function keepPage(cache, path) {
 
 /** Scripts, styles, fonts and the icon that a page names. */
 const filesIn = (text) =>
-  text.match(/\/(?:_next\/static\/[\w./~%-]+|icon\.svg\?[\w.-]+)/g) ?? [];
+  text.match(/\/(?:_next\/static\/[\w./~%-]+|icon\.png\?[\w.-]+)/g) ?? [];
 
 async function keepFile(cache, path) {
   // The address of a file changes with its content, so the last build may have it already.
   const response = (await caches.match(path)) ?? (await load(path));
   await cache.put(path, response.clone());
+  if (path.endsWith(".js")) {
+    // Pages draw the logo only after they start, so its address stands only in a script.
+    const pictures = (await response.text()).match(/\/_next\/static\/media\/[\w.~-]+/g);
+    await Promise.all([...new Set(pictures)].map((name) => keepFile(cache, name)));
+  }
   if (!path.endsWith(".css")) return;
   const names = (await response.text()).matchAll(/url\(["']?([^"')]+)["']?\)/g);
   const base = new URL(path, self.location.origin);
@@ -150,7 +155,7 @@ self.addEventListener("fetch", (event) => {
     if (photo) event.respondWith(answerPhoto(request, photo[1], photo[2]));
     return;
   }
-  if (url.pathname.startsWith("/_next/static/") || url.pathname === "/icon.svg") {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname === "/icon.png") {
     event.respondWith(answerFile(request));
     return;
   }
