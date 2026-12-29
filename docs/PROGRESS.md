@@ -908,3 +908,11 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
   offline use in Chromium. The offline test of kept photographs failed once on the phone size, for a reason that was not found, and then
   passed 12 times in a row. By eye: phone, light and dark, one wide screen in light, and the settings with the largest text
 - Not verified: Safari and real phones
+
+## The original while editing a saved recipe (2026-12-29)
+
+- "Oryginalny przepis" shows each photograph with two icons, replacing and deleting. A press enlarges it. The hint, "Powiększ", "Obróć",
+  the order of pages and the buttons for further photographs are gone. Without any photograph, one can still be added
+- The button of this form says "Zapisz". For new and read recipes it stays "Zapisz przepis"
+- Verified: formatting, lint, types, both builds, the unit tests of the web app, and the end-to-end tests of photographs, dish photographs, forms,
+  import, categories and offline use in Chromium. The form is not wider than the screen at 320 to 430 px, also with very long words

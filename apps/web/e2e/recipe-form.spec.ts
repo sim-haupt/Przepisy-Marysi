@@ -14,7 +14,8 @@ const unique = () => randomUUID().replace(/[^a-f]/g, "") + Date.now().toString(3
 const word = () =>
   [...unique()].map((c) => String.fromCharCode(97 + (c.charCodeAt(0) % 26))).join("");
 
-const saveButton = (page: Page) => page.getByRole("button", { name: "Zapisz przepis" });
+const saveButton = (page: Page) =>
+  page.getByRole("button", { name: /^Zapisz( przepis)?$/ });
 const toast = (page: Page) => page.getByText("Przepis został zapisany.");
 const ingredient = (page: Page, number: number) =>
   page.getByRole("textbox", { name: `Składnik ${number}`, exact: true });

@@ -29,6 +29,8 @@ type OriginalPhotosProps = {
    * photograph is so large that one can see whether it is sharp.
    */
   source?: PhotoSource;
+  /** The recipe is saved already. Its photographs can then only be replaced and removed. */
+  isSaved?: boolean;
   /** Gives files that were chosen on the page before, and gives them only once. */
   takePicked?: () => File[];
 };
@@ -41,6 +43,7 @@ export function OriginalPhotos({
   offerUndo,
   onRotated,
   source,
+  isSaved = false,
   takePicked,
 }: OriginalPhotosProps) {
   const [openId, setOpenId] = useState<string | null>(null);
@@ -101,10 +104,12 @@ export function OriginalPhotos({
 
   return (
     <div ref={list} className="flex flex-col gap-5">
-      <p>
-        Jeśli przepis zajmuje kilka stron, dodaj wszystkie zdjęcia w odpowiedniej
-        kolejności.
-      </p>
+      {!isSaved && (
+        <p>
+          Jeśli przepis zajmuje kilka stron, dodaj wszystkie zdjęcia w odpowiedniej
+          kolejności.
+        </p>
+      )}
       {photos.length > 0 && (
         <ol aria-label="Zdjęcia przepisu" className="flex flex-col gap-4">
           {photos.map((item, index) => (
@@ -115,6 +120,7 @@ export function OriginalPhotos({
               count={photos.length}
               uploads={uploads}
               source={source}
+              isSaved={isSaved}
               onOpen={() => setOpenId(item.photo?.id ?? null)}
               onRemove={() => remove(item)}
               onMove={(direction) => moveItem(item, direction)}
@@ -135,7 +141,7 @@ export function OriginalPhotos({
           </FieldError>
         )}
       </div>
-      {photos.length < MAX_ORIGINAL_PHOTOS && (
+      {photos.length < (isSaved ? 1 : MAX_ORIGINAL_PHOTOS) && (
         <PhotoPicker
           multiple
           onPick={add}
@@ -163,6 +169,7 @@ function PhotoItem({
   count,
   uploads,
   source,
+  isSaved,
   onOpen,
   onRemove,
   onMove,
@@ -173,12 +180,15 @@ function PhotoItem({
   count: number;
   uploads: PhotoUploads;
   source?: PhotoSource;
+  isSaved: boolean;
   onOpen: () => void;
   onRemove: () => void;
   onMove: (direction: Direction) => void;
   onRotated?: (photo: Photo) => void;
 }) {
   const isLarge = source !== undefined;
+  /** The controls lie on the photograph, and there are only two. */
+  const isSimple = isLarge || isSaved;
   const hasCamera = useHasCamera();
   const takesPhoto = source ? source === "camera" : hasCamera;
   const replacement = useFileInput(([file]) => file && uploads.start(id, file), {
@@ -191,10 +201,13 @@ function PhotoItem({
   const isReady = photo !== null && !upload;
 
   return (
-    <li data-photo={id} className="flex flex-col gap-3 rounded-card surface-card p-4">
+    <li
+      data-photo={id}
+      className={`flex flex-col gap-3 rounded-card surface-card p-4 ${isSaved ? "max-w-xs" : ""}`}
+    >
       <div className="relative flex flex-wrap items-start gap-4">
         <div
-          className={`shrink-0 overflow-hidden rounded-tile bg-surface-subtle ${isLarge ? "h-[min(60dvh,36rem)] w-full" : "aspect-3/4 w-28"}`}
+          className={`shrink-0 overflow-hidden rounded-tile bg-surface-subtle ${isLarge ? "h-[min(60dvh,36rem)] w-full" : isSaved ? "aspect-3/4 w-full" : "aspect-3/4 w-28"}`}
         >
           {upload ? (
             <UploadPreview upload={upload} />
@@ -210,7 +223,13 @@ function PhotoItem({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   {...photoSources(photo)}
-                  sizes={isLarge ? "(min-width: 50rem) 46rem, 100vw" : "7rem"}
+                  sizes={
+                    isLarge
+                      ? "(min-width: 50rem) 46rem, 100vw"
+                      : isSaved
+                        ? "20rem"
+                        : "7rem"
+                  }
                   alt=""
                   className={`size-full object-contain ${rotate.isPending ? "opacity-50" : ""}`}
                 />
@@ -218,7 +237,7 @@ function PhotoItem({
             )
           )}
         </div>
-        {isLarge && (
+        {isSimple && (
           <div className="absolute top-3 right-3 flex gap-2">
             <RoundButton
               onPhoto
@@ -232,10 +251,12 @@ function PhotoItem({
             </RoundButton>
           </div>
         )}
-        <div className="flex min-w-0 grow basis-40 flex-col gap-2">
-          <p data-page className="font-medium">
-            {count > 1 ? `${name} z ${count}` : name}
-          </p>
+        <div className="flex min-w-0 grow basis-40 flex-col gap-2 empty:hidden">
+          {(count > 1 || !isSaved) && (
+            <p data-page className="font-medium">
+              {count > 1 ? `${name} z ${count}` : name}
+            </p>
+          )}
           {upload && <UploadState upload={upload} onRetry={() => uploads.retry(id)} />}
           {rotate.isPending && (
             <p role="status" className="text-small text-ink-secondary">
@@ -249,7 +270,7 @@ function PhotoItem({
           )}
         </div>
       </div>
-      {!isLarge && (
+      {!isSimple && (
         <div className="-mx-2 flex flex-wrap gap-x-1">
           {isReady && (
             <>
@@ -273,7 +294,7 @@ function PhotoItem({
         </div>
       )}
       {replacement.input}
-      {count > 1 && (
+      {count > 1 && !isSaved && (
         <MoveButtons
           what={name}
           canMove={(direction) => (direction === "up" ? index > 0 : index < count - 1)}

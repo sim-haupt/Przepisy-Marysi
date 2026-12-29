@@ -41,7 +41,7 @@ class TestRecipe {
   }
 
   async save(page: Page) {
-    await page.getByRole("button", { name: "Zapisz przepis" }).click();
+    await page.getByRole("button", { name: /^Zapisz( przepis)?$/ }).click();
     await expect(
       page.getByRole("heading", { level: 1, name: this.name, exact: true }),
     ).toBeVisible();
