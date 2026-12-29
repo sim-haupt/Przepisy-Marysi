@@ -289,7 +289,7 @@ test("a recipe needs no preparation steps", async ({ page }) => {
   expect(await problems(page)).toEqual([]);
 
   // Steps can still be added later, and taken out again.
-  await page.getByRole("link", { name: "Popraw", exact: true }).click();
+  await page.getByRole("link", { name: "Edytuj" }).click();
   await page.getByRole("button", { name: "Dodaj krok" }).click();
   await step(page, 1).fill("Gotować.");
   await saveButton(page).click();
