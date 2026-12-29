@@ -49,6 +49,8 @@ type PhotoPickerProps = {
   galleryLabel: string;
   /** The one that stands out. */
   first?: "camera" | "gallery" | "none";
+  /** Offers one of the two and not the other. */
+  only?: "camera" | "gallery";
   /** Another way to get a photograph, beside these two. */
   children?: ReactNode;
 };
@@ -60,12 +62,13 @@ export function PhotoPicker({
   cameraLabel,
   galleryLabel,
   first = "none",
+  only,
   children,
 }: PhotoPickerProps) {
   const hasCamera = useHasCamera();
   const camera = useFileInput(onPick, { camera: true });
   const gallery = useFileInput(onPick, { multiple });
-  const cameraButton = hasCamera && (
+  const cameraButton = (only ? only === "camera" : hasCamera) && (
     <Button
       key="camera"
       variant={first === "camera" ? "primary" : "secondary"}
@@ -75,7 +78,7 @@ export function PhotoPicker({
       {cameraLabel}
     </Button>
   );
-  const galleryButton = (
+  const galleryButton = only !== "camera" && (
     <Button
       key="gallery"
       variant={

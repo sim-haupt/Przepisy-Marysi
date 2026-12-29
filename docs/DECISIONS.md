@@ -612,3 +612,8 @@ older phones have them. They are hidden from screen readers, which would otherwi
 the next page in memory, because they are too large for the storage of the browser. Photographs that wait on the device have a card
 of their own on "Dodaj przepis", because the buttons no longer lead to them. On a computer, "Zrób zdjęcie" opens the window with files.
 On an iPhone, the system itself asks whether to take from the photo library or from files, and a web page cannot skip that.
+
+## 103: The page with chosen photographs offers only the chosen way
+
+2026-12-29. Wanted by the owner: the other ways are on "Dodaj przepis" already. The device remembers the way that was chosen last, so
+that it is the same after a reload. Turning and typing by hand stay possible in the form of the recipe, which takes photographs too.

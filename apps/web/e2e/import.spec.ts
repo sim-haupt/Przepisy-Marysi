@@ -108,6 +108,10 @@ const button = (page: Page, name: string | RegExp) =>
 const nameField = (page: Page) => page.getByRole("textbox", { name: "Nazwa przepisu" });
 const ingredient = (page: Page, number: number) =>
   page.getByRole("textbox", { name: `Składnik ${number}`, exact: true });
+const storedPages = (page: Page) =>
+  page
+    .getByRole("list", { name: "Zdjęcia przepisu" })
+    .locator('img[src*="/api/photos/"]');
 const openDoubts = (page: Page) => page.locator("[data-open-doubt]");
 const card = (page: Page, name: string) =>
   page
@@ -122,7 +126,7 @@ async function uploadPhotos(page: Page, material: Material, count = 1) {
   await page
     .locator("main [data-photo-input=gallery][multiple]")
     .setInputFiles(await material.photos(page, count));
-  await expect(page.getByRole("button", { name: /^Obróć/ })).toHaveCount(count);
+  await expect(storedPages(page)).toHaveCount(count);
 }
 
 async function readPhotos(page: Page, material: Material, count = 1) {
@@ -527,14 +531,14 @@ test("a failed reading keeps the photographs and offers ways to go on", async ({
 
   // Back to the photographs, which are all still there.
   await button(page, "Zmień zdjęcia").click();
-  await expect(page.getByRole("button", { name: /^Obróć/ })).toHaveCount(1);
+  await expect(storedPages(page)).toHaveCount(1);
   await button(page, "Odczytaj przepis").click();
   await expect(page.getByText("Nie udało się odczytać przepisu.")).toBeVisible(READING);
 
   const name = `Placek ${word()}`;
   await button(page, "Wpisz przepis ręcznie").click();
   await expect(title(page, "Wpisz przepis")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Obróć/ })).toHaveCount(1);
+  await expect(storedPages(page)).toHaveCount(1);
   await nameField(page).fill(name);
   await ingredient(page, 1).fill(`${word()} mąki`);
   await page.getByRole("textbox", { name: "Krok 1", exact: true }).fill("Upiec.");

@@ -146,7 +146,8 @@ Lucide, through `<Icon name="…">`, with a stroke of 1.5. The names describe me
 
 - The main action of a screen and everything in a dialog has words.
 - An icon may stand alone only as a round control in a known place: back, "Aa", heart, search, filters,
-  sorting, close, and the navigation at standard text size. It then has an accessible name and a tooltip.
+  sorting, close, replacing and deleting in the corner of a photograph that was just chosen, and the
+  navigation at standard text size. It then has an accessible name and a tooltip.
 - `IconButton` puts the word below the picture. `labelHidden` is allowed only for an X inside the
   thing it clears or removes. In a list, `about` adds the name of the row for screen readers.
 

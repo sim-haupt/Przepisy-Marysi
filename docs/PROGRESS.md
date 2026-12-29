@@ -837,10 +837,14 @@ Setup links and `pnpm devices` work as before.
 - Verified: `pnpm check`, the end-to-end tests in Chromium, and by eye on a phone and a wide screen, light and dark. The emoji of
   iPhones and Samsung phones look different from those seen here and were not checked
 
-## The camera and the gallery open at once (2026-12-29)
+## Adding photographs in fewer steps (2026-12-29)
 
 - "Zrób zdjęcie" on "Dodaj przepis" opens the camera and "Wybierz zdjęcia" the gallery, without a page in between. The page with the
   chosen photographs comes after that. `/dodaj/zdjecie` is gone
 - Photographs that were not read yet have a card on "Dodaj przepis" with "Wróć do zdjęć"
-- Verified: formatting, lint, types, both builds, 554 unit tests, 341 integration tests and 226 end-to-end tests in Chromium
+- The page with the chosen photographs offers only the way that was chosen: "Zrób kolejne zdjęcie" or "Wybierz kolejne zdjęcia".
+  "Powiększ", "Obróć" and "Wpisz ręcznie" are gone from it. Replacing and deleting are icons in the corner of the photograph.
+  The form of a recipe still has all controls, and pressing a photograph still enlarges it
+- Verified: formatting, lint, types, both builds and 555 unit tests. The 341 integration tests and all 226 end-to-end tests in Chromium ran after the
+  first point, and the end-to-end tests of photographs, forms, import, dish photographs and offline use again at the end
 - Not verified: a real camera and gallery on a phone
