@@ -7,7 +7,7 @@ async function openPreview(
   page: Page,
   appearance = "light",
   textSize = "standard",
-  colours = "sage",
+  colours = "mono",
 ) {
   await page.addInitScript(
     ([appearance, textSize, colours]) => {

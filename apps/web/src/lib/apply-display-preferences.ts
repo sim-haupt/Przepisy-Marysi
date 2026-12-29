@@ -32,12 +32,12 @@ export function applyDisplayPreferences(preferences?: DisplayPreferences) {
   // The colours of the browser's own bars on a phone: --background-top, light and dark. A saved
   // name that is not here counts as the first theme.
   const bars = {
+    mono: ["#f9f9f9", "#0d0d0d"],
     sage: ["#f5f5ef", "#141b17"],
     nordic: ["#f1f4f7", "#13191f"],
-    mono: ["#f9f9f9", "#0d0d0d"],
   };
   const palette =
-    colourTheme === "nordic" || colourTheme === "mono" ? colourTheme : "sage";
+    colourTheme === "sage" || colourTheme === "nordic" ? colourTheme : "mono";
 
   const isDark =
     appearance === "dark" ||

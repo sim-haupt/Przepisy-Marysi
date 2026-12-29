@@ -363,7 +363,7 @@ for (const [colours, appearance] of [
   ["mono", "dark"],
 ] as const) {
   // The colours do not change any size, so the other themes are checked with one text size.
-  for (const textSize of colours === "sage"
+  for (const textSize of colours === "mono"
     ? ["standard", "large", "extra-large"]
     : ["standard"]) {
     test(`${colours}, ${appearance}, ${textSize} text: fits every width and is accessible`, async ({

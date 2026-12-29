@@ -242,13 +242,28 @@ test("shows photographs that were kept", async ({ page }) => {
     return ((await response.json()) as { id: string }).id;
   };
   const name = uniqueName("Tort ze zdjęciem");
+  const photoIds = [await upload("DISH", "teal"), await upload("ORIGINAL", "olive")];
   const id = await addRecipe(page, {
     name,
-    dishPhotoId: await upload("DISH", "teal"),
-    originalPhotoIds: [await upload("ORIGINAL", "olive")],
+    dishPhotoId: photoIds[0],
+    originalPhotoIds: photoIds.slice(1),
   });
   await synchronize(page);
   const photos = page.locator("dt", { hasText: "Zdjęcia" }).locator("+ dd");
+  // The numbers can still be the ones from before this recipe, so its own photographs count.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async (ids) => {
+          const cache = await caches.open("photographs-1");
+          const kept = await Promise.all(
+            ids.map((id) => cache.match(`/api/photos/${id}`, { ignoreSearch: true })),
+          );
+          return kept.every(Boolean);
+        }, photoIds),
+      { timeout: 25_000 },
+    )
+    .toBe(true);
   await expect(photos).toHaveText(/^(\d+) z \1$/, { timeout: 25_000 });
   await goOffline(page);
 
@@ -257,7 +272,10 @@ test("shows photographs that were kept", async ({ page }) => {
       .poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth))
       .toBeGreaterThan(100);
   await page.goto("/");
-  await isShown(page.locator("article", { hasText: name }).locator("img"));
+  // Tests that run beside this one add newer recipes above it, and photographs load only near the screen.
+  const card = page.locator("article", { hasText: name });
+  await card.scrollIntoViewIfNeeded();
+  await isShown(card.locator("img"));
   await page.goto(`/przepisy/${id}`);
   await isShown(page.locator("header img"));
   const originals = page.getByRole("region", { name: "Oryginalny przepis" });

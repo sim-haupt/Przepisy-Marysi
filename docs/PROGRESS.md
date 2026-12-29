@@ -906,8 +906,17 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
 
 - "Czerń i biel" is the third choice under "Motyw kolorystyczny", light and dark, with its own preview
 - Verified: formatting, lint, types, both builds, the unit tests, and the end-to-end tests of the cookbook, design system, foundation and
-  offline use in Chromium. The offline test of kept photographs failed once on the phone size, for a reason that was not found, and then
-  passed 12 times in a row. By eye: phone, light and dark, one wide screen in light, and the settings with the largest text
+  offline use in Chromium. By eye: phone, light and dark, one wide screen in light, and the settings with the largest text
+- Not verified: Safari and real phones
+
+## Black and white by default (2026-12-29)
+
+- "Czerń i biel" is the default colour theme and the first choice in the settings. A device that saved a theme before keeps it
+- Changing the size of the text or light and dark no longer saves the colour theme too
+- Verified: formatting, lint, types, both builds, the unit tests, and the end-to-end tests of the cookbook, design system, foundation and
+  offline use in Chromium. By eye: the settings in all three themes
+- The offline test of kept photographs sometimes failed beside other tests. It now scrolls to its recipe, because photographs load only
+  near the screen, and waits for its own photographs, because the numbers on the status page can be from the run before
 - Not verified: Safari and real phones
 
 ## The original while editing a saved recipe (2026-12-29)
