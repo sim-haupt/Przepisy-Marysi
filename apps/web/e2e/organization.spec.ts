@@ -234,6 +234,8 @@ test("an unfinished correction follows changed tags and asks nothing", async ({
   const path = await saveRecipe(page, name);
   await page.getByRole("link", { name: "Edytuj" }).click();
   await page.getByRole("textbox", { name: "Krok 1", exact: true }).fill("Upiec.");
+  // The form of a saved recipe has no navigation.
+  await button(page, "Wstecz").click();
 
   await openFromMore(page, "Tagi");
   await changeName(page, kept, `${kept} nowy`);
