@@ -291,6 +291,8 @@
  */
 :root {
   --type-name: 1.1875rem;
+  /* It shares its line with the logo and "Aa", so it stops growing on narrow screens. */
+  --type-greeting: min(1.625rem, 7vw);
   /* Long words of a heading still fit on a phone 320 px wide with the largest text. */
   --type-page: min(1.875rem, 10vw);
   --type-recipe: min(2rem, 10.5vw);
@@ -305,6 +307,7 @@
 @media (min-width: 48rem) {
   :root {
     --type-name: 1.3125rem;
+    --type-greeting: 1.875rem;
     --type-page: 2.125rem;
     --type-recipe: 2.375rem;
     --type-section: 1.5rem;

@@ -33,8 +33,9 @@ test("the first page shows the recipes at once", async ({ page }) => {
   await openBook(page);
   await expect(page.locator("html")).toHaveAttribute("lang", "pl");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Przepisy Marysi" }),
+    page.getByRole("heading", { level: 1, name: "Witaj Mario!" }),
   ).toBeVisible();
+  await expect(page.getByText("Co dzisiaj pieczemy?")).toBeVisible();
   await expect(search(page)).toHaveAttribute(
     "placeholder",
     "Szukaj przepisu lub składnika",

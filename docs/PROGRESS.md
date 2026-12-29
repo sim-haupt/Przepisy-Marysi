@@ -867,3 +867,11 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
   run had failures only in the new check of the kept logo, which then passed together with all tests of offline use and backup. By eye:
   phone and tablet, light and dark, both colour themes, and the largest text
 - Not verified: Safari, and the icon on the home screen of a real phone
+
+## A greeting on the first page (2026-12-29)
+
+- "Witaj Mario!" in the serif font Lora, with "Co dzisiaj pieczemy?" in grey below, replaces "Przepisy Marysi" at the top of the first page
+- Verified: formatting, lint, types, both builds, the unit and integration tests and the end-to-end tests in Chromium. In the complete
+  run, one test of the recipe form met the limit of requests of the API, because all tests share one address. It then passed 6 times in
+  a row, and the 2 backup tests that wait for the others passed on their own. By eye: phone and tablet, light and dark, and the largest text
+- Not verified: Safari and real phones

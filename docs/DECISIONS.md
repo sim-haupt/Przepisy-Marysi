@@ -630,3 +630,9 @@ that it is the same after a reload. Turning and typing by hand stay possible in 
 2026-12-29. Wanted by the owner. The drawing was made with OpenAI from a photograph and a style sample of the owner. Neither of them
 is in the repository. It is a picture with fixed colours, so the two colours of the old logo left the design tokens. The favicon shows
 only the head, because the whole avatar cannot be read at 16 pixels.
+
+## 106: The first page greets Maria, in a serif font
+
+2026-12-29. Wanted by the owner. "Witaj Mario!" with "Co dzisiaj pieczemy?" replaces the name at the top of the first page. Lora is the
+only serif font and is used only there. The name of the cookbook stays on "Dodaj przepis", "Więcej", the pages for new devices and in the
+title of the browser tab.
