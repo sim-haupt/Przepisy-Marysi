@@ -296,6 +296,7 @@ test("every destination opens and is marked in the navigation", async ({ page })
     await navigation.getByRole("link", { name }).click();
     await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
     await expect(page).toHaveTitle(`${pageTitle} – Przepisy Marysi`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(current).toHaveText([name]);
     expect(await problems(page)).toEqual([]);
   }

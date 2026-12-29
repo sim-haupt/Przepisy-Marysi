@@ -641,8 +641,8 @@ older drafts can still be opened.
 ## 107: The first page greets Maria, in a serif font
 
 2026-12-29. Wanted by the owner. "Witaj Mario!" with "Co dzisiaj pieczemy?" replaces the name at the top of the first page. Lora is the
-only serif font and is used only there. The name of the cookbook stays on "Dodaj przepis", "Więcej", the pages for new devices and in the
-title of the browser tab.
+only serif font and is used only there. The owner then wanted it on "Dodaj przepis" and "Więcej", too. The name of the
+cookbook stays on the pages for new devices and in the title of the browser tab.
 
 ## 108: The review of a read recipe only shows the original
 
