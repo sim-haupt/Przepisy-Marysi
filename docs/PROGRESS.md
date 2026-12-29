@@ -827,3 +827,13 @@ Setup links and `pnpm devices` work as before.
   in the description. [RECOGNITION.md](RECOGNITION.md) has the results
 - This closes the open points of phases 10 and 11 about real calls. **Real handwriting is still not
   tested**, because the test pages are drawn with fonts
+
+## Recipe page rearranged (2026-12-29)
+
+Wanted by the owner. The screen is kept on with a light bulb beside "Aa", the heart and the categories lie on the photograph,
+"Czytaj na głos" is just above the ingredients on every screen size, the section headings have no icons, and the pages of the original
+have no visible captions.
+
+- Verified: formatting, lint, types, 341 integration tests, the unit tests and the end-to-end tests in Chromium. By eye: phone and
+  tablet, green and light
+- Not verified: real phones. The tests use a stand-in for keeping the screen on

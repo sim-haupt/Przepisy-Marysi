@@ -77,27 +77,6 @@ export function Button({
   );
 }
 
-/** An action with words that lies on a photograph. */
-export function PhotoButton({
-  icon,
-  children,
-  ...props
-}: { icon: IconName; children: ReactNode } & Omit<
-  ComponentProps<"button">,
-  "className" | "style"
->) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className={`${BASE} min-h-12 surface-photo px-5 py-2 font-normal text-ink hover:bg-surface-photo-hover active:bg-surface-photo-hover`}
-    >
-      <Icon name={icon} />
-      <span className="min-w-0">{children}</span>
-    </button>
-  );
-}
-
 /** Looks like a button and leads to another page. */
 export function ButtonLink({
   variant = "primary",
@@ -223,7 +202,7 @@ export function IconDownloadLink({
  */
 const ROUND =
   "inline-flex size-[min(3rem,max(48px,13vw))] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink transition-colors";
-const ROUND_ON_PAGE = `${ROUND} surface-control hover:bg-surface-control-hover active:bg-surface-control-active`;
+const ROUND_ON_PAGE = `${ROUND} surface-control hover:bg-surface-control-hover active:bg-surface-control-active aria-pressed:bg-accent aria-pressed:text-on-accent`;
 const ROUND_ON_PHOTO = `${ROUND} surface-photo hover:bg-surface-photo-hover active:bg-surface-photo-hover`;
 
 type RoundButtonProps = Omit<
@@ -238,7 +217,10 @@ type RoundButtonProps = Omit<
   children: ReactNode;
 };
 
-/** A round control without a visible label. Only for the few that are always in one place. */
+/**
+ * A round control without a visible label. Only for the few that are always in one place. With
+ * `aria-pressed`, it is filled with the accent colour while it is on.
+ */
 export function RoundButton({ label, onPhoto, children, ...props }: RoundButtonProps) {
   return (
     <button

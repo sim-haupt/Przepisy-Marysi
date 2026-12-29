@@ -165,11 +165,7 @@ test("several pages are chosen, put in order, turned, replaced and saved", async
   await finishRecipe(page, `Zeszyt ${word()}`);
 
   const originals = region(page, "Oryginalny przepis");
-  await expect(originals.getByRole("listitem")).toHaveText([
-    "Strona 1",
-    "Strona 2",
-    "Strona 3",
-  ]);
+  await expect(originals.getByRole("listitem")).toHaveCount(3);
   const saved = await originals
     .locator("img")
     .evaluateAll((images) =>
@@ -286,6 +282,7 @@ test("the original is looked at closely: buttons, fingers, pages and download", 
   isMobile,
 }) => {
   const { photos } = await addRecipe(page, 2);
+  await expect(region(page, "Oryginalny przepis")).not.toContainText("Strona");
   await region(page, "Oryginalny przepis")
     .getByRole("button", { name: "Strona 1" })
     .click();

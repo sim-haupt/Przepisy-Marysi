@@ -597,3 +597,10 @@ the values of a query.
 asks and the token starts to work when the request is granted, so an answer that gets lost cannot lock the device out. The page behind
 the link waits for a button, because mail programs open links to check them. Resend was chosen because Railway blocks SMTP on small
 plans, and because it can write to the owner without a domain. Setup links stay as the way in when email does not work.
+
+## 101: The recipe page has fewer things above the ingredients
+
+2026-12-29. Wanted by the owner. The screen is kept on with an icon beside "Aa" instead of a row with words, the heart and the
+categories lie on the photograph, and section headings have no icons. The icon is a light bulb, because a sun beside "Aa" would look
+like the choice between light and dark. A button without words cannot explain itself, so a refusal of the device is still
+written out on the page.

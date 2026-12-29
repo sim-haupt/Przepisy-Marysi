@@ -273,7 +273,7 @@ test("a photographed recipe is read, checked against the photograph and saved", 
   await expect(page.getByText(`350 g ${flour}`)).toBeVisible();
   await expect(
     page.getByRole("region", { name: "Oryginalny przepis" }).getByRole("listitem"),
-  ).toHaveText(["Strona 1", "Strona 2"]);
+  ).toHaveCount(2);
   expect(await published(page, name)).toBe(1);
   await page.goto("/dodaj");
   await expect(waiting).toHaveCount(0);

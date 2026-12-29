@@ -145,14 +145,15 @@ Lucide, through `<Icon name="…">`, with a stroke of 1.5. The names describe me
 `favourite` or `delete`, so one idea always has the same picture. Add new icons in `icon.tsx`.
 
 - The main action of a screen and everything in a dialog has words.
-- An icon may stand alone only as a round control in a known place: back, "Aa", heart, search, filters,
+- An icon may stand alone only as a round control in a known place: back, "Aa", the light bulb for the
+  screen, heart, search, filters,
   sorting, close, and the navigation at standard text size. It then has an accessible name and a tooltip.
 - `IconButton` puts the word below the picture. `labelHidden` is allowed only for an X inside the
   thing it clears or removes. In a list, `about` adds the name of the row for screen readers.
 
 - Categories have a small picture beside their name (`category-icon.ts`). The user names categories
   freely, so it is found by the beginning of a word, and a fork and a knife stand for all others.
-- The sections of a recipe have one beside their heading. Ingredients themselves never have any.
+- The headings and the ingredients of a recipe never have any.
 
 ## Logo
 
@@ -193,7 +194,11 @@ first letter of the name.
 **The recipe page.** Photograph, title, ingredients, steps, tips, notes, original, and at the end
 "Popraw przepis".
 
-- Categories are tinted pills with a picture, tags are white pills without one.
+- On the photograph lie the heart in the upper right corner and the categories in the lower left one.
+  They are tinted pills. Tags are white pills below the title. With many categories, the photograph
+  grows, so that they never cover the heart.
+- The headings of its sections have no icons.
+- The pages of the original have no visible captions. Screen readers hear "Strona 1".
 - Ingredients lie in one white surface with fine lines between them, exactly as written. The amount is
   bolder where `ingredient-amount.ts` is certain about it, and otherwise nothing is. No checkboxes,
   icons, pictures or strikethrough. A badge beside the heading says how many there are.
@@ -202,9 +207,9 @@ first letter of the name.
 
 **Cooking tools.** They are on the same page, and none of them is in the way of the text.
 
-- "Czytaj na głos": on a phone a `PhotoButton` in the lower left corner of the photograph, and below
-  the title when there is none. From 44rem a primary button beside the title. It asks what to read.
-- "Nie wygaszaj ekranu": a `Switch` in one `surface-card` row below the title.
+- "Czytaj na głos": a secondary button just above the ingredients. It asks what to read.
+- "Nie wygaszaj ekranu": a `RoundButton` with a light bulb beside "Aa". It is white while off and filled
+  with the accent colour while on. If the device refuses, the reason appears above the title.
 - "Uruchom minutnik — 30 min": a secondary button below the text of its step. A running timer takes its
   place, with the time that is left and its controls.
 - The step that is being read has an edge in the accent colour and a loudspeaker in place of its number.
@@ -253,7 +258,6 @@ All are in `apps/web/src/components/ui`.
 | Going to another page                   | `ButtonLink`                                                                 |
 | A round control without a word          | `RoundButton`, `RoundLink`                                                   |
 | A small action with a picture           | `IconButton`                                                                 |
-| An action with words on a photograph    | `PhotoButton`                                                                |
 | A control in a bar above the navigation | `BarButton`                                                                  |
 | Saving a file on the device             | `IconDownloadLink`                                                           |
 | Typing                                  | `TextInput`, `TextArea`, `SearchInput`                                       |

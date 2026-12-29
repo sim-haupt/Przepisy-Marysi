@@ -288,16 +288,16 @@ test("the screen stays on only while the device agrees and the recipe is open", 
 }) => {
   await addWakeLock(page);
   await openRecipe(page);
-  const toggle = page.getByRole("switch", { name: "Nie wygaszaj ekranu" });
-  await expect(toggle).not.toBeChecked();
+  const toggle = page.getByRole("button", { name: "Nie wygaszaj ekranu" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await toggle.click();
-  await expect(toggle).toBeChecked();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
   expect(await locks(page)).toBe(1);
   await toggle.click();
-  await expect(toggle).not.toBeChecked();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
   expect(await locks(page)).toBe(0);
   await toggle.click();
-  await expect(toggle).toBeChecked();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("navigation").getByRole("link", { name: "Dodaj" }).click();
   await expect(toggle).toBeHidden();
   await expect.poll(() => locks(page)).toBe(0);
@@ -308,7 +308,7 @@ test("the screen stays on only while the device agrees and the recipe is open", 
   });
   await toggle.click();
   await expect(toggle).toHaveAccessibleDescription(/Telefon teraz na to nie pozwala/);
-  await expect(toggle).not.toBeChecked();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
   expect(await problems(page)).toEqual([]);
 });
 
@@ -317,8 +317,9 @@ test("a browser without a wake lock says so", async ({ page }) => {
     delete (Navigator.prototype as { wakeLock?: unknown }).wakeLock;
   });
   await openRecipe(page);
-  const toggle = page.getByRole("switch", { name: "Nie wygaszaj ekranu" });
-  await expect(toggle).toBeDisabled();
+  const toggle = page.getByRole("button", { name: "Nie wygaszaj ekranu" });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await expect(toggle).toHaveAccessibleDescription(/Ta przeglądarka tego nie potrafi/);
   expect(await problems(page)).toEqual([]);
 });
@@ -397,7 +398,7 @@ test("everything works at the same time, and an alarm stops the voice", async ({
   await addWakeLock(page);
   await page.clock.install();
   await openRecipe(page);
-  await page.getByRole("switch", { name: "Nie wygaszaj ekranu" }).click();
+  await page.getByRole("button", { name: "Nie wygaszaj ekranu" }).click();
   await button(page, "Uruchom minutnik — 30 s").click();
   await page.getByRole("button", { name: "Czytaj na głos" }).click();
   await button(page, "Odtwórz").click();
@@ -407,7 +408,10 @@ test("everything works at the same time, and an alarm stops the voice", async ({
   await page.clock.runFor(31_000);
   await expect(bar).toContainText("Wstrzymane");
   await expect.poll(() => tones(page)).toBeGreaterThan(0);
-  await expect(page.getByRole("switch", { name: "Nie wygaszaj ekranu" })).toBeChecked();
+  await expect(page.getByRole("button", { name: "Nie wygaszaj ekranu" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   expect(await problems(page)).toEqual([]);
 
   // Leaving ends the reading. The timer stays.

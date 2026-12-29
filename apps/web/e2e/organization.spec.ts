@@ -379,3 +379,28 @@ for (const [appearance, textSize] of [
     }
   });
 }
+
+test("many categories on the photograph never cover the heart", async ({ page }) => {
+  const name = `Rogaliki ${word()}`;
+  await startRecipe(page, name);
+  for (let index = 0; index < 5; index += 1) {
+    await button(page, "Nowa kategoria").click();
+    const category = `${MARK} Wypieki świąteczne ${word()}`;
+    await page.locator("dialog[open]").getByRole("textbox").fill(category);
+    await dialogButton(page, "Dodaj kategorię").click();
+    await expect(button(page, category)).toHaveAttribute("aria-pressed", "true");
+  }
+  await saveRecipe(page, name);
+  await page.evaluate(() => {
+    document.documentElement.dataset.textSize = "extra-large";
+  });
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const heart = (await button(page, `Do ulubionych: ${name}`).boundingBox())!;
+    const pills = (await page.getByRole("list", { name: "Kategorie" }).boundingBox())!;
+    const heading = (await title(page, name).boundingBox())!;
+    expect(pills.y, `${width}`).toBeGreaterThanOrEqual(heart.y + heart.height);
+    expect(heading.y, `${width}`).toBeGreaterThan(pills.y + pills.height);
+    expect(pills.x + pills.width, `${width}`).toBeLessThanOrEqual(width);
+  }
+});
