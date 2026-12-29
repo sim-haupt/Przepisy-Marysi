@@ -643,3 +643,8 @@ older drafts can still be opened.
 2026-12-29. Wanted by the owner. "Witaj Mario!" with "Co dzisiaj pieczemy?" replaces the name at the top of the first page. Lora is the
 only serif font and is used only there. The name of the cookbook stays on "Dodaj przepis", "Więcej", the pages for new devices and in the
 title of the browser tab.
+
+## 108: Favourites look like the first page
+
+2026-12-29. Wanted by the owner. Favourites had smaller cards in two columns on a phone. They now have the same wide cards as the first
+page, and "Aa" in the upper right corner beside the search. The small arrangement of the card had no other use and is gone.

@@ -190,7 +190,10 @@ test("the keyboard brings every category into view", async ({ page }) => {
   }
 });
 
-test("a favourite is saved, listed and can be brought back", async ({ page }, info) => {
+test("a favourite is saved, listed and can be brought back", async ({
+  page,
+  isMobile,
+}, info) => {
   // The projects share one database.
   const name = info.project.name === "phone" ? "Mizeria" : "Krupnik";
   const heart = (label: string) =>
@@ -209,6 +212,13 @@ test("a favourite is saved, listed and can be brought back", async ({ page }, in
     page.getByRole("heading", { level: 1, name: "Ulubione przepisy" }),
   ).toBeVisible();
   await expect(recipe(page, name)).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Aa/ })).toBeVisible();
+  if (isMobile) {
+    // One wide card in a row, as on the first page.
+    const list = (await page.getByRole("list", { name: "Przepisy" }).boundingBox())!;
+    const card = (await page.getByRole("article").first().boundingBox())!;
+    expect(card.width).toBeCloseTo(list.width, 0);
+  }
   await page.reload();
   await heart("Ulubiony").click();
   await expect(recipe(page, name)).toBeHidden();

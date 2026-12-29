@@ -178,18 +178,14 @@ transparent parts. No subtitle. The photograph the drawing was made from must ne
 ## Recipes
 
 **Cards.** `RecipeCard` is always the same: the photograph, below it the name, and below that the
-categories with an emoji. Nothing but the heart lies on the photograph. It has two sizes.
-
-- `adaptive`, for the collection: one wide column on a phone.
-- `compact`, for favourites: two columns also on a phone, with room for two lines of the name, so that
-  the cards have one height. Only longer names make their row higher.
+categories with an emoji. Nothing but the heart lies on the photograph. The collection
+and the favourites look the same: one wide column on a phone.
 
 Cards never show times, difficulty, servings, ratings or descriptions, and never several photographs.
 `RECIPE_GRID` holds the columns: two from 30rem, three from 50rem, four from 68rem. Because the
 width is in rem, larger text gives fewer.
 
-**Photographs** fill their frame (`object-cover`): 16 to 9 on cards, 10 to 7 on the small ones of a
-phone, 4 to 3 on the page of a recipe and 2.2 to 1 there from 44rem. Backgrounds are never removed, and
+**Photographs** fill their frame (`object-cover`): 16 to 9 on cards, 4 to 3 on the page of a recipe and 2.2 to 1 there from 44rem. Backgrounds are never removed, and
 nothing is generated for the design. Without a photograph, `RecipeImage` shows a plain plate with the
 first letter of the name.
 
@@ -319,7 +315,7 @@ surfaces, and a light accent with dark text on it. Nothing is pure black. "Jasny
 
 ## Screens
 
-320 px to 1440 px. Phones have one column, and two for favourites. From 48rem, type and spacing grow a
+320 px to 1440 px. Phones have one column. From 48rem, type and spacing grow a
 little, sheets become dialogs and the collection has two or more columns. A computer gets more columns
 and a centred page, not larger components.
 

@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { ALL_RECIPES, useFavourite } from "@/lib/recipes";
+import { AppearanceButton } from "../shell/appearance-button";
 import { TopBar } from "../shell/top-bar";
 import { ButtonLink, RoundLink } from "../ui/button";
 import { EmptyState } from "../ui/feedback";
@@ -21,12 +22,12 @@ export function FavouriteRecipes() {
     <div className="@container">
       <TopBar back="/">
         <RoundLink href={SEARCH_PATH} label="Szukaj przepisu" icon="search" />
+        <AppearanceButton />
       </TopBar>
       <div ref={heading} tabIndex={-1} className="mb-5 outline-none">
         <PageHeading>Ulubione przepisy</PageHeading>
       </div>
       <RecipeList
-        layout="compact"
         selection={FAVOURITES}
         onFavouriteSaved={(recipe) => {
           if (recipe.isFavourite) return;
