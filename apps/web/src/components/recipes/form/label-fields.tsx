@@ -7,6 +7,7 @@ import { useCategories, useTags } from "@/lib/labels";
 import { type RecipeForm, suggestTags, withTag } from "@/lib/recipe-form";
 import { LabelDialog } from "../../labels/label-dialog";
 import { Button } from "../../ui/button";
+import { CategoryEmoji } from "../../ui/category-emoji";
 import { ChipList, FilterChip, SuggestionChip, TagChip } from "../../ui/chips";
 import { ErrorMessage, LoadingIndicator } from "../../ui/feedback";
 import { TextInput } from "../../ui/field";
@@ -66,6 +67,7 @@ export function CategoryField({ form, onChange }: LabelFieldProps) {
         {data.map(({ id, name }) => (
           <FilterChip
             key={id}
+            picture={<CategoryEmoji name={name} />}
             selected={form.categoryIds.includes(id)}
             onToggle={() =>
               onChange((form) => ({
