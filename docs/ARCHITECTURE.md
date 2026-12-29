@@ -195,10 +195,13 @@ Everything happens in the browser, without a request to the API and without a pa
 | Address                         | Screen                                                               |
 | ------------------------------- | -------------------------------------------------------------------- |
 | `/dodaj`                        | The ways of adding, and imports that are not finished                |
-| `/dodaj/zdjecie`, `/zdjecia`    | Collecting photographs. "Odczytaj przepis" starts a job              |
+| `/dodaj/zdjecia`                | The chosen photographs. "Odczytaj przepis" starts a job              |
 | `/dodaj/tekst`                  | Pasting a text. "Uporządkuj przepis" starts a job                    |
 | `/dodaj/odczyt/:id`             | Reading, a failure, the review of one recipe, or the list of several |
 | `/dodaj/odczyt/:id/przepis/:id` | The review of one of several recipes                                 |
+
+"Zrób zdjęcie" and "Wybierz zdjęcia" on `/dodaj` open the camera or the gallery at once.
+`src/lib/picked-photos.ts` hands the files over to `/dodaj/zdjecia`.
 
 `src/lib/recognitions.ts` holds the requests, `src/lib/import-review.ts` the rules as plain
 functions, and `src/components/recipes/import` the screens. The review is the usual `RecipeForm` with

@@ -98,7 +98,7 @@ export function CategoryChips({ selected, onChange }: CategoryChipsProps) {
       >
         <li className="shrink-0">
           <TabChip
-            picture={<CategoryEmoji />}
+            picture={<Icon name="category" />}
             selected={selected.length === 0}
             onToggle={() => onChange([])}
           >

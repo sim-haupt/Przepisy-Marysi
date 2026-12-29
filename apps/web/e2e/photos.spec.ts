@@ -110,14 +110,15 @@ test("several pages are chosen, put in order, turned, replaced and saved", async
   page,
 }) => {
   await page.goto("/dodaj");
-  await page.locator("main").getByRole("link", { name: "Wybierz zdjęcia" }).click();
-  await expect(
-    page.getByText(
-      "Jeśli przepis zajmuje kilka stron, dodaj wszystkie zdjęcia w odpowiedniej kolejności.",
-    ),
-  ).toBeVisible();
   const [first, second, third, better] = await makePhotos(page, 4);
-  await gallery(page).setInputFiles([first!, second!, third!]);
+  // The gallery opens at once, and the chosen photographs are on the next page.
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: /^Wybierz zdjęcia/ }).click();
+  expect((await chooser).isMultiple()).toBe(true);
+  await (await chooser).setFiles([first!, second!, third!]);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Zdjęcia przepisu" }),
+  ).toBeVisible();
   await expect(readyPages(page)).toHaveCount(3);
   await expect(pages(page).locator("[data-page]")).toHaveText([
     "Strona 1 z 3",
@@ -175,16 +176,24 @@ test("several pages are chosen, put in order, turned, replaced and saved", async
   expect(await problems(page)).toEqual([]);
 });
 
-test("photographs that were not sent yet wait on the device", async ({ page }) => {
-  await page.goto("/dodaj/zdjecie");
+test("the camera opens at once, and its photograph waits on the device until it is sent", async ({
+  page,
+}) => {
+  await page.goto("/dodaj");
   const [photo] = await makePhotos(page, 1);
-  await gallery(page).setInputFiles(photo!);
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: /^Zrób zdjęcie/ }).click();
+  const field = (await chooser).element();
+  expect(await field.getAttribute("capture")).toBe("environment");
+  await (await chooser).setFiles(photo!);
   await expect(readyPages(page)).toHaveCount(1);
   const before = await order(page);
   await page.goto("/dodaj");
-  await page
-    .getByRole("link", { name: /Czekają tu zdjęcia, których jeszcze nie odczytano/ })
-    .click();
+  await expect(
+    page.getByText("Czekają tu zdjęcia, których jeszcze nie odczytano."),
+  ).toBeVisible();
+  expect(await problems(page)).toEqual([]);
+  await page.getByRole("link", { name: "Wróć do zdjęć" }).click();
   await expect(readyPages(page)).toHaveCount(1);
   expect(await order(page)).toEqual(before);
 

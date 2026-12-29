@@ -837,6 +837,14 @@ Setup links and `pnpm devices` work as before.
 - Verified: `pnpm check`, the end-to-end tests in Chromium, and by eye on a phone and a wide screen, light and dark. The emoji of
   iPhones and Samsung phones look different from those seen here and were not checked
 
+## The camera and the gallery open at once (2026-12-29)
+
+- "Zrób zdjęcie" on "Dodaj przepis" opens the camera and "Wybierz zdjęcia" the gallery, without a page in between. The page with the
+  chosen photographs comes after that. `/dodaj/zdjecie` is gone
+- Photographs that were not read yet have a card on "Dodaj przepis" with "Wróć do zdjęć"
+- Verified: formatting, lint, types, both builds, 554 unit tests, 341 integration tests and 226 end-to-end tests in Chromium
+- Not verified: a real camera and gallery on a phone
+
 ## Recipe page rearranged (2026-12-29)
 
 Wanted by the owner. The screen is kept on with a light bulb beside "Aa", the heart and the categories lie on the photograph,
