@@ -20,12 +20,20 @@ export function ReadingColumn({ children }: { children: ReactNode }) {
  * of a phone. Put it last in the form. On a very low screen, such as a phone on its side, it
  * stays at the end instead.
  */
-export function ActionBar({ children }: { children: ReactNode }) {
+export function ActionBar({
+  replacesNavigation = false,
+  children,
+}: {
+  /** Hides the navigation of the cookbook, so that the only ways on are those in the bar. */
+  replacesNavigation?: boolean;
+  children: ReactNode;
+}) {
   const bar = useMeasuredHeight<HTMLDivElement>("--action-bar-height");
   return (
     <div
       ref={bar}
       data-action-bar
+      data-replaces-navigation={replacesNavigation || undefined}
       className="sticky bottom-[calc(var(--navigation-height,0px)+var(--keyboard-height,0px))] z-10 -mx-1 flex flex-col gap-2 rounded-card surface-panel p-3 forced-colors:border-2 [@media(max-height:30rem)]:static"
     >
       {children}

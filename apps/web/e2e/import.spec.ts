@@ -232,6 +232,12 @@ test("a photographed recipe is read, checked against the photograph and saved", 
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
   expect(await problems(page)).toEqual([]);
 
+  await expect(page.locator("[data-action-bar]").getByRole("button")).toHaveText([
+    "Zapisz przepis",
+    "Anuluj",
+  ]);
+  await expect(page.getByRole("navigation", { name: "Główna nawigacja" })).toBeHidden();
+
   // The original is only there to look at. A press on a photograph enlarges it.
   await expect(page.locator("[data-photo-input][multiple]")).toHaveCount(0);
   await expect(

@@ -916,3 +916,12 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
 - The button of this form says "Zapisz". For new and read recipes it stays "Zapisz przepis"
 - Verified: formatting, lint, types, both builds, the unit tests of the web app, and the end-to-end tests of photographs, dish photographs, forms,
   import, categories and offline use in Chromium. The form is not wider than the screen at 320 to 430 px, also with very long words
+
+## Only save and cancel at the bottom of a recipe form (2026-12-29)
+
+- The review of a read recipe and the form of a saved one have no navigation. The bar has "Zapisz przepis" or "Zapisz", and "Anuluj"
+- Fixed: on an iPhone, the bar covered a part of the navigation after scrolling. Safari then makes the safe area below larger, and the
+  measured height of the navigation did not follow. This concerned every page with a bar at the bottom, and notifications
+- Verified: formatting, lint, types, both builds, the unit tests of the web app, and the end-to-end tests in Chromium of forms, import, photographs,
+  offline use, cooking tools and the first page. The changed safe area is imitated there
+- Not verified: Safari on an iPhone

@@ -63,6 +63,7 @@ import { Button, ButtonLink } from "../../ui/button";
 import { ExpandableSection } from "../../ui/expandable-section";
 import { FieldError, TextArea, TextInput } from "../../ui/field";
 import { SectionHeading } from "../../ui/headings";
+import { ConfirmDialog } from "../../ui/modal";
 import { ActionBar } from "../../ui/page";
 import { useToast } from "../../ui/toast";
 import { DOUBT_AREA, DoubtNote } from "../import/doubt-note";
@@ -119,6 +120,7 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
   const [showOpenDoubts, setShowOpenDoubts] = useState(false);
   const [isSourceOpen, setIsSourceOpen] = useState(false);
   const [sourcePage, setSourcePage] = useState(0);
+  const [isAskingToCancel, setIsAskingToCancel] = useState(false);
 
   const content = useRef<HTMLDivElement>(null);
   /** A selector of what gets the focus once the next change is on the screen. */
@@ -261,6 +263,25 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
     }
     showToast({ message: "Przepis czeka na stronie „Dodaj przepis”." });
     returnToPage(router, "/dodaj");
+  }
+
+  const isEdit = initial.base !== null;
+  const canCancel = isEdit || review !== undefined;
+
+  /** Leaves the form of a saved recipe. Only a second press gives changes up. */
+  function cancelEdit() {
+    if (isBusy) return;
+    if (fingerprint(form) === (waitingMark ?? base?.fingerprint)) return leaveEdit();
+    setIsAskingToCancel(true);
+  }
+
+  function leaveEdit() {
+    isSaved.current = true;
+    undo.forget();
+    // What was saved without a connection still waits to be sent.
+    if (initial.waiting) writeDraft(draftName, initial);
+    else removeDraft(draftName);
+    returnToPage(router, `/przepisy/${recipeId}`);
   }
 
   const doubtsOfLine = (id: string) => showDoubts(({ lineId }) => lineId === id);
@@ -756,7 +777,7 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
                 uploads={uploads}
                 offerUndo={undo.offer}
                 onRotated={showRotated}
-                isSaved={initial.base !== null}
+                isSaved={isEdit}
               />
             </ExpandableSection>
           )}
@@ -768,6 +789,16 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
               <p className="whitespace-pre-wrap">{source.text}</p>
             </ExpandableSection>
           </div>
+        )}
+        {isOneOfSeveral && (
+          <Button
+            variant="secondary"
+            icon="check"
+            pending={isBusy}
+            onClick={() => handleSave({ publish: false })}
+          >
+            Sprawdzone, zapiszę później
+          </Button>
         )}
         {review && (
           <ReviewActions
@@ -786,7 +817,7 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
       <p role="status" className="sr-only">
         {announcement}
       </p>
-      <ActionBar>
+      <ActionBar replacesNavigation={canCancel}>
         <div role="alert">
           {save.isError && <FieldError>{errorMessage(save.error)}</FieldError>}
           {isUnstored && (
@@ -819,28 +850,29 @@ export function RecipeForm({ draftName, initial, review }: RecipeFormProps) {
             Zobacz zapisany przepis
           </ButtonLink>
         )}
-        <div className="flex flex-wrap gap-3 *:grow *:basis-52">
-          {isOneOfSeveral && (
-            <Button
-              variant="secondary"
-              icon="check"
-              pending={isBusy}
-              onClick={() => handleSave({ publish: false })}
-            >
-              Sprawdzone, zapiszę później
-            </Button>
-          )}
+        <div className="flex flex-wrap gap-3 *:grow *:basis-40">
           <Button pending={isBusy} onClick={() => handleSave()}>
-            {isBusy ? "Zapisuję…" : initial.base ? "Zapisz" : "Zapisz przepis"}
+            {isBusy ? "Zapisuję…" : isEdit ? "Zapisz" : "Zapisz przepis"}
           </Button>
-          {review && (
-            <Button variant="secondary" onClick={cancelReview}>
+          {canCancel && (
+            <Button variant="secondary" onClick={review ? cancelReview : cancelEdit}>
               Anuluj
             </Button>
           )}
         </div>
       </ActionBar>
 
+      <ConfirmDialog
+        open={isAskingToCancel}
+        onClose={() => setIsAskingToCancel(false)}
+        title="Odrzucić zmiany?"
+        confirmLabel="Odrzuć zmiany"
+        cancelLabel="Wróć do przepisu"
+        destructive
+        onConfirm={leaveEdit}
+      >
+        Przepis w książce zostanie taki, jaki był. Tych zmian nie da się odzyskać.
+      </ConfirmDialog>
       <SimilarRecipesDialog
         similar={similar}
         onSaveAnyway={() => send({ allowSimilar: true })}

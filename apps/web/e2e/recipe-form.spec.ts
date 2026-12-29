@@ -246,6 +246,65 @@ test("a recipe is corrected and keeps the identity of its lines", async ({ page 
   ]);
 });
 
+test("editing has only save and cancel, and cancelling loses nothing by accident", async ({
+  page,
+}) => {
+  const name = `Sałatka ${word()}`;
+  const path = await addRecipe(page, name);
+  const navigation = page.getByRole("navigation", { name: "Główna nawigacja" });
+  const bar = page.locator("[data-action-bar]").getByRole("button");
+  const cancel = page.getByRole("button", { name: "Anuluj", exact: true });
+  await expect(navigation).toBeVisible();
+  await page.getByRole("link", { name: "Edytuj" }).click();
+  await expect(bar).toHaveText(["Zapisz", "Anuluj"]);
+  await expect(navigation).toBeHidden();
+  expect(await problems(page)).toEqual([]);
+
+  // Nothing was changed, so nothing is asked.
+  await cancel.click();
+  await expect(page).toHaveURL(path);
+  await expect(title(page, name)).toBeVisible();
+  await expect(navigation).toBeVisible();
+
+  await page.getByRole("link", { name: "Edytuj" }).click();
+  await ingredient(page, 1).fill("coś innego");
+  await cancel.click();
+  const dialog = page.getByRole("alertdialog", { name: "Odrzucić zmiany?" });
+  await expect(dialog.getByRole("button", { name: "Wróć do przepisu" })).toBeFocused();
+  expect(await problems(page)).toEqual([]);
+  await page.keyboard.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(ingredient(page, 1)).toHaveValue("coś innego");
+
+  await cancel.click();
+  await dialog.getByRole("button", { name: "Odrzuć zmiany" }).click();
+  await expect(page).toHaveURL(path);
+  await expect(section(page, "Składniki")).not.toContainText("coś innego");
+  // No unfinished correction is left behind.
+  await expect(question(page)).toBeHidden();
+  await page.getByRole("link", { name: "Edytuj" }).click();
+  await expect(ingredient(page, 1)).not.toHaveValue("coś innego");
+});
+
+test("the bar stays above the navigation when the safe area of a phone changes", async ({
+  page,
+}) => {
+  await page.goto("/dodaj/recznie");
+  const navigation = page.getByRole("navigation", { name: "Główna nawigacja" });
+  const bar = page.locator("[data-action-bar]");
+  await expect(bar).toBeVisible();
+  // As in Safari on an iPhone, whose own bar gets smaller while the page scrolls.
+  await navigation.evaluate((navigation) => {
+    navigation.closest<HTMLElement>(".sticky")!.style.paddingBottom = "60px";
+  });
+  await expect
+    .poll(async () => {
+      const [upper, lower] = [await bar.boundingBox(), await navigation.boundingBox()];
+      return upper!.y + upper!.height <= lower!.y;
+    })
+    .toBe(true);
+});
+
 test("after a correction, the way back does not lead to the same recipe", async ({
   page,
 }) => {

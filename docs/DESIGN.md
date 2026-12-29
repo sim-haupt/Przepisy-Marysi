@@ -170,6 +170,8 @@ transparent parts. No subtitle. The photograph the drawing was made from must ne
   dark text, the others are pictures directly on the dark capsule. It is 60 px high, 64 px from 48rem. From the text size "Duża", all four show their names below the icons.
 - `AppShell` measures its height (`--navigation-height`), so that no content, save button or notification
   is hidden behind it. While the keyboard of a phone is open it is not there (`watch-keyboard.ts`).
+- `ActionBar replacesNavigation` hides the capsule while a read or a saved recipe is in the form. The bar then has only
+  saving and "Anuluj". Running timers stay.
 - **`AppHeader`** is on the three pages without a page behind them: logo, name and "Aa". The first page has the
   greeting instead of the name.
 - **`TopBar`** is on all others: the round button "Wstecz", where the page belongs (not on a recipe), and round controls.

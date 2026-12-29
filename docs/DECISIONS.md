@@ -670,3 +670,9 @@ slightly green in dark mode.
 2026-12-29. Wanted by the owner. Turning, changing the order and adding further pages were on the form of a saved recipe before. They
 belong to collecting the photographs now, and to the form of a recipe that is typed by hand. A saved recipe without any original still
 offers to add photographs, because there is no other way to give it one.
+
+## 112: Checking and editing a recipe have no navigation
+
+2026-12-29. Wanted by the owner: only saving and "Anuluj" at the bottom. "Anuluj" on a saved recipe returns to it, and asks first when something
+was changed, because giving changes up cannot be undone. In the review it keeps everything, as before. "Sprawdzone, zapiszę później", which
+exists only when several recipes were read, moved from the bar to the end of the form. The form for a recipe typed by hand keeps the navigation.
