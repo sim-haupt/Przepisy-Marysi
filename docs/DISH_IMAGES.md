@@ -8,7 +8,9 @@ Image API, through `apps/api`. The web app never talks to OpenAI and has no key.
 - An image is generated only after the user has pressed a button. Nothing else may start one: not
   saving, importing or opening a recipe.
 - A new image never replaces a photograph by itself. It gets into the form only with
-  "Użyj tego zdjęcia", and into the recipe only when the recipe is saved.
+  "Użyj tego zdjęcia", and into the recipe only when the recipe is saved. The one exception is
+  "Wygeneruj brakujące zdjęcia", which the user confirms first. It fills only recipes without a
+  photograph of the dish, and saves without a look at each image.
 - Original photographs of recipes cannot be touched. A generated image is stored with the role
   `DISH`, and the database refuses to use one role as the other.
 - No screen says that a photograph was generated. The database remembers it: `origin` of the image
@@ -68,6 +70,27 @@ hear the whole name, such as "Wygeneruj zdjęcie".
 
 A recipe that is still being typed has an id but no row. `recipe_id` of a job is therefore not a
 foreign key.
+
+## All missing photographs at once
+
+"Więcej", then "Brakujące zdjęcia", makes a photograph for every published recipe that has none. The page
+says how many there are, that each one is charged and about how long it takes, and asks before it starts.
+
+- One order is a run: a job for each recipe, with the same `run_id`, in the queue described above. The API
+  works on it without the page. After a restart it goes on, and finished images are not made again.
+- `POST /dish-images/missing` starts a run with an id that the web app has chosen. A repeated request, or
+  one while a run is working, starts nothing. The page asks `GET /dish-images/missing` every 2 seconds.
+- A run makes one image after the other. A single image that the user asks for in a form goes first.
+- Before each request to OpenAI, the API checks that the recipe still has no photograph. It checks again
+  when the image is finished, in the same transaction that saves it. An image that is no longer needed is
+  discarded.
+- A recipe with an image that waits for a decision in its form is left out. If the user opens the form
+  of a recipe whose image the run is making and asks for one, that image is shown there for a decision.
+- "Przerwij" cancels what has not begun. The image that is being made is paid for, so it is finished.
+- Refusals end only that recipe. A missing credit or a wrong key ends the run.
+- Saving raises the version of the recipe but not its date of change. A form of this recipe that is open
+  at that moment gets the usual question about two versions when it is saved.
+- The result of a run is shown for a day.
 
 ## Failures
 

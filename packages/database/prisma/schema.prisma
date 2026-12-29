@@ -416,6 +416,9 @@ model ImageGenerationJob {
   id            String    @id @default(uuid(7)) @db.Uuid
   /// The recipe, or the one that an unfinished form will become. So there is no foreign key.
   recipeId      String    @map("recipe_id") @db.Uuid
+  /// Set when the user has asked for photographs of all recipes without one. The image then goes
+  /// into its recipe by itself.
+  runId         String?   @map("run_id") @db.Uuid
   status        JobStatus @default(QUEUED)
   /// How often work on the job has begun. A planned restart does not count.
   attempts      Int       @default(0)
@@ -446,6 +449,7 @@ model ImageGenerationJob {
 
   @@index([recipeId])
   @@index([assetId])
+  @@index([runId])
   @@index([status, createdAt])
   @@map("image_generation_job")
 }

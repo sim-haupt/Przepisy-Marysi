@@ -4,12 +4,14 @@ import { RecordNotFoundError, VersionConflictError } from "./errors";
 import type { Prisma } from "./generated/client";
 import { ClaimLostError } from "./imports";
 import type { Media } from "./media";
+import { addMissingDishPhoto } from "./recipes";
 import { type DatabaseClient, inTransaction, type Transaction } from "./transaction";
 
 /*
  * Jobs that make images of dishes. A process claims a job as it does with imports. Beside its
  * status, a job has a decision: whether the user wants the image. These functions touch no
- * recipe, and no image except those that the jobs themselves have made.
+ * image except those that the jobs themselves have made, and no recipe except those of a run
+ * (see dish-image-runs.ts).
  */
 
 const withAsset = {
@@ -40,11 +42,17 @@ function changeImages<T>(
 
 /**
  * Queues a job. Nothing happens if one with this id exists, or if another image of the same
- * recipe is on its way. Earlier failures are put aside.
+ * recipe is on its way. Earlier failures are put aside. The user looks at the result, also when
+ * a run is already making an image of this recipe.
  */
 export function createDishImage(db: DatabaseClient, job: NewDishImage): Promise<void> {
   const { id, recipeId } = job;
   return changeImages(db, recipeId, async (tx) => {
+    await tx.imageGenerationJob.updateMany({
+      where: { recipeId, runId: { not: null }, decision: null, status: "RUNNING" },
+      data: { runId: null },
+    });
+    await discard(tx, { recipeId, runId: { not: null } });
     const existing = await tx.imageGenerationJob.findFirst({
       where: {
         OR: [
@@ -71,6 +79,7 @@ export function listDishImages(
   return db.imageGenerationJob.findMany({
     where: {
       recipeId,
+      runId: null,
       decision: null,
       // The cleanup may have deleted an old image a moment before its job.
       NOT: { status: "SUCCEEDED", assetId: null },
@@ -120,7 +129,7 @@ async function getJob(db: DatabaseClient, id: string): Promise<DishImageJob> {
 
 /** Stops and discards all images of a recipe that the user has not accepted. */
 export function discardDishImages(db: DatabaseClient, recipeId: string): Promise<void> {
-  return changeImages(db, recipeId, (tx) => discard(tx, { recipeId }));
+  return changeImages(db, recipeId, (tx) => discard(tx, { recipeId, runId: null }));
 }
 
 async function discard(tx: Transaction, which: Prisma.ImageGenerationJobWhereInput) {
@@ -140,7 +149,7 @@ async function discard(tx: Transaction, which: Prisma.ImageGenerationJobWhereInp
 }
 
 /** A discarded job that nobody works on is over. A running one is ended by its process. */
-async function endUnwanted(tx: Transaction, ids: string[]) {
+export async function endUnwanted(tx: Transaction, ids: string[]) {
   await tx.imageGenerationJob.updateMany({
     where: {
       id: { in: ids },
@@ -181,27 +190,38 @@ async function expireUnwanted(tx: Transaction, assetIds: string[]) {
 /** A job that this process works on. */
 export type ClaimedDishImage = DishImageJob & { claimId: string };
 
-/** Takes the next job that is due, or one whose process has stopped. */
+/**
+ * Takes the next job that is due, or one whose process has stopped. A run makes one image after
+ * the other, and waits while the user asks for a single one.
+ */
 export async function claimDishImage(
   db: DatabaseClient,
   now: Date,
   claimedUntil: Date,
 ): Promise<ClaimedDishImage | null> {
   const claimId = randomUUID();
-  const claimed = await db.$queryRaw<{ id: string }[]>`
+  return inTransaction(db, async (tx) => {
+    // One claim at a time. Otherwise two of them could begin with the same run together.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('dish-image-claim', 0))`;
+    const claimed = await tx.$queryRaw<{ id: string }[]>`
     UPDATE image_generation_job
     SET status = 'RUNNING', attempts = attempts + 1, claim_id = ${claimId}::uuid,
       claimed_until = ${claimedUntil}, started_at = coalesce(started_at, ${now})
     WHERE id = (
       SELECT id FROM image_generation_job
-      WHERE (status IN ('QUEUED', 'RETRYABLE') AND next_attempt_at <= ${now})
-        OR (status = 'RUNNING' AND claimed_until < ${now})
-      ORDER BY next_attempt_at, created_at
+      WHERE ((status IN ('QUEUED', 'RETRYABLE') AND next_attempt_at <= ${now})
+          OR (status = 'RUNNING' AND claimed_until < ${now}))
+        AND (run_id IS NULL OR NOT EXISTS (
+          SELECT FROM image_generation_job busy
+          WHERE busy.run_id IS NOT NULL AND busy.status = 'RUNNING'
+            AND busy.claimed_until >= ${now}))
+      ORDER BY run_id IS NOT NULL, next_attempt_at, created_at, id
       LIMIT 1
       FOR UPDATE SKIP LOCKED
     )
     RETURNING id`;
-  return claimed[0] ? { ...(await getJob(db, claimed[0].id)), claimId } : null;
+    return claimed[0] ? { ...(await getJob(tx, claimed[0].id)), claimId } : null;
+  });
 }
 
 type Claim = Pick<ClaimedDishImage, "id" | "claimId">;
@@ -266,21 +286,31 @@ export function failDishImage(
   });
 }
 
-/** Connects the stored image with its job. If the user has cancelled meanwhile, it expires. */
+/**
+ * Connects the stored image with its job. If the user has cancelled meanwhile, it expires. The
+ * image of a run goes into its recipe, unless the recipe has got another one.
+ */
 export function completeDishImage(
   db: DatabaseClient,
   claim: Claim,
   assetId: string,
 ): Promise<void> {
   return inTransaction(db, async (tx) => {
-    const { decision } = await change(tx, claim, {
+    const { decision, runId, recipeId } = await change(tx, claim, {
       ...RELEASED,
       status: "SUCCEEDED",
       finishedAt: new Date(),
       errorCode: null,
       assetId,
     });
-    if (decision === "DISCARDED") await expireUnwanted(tx, [assetId]);
+    if (runId && !decision) {
+      const isUsed = await addMissingDishPhoto(tx, recipeId, assetId);
+      await tx.imageGenerationJob.update({
+        where: { id: claim.id },
+        data: { decision: isUsed ? "ACCEPTED" : "DISCARDED", decidedAt: new Date() },
+      });
+      if (!isUsed) await expireUnwanted(tx, [assetId]);
+    } else if (decision === "DISCARDED") await expireUnwanted(tx, [assetId]);
   });
 }
 

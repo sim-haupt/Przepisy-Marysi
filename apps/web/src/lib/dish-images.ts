@@ -5,10 +5,16 @@ import {
   type DishImageRecipe,
   dishImagesEndpoint,
   discardDishImagesEndpoint,
+  type MissingDishImages,
+  missingDishImagesEndpoint,
   startDishImageEndpoint,
+  startMissingDishImagesEndpoint,
+  stopMissingDishImagesEndpoint,
 } from "@przepisy/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef } from "react";
 import { api } from "./api";
+import { refreshRecipes } from "./recipes";
 
 /* Every request of the web app for photographs of dishes that AI makes. */
 
@@ -76,6 +82,60 @@ export function useDishImages(recipeId: string) {
   return { images: query.data ?? [], isOffline: query.isError, start, accept, discard };
 }
 
+const MISSING_KEY = ["missing-dish-images"];
+
+/** The photographs for all recipes without one. The API makes them, also without this page. */
+export function useMissingDishImages() {
+  const queryClient = useQueryClient();
+  const show = async (state: MissingDishImages) => {
+    await queryClient.cancelQueries({ queryKey: MISSING_KEY });
+    queryClient.setQueryData(MISSING_KEY, state);
+  };
+  /** Stays the same until an answer has come, so that a repeated request starts nothing new. */
+  const nextRun = useRef<string>(null);
+
+  const query = useQuery({
+    networkMode: "always",
+    queryKey: MISSING_KEY,
+    queryFn: ({ signal }) => api.request(missingDishImagesEndpoint, { signal }),
+    refetchOnMount: "always",
+    refetchInterval: ({ state }) => (state.data?.run?.waiting ? ASK_AGAIN_MS : false),
+  });
+
+  // The lists show each new photograph.
+  const key = query.data?.run ? `${query.data.run.id} ${query.data.run.added}` : null;
+  const shown = useRef<string>(undefined);
+  useEffect(() => {
+    if (key && shown.current !== undefined && shown.current !== key) {
+      refreshRecipes(queryClient);
+    }
+    if (query.data) shown.current = key ?? "";
+  }, [key, query.data, queryClient]);
+
+  const stop = useMutation({
+    networkMode: "always",
+    mutationFn: () => api.request(stopMissingDishImagesEndpoint, { body: {} }),
+    onSuccess: show,
+  });
+
+  const start = useMutation({
+    networkMode: "always",
+    mutationFn: () => {
+      nextRun.current ??= crypto.randomUUID();
+      return api.request(startMissingDishImagesEndpoint, {
+        body: { id: nextRun.current },
+      });
+    },
+    onSuccess: async (state) => {
+      nextRun.current = null;
+      stop.reset();
+      await show(state);
+    },
+  });
+
+  return { ...query, start, stop };
+}
+
 const UNAVAILABLE =
   "Przygotowywanie zdjęć jest teraz niedostępne. Możesz zrobić zdjęcie albo wybrać gotowe.";
 const TRY_AGAIN = "Coś poszło nie tak. Spróbuj ponownie za chwilę.";
@@ -98,3 +158,12 @@ const FAILURES: Record<DishImageErrorCode, string> = {
 /** Why an image could not be made, and what to do next. */
 export const failureMessage = ({ errorCode }: DishImage) =>
   FAILURES[errorCode ?? "INTERNAL_ERROR"];
+
+/** The same for several recipes at once. */
+export function runFailureMessage(errorCode: DishImageErrorCode | null) {
+  const message = FAILURES[errorCode ?? "INTERNAL_ERROR"];
+  if (message === UNAVAILABLE) return "Przygotowywanie zdjęć jest teraz niedostępne.";
+  return errorCode === "REFUSED"
+    ? "Do tych przepisów możesz dodać własne zdjęcia."
+    : "Spróbuj ponownie za chwilę.";
+}

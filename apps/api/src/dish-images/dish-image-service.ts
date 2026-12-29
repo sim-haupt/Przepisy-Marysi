@@ -8,10 +8,14 @@ import {
   createDishImage,
   type Database,
   failDishImage,
+  isDishPhotoMissing,
   type Media,
+  recipeContent,
   releaseDishImage,
+  startDishImageRun,
+  stopDishImageRuns,
 } from "@przepisy/database";
-import type { DishImageRecipe } from "@przepisy/shared";
+import type { DishImageErrorCode, DishImageRecipe } from "@przepisy/shared";
 import type { FastifyBaseLogger } from "fastify";
 import { AppError } from "../lib/app-error";
 import { createJobLoop, pause } from "../lib/job-loop";
@@ -51,6 +55,13 @@ const DAY_MS = 24 * 60 * 60_000;
 const UNDECIDED_LIFETIME_MS = 7 * DAY_MS;
 /** How long jobs stay whose image is gone, to find out why something has failed. */
 const ENDED_LIFETIME_MS = 30 * DAY_MS;
+
+/** After these, every further image of a run would fail in the same way. */
+const ENDS_RUN = new Set<DishImageErrorCode>([
+  "NOT_CONFIGURED",
+  "QUOTA_EXHAUSTED",
+  "REQUEST_REJECTED",
+]);
 
 type Log = Pick<FastifyBaseLogger, "info" | "warn" | "error">;
 
@@ -141,6 +152,9 @@ export function createDishImageService({
     if (job.attempts > limit) {
       throw new DishImageError("INTERRUPTED", "The job was interrupted too often");
     }
+    if (job.runId && !(await isDishPhotoMissing(client, job.recipeId))) {
+      throw new DishImageError("CANCELLED", "The recipe needs no image any more");
+    }
     const { file, usage } = await painter.paint(job, signal);
     // From here on nothing is aborted: the image exists and only has to be kept.
     const { id } = await store(file);
@@ -175,12 +189,20 @@ export function createDishImageService({
         ? new Date(Date.now() + times.retryMs * 3 ** (job.attempts - 1))
         : null;
     await failDishImage(client, job, { errorCode, nextAttemptAt });
+    if (job.runId && ENDS_RUN.has(errorCode)) await stopDishImageRuns(client);
     const details = { jobId: job.id, errorCode, attempt: job.attempts, nextAttemptAt };
     if (errorCode === "CANCELLED") log.info(details, "dish image cancelled");
     else if (error instanceof DishImageError) {
       log.warn({ ...details, reason: error.message }, "dish image failed");
     } else log.error({ ...details, err: error }, "dish image failed");
   }
+
+  const describe = (recipe: DishImageRecipe) => ({
+    model: painter.model,
+    quality: painter.quality,
+    promptVersion: DISH_PROMPT_VERSION,
+    prompt: dishPrompt(recipe),
+  });
 
   return {
     /** Queues an image, unless one of the same recipe is on its way. */
@@ -193,14 +215,16 @@ export function createDishImageService({
       recipeId: string;
       recipe: DishImageRecipe;
     }): Promise<void> {
-      await createDishImage(client, {
-        id,
-        recipeId,
-        model: painter.model,
-        quality: painter.quality,
-        promptVersion: DISH_PROMPT_VERSION,
-        prompt: dishPrompt(recipe),
-      });
+      await createDishImage(client, { id, recipeId, ...describe(recipe) });
+      loop.wake();
+    },
+
+    /** Queues an image for every recipe without one, unless such a run is still working. */
+    async startRun(id: string): Promise<void> {
+      await startDishImageRun(client, id, (recipe) =>
+        // A published recipe always has a name.
+        describe({ ...recipeContent(recipe), name: recipe.name ?? "" }),
+      );
       loop.wake();
     },
 

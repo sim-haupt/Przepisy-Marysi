@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
+import { type MissingDishImages, missingDishImagesSchema } from "@przepisy/shared";
 import type { Page } from "@playwright/test";
 import { FAKE_OPENAI } from "../playwright.config";
 import { authorize, expect, revoke, test } from "./fixtures";
@@ -340,5 +341,125 @@ test("the photograph and the row below it fit on every phone, also with large te
     await expect(chosen(page)).toBeVisible();
     await bin.click();
     await expect(chosen(page)).toHaveCount(0);
+  }
+});
+
+/*
+ * A real run would put photographs into the recipes of all other tests. So the answers of the API
+ * are written here, and apps/api/test/integration/dish-images.test.ts tests the runs themselves.
+ */
+test("photographs for all recipes without one are asked for, watched and stopped", async ({
+  page,
+}) => {
+  const real = await page.request.get("/api/dish-images/missing");
+  missingDishImagesSchema.parse(await real.json());
+
+  const started: string[] = [];
+  let state: MissingDishImages = { missing: 52, run: null };
+  const run = (change: Partial<NonNullable<MissingDishImages["run"]>>) => {
+    state = {
+      missing: 52 - (change.added ?? 0),
+      run: {
+        id: started[0]!,
+        added: 0,
+        failed: 0,
+        waiting: 0,
+        errorCode: null,
+        ...change,
+      },
+    };
+  };
+  let isLost = true;
+  await page.route("**/api/dish-images/missing**", async (route) => {
+    const request = route.request();
+    if (request.url().endsWith("/stop")) run({ added: 5, failed: 1, waiting: 1 });
+    else if (request.method() === "POST") {
+      started.push((request.postDataJSON() as { id: string }).id);
+      // The first answer never arrives.
+      if (isLost) {
+        isLost = false;
+        return route.abort();
+      }
+      run({ waiting: 52 });
+    }
+    return route.fulfill({ json: state });
+  });
+
+  await page.goto("/wiecej");
+  await page.getByRole("link", { name: "Brakujące zdjęcia" }).click();
+  await expect(page.getByText("Bez zdjęcia potrawy: 52 przepisy.")).toBeVisible();
+  const begin = page.getByRole("button", { name: "Wygeneruj brakujące zdjęcia" });
+  const question = page.getByRole("alertdialog", { name: "Wygenerować 52 zdjęcia?" });
+  await begin.click();
+  await expect(question).toContainText("Każde zdjęcie jest płatne.");
+  await expect(question).toContainText("około 18 minut");
+  expect(await problems(page)).toEqual([]);
+  await question.getByRole("button", { name: "Anuluj" }).click();
+  await expect(question).toBeHidden();
+  expect(started).toEqual([]);
+
+  await begin.click();
+  const yes = question.getByRole("button", { name: "Wygeneruj", exact: true });
+  await yes.click();
+  await expect(question.getByRole("alert")).toContainText("Brak połączenia.");
+  await yes.click();
+  const progress = page.getByRole("progressbar");
+  await expect(progress).toHaveAccessibleName("Przygotowuję zdjęcia: gotowe 0 z 52.");
+  // The same number, so the API would have noticed if the first request had arrived.
+  expect(started).toHaveLength(2);
+  expect(new Set(started).size).toBe(1);
+
+  run({ added: 5, waiting: 47 });
+  await expect(progress).toHaveAccessibleName("Przygotowuję zdjęcia: gotowe 5 z 52.");
+  await page.reload();
+  await expect(progress).toBeVisible();
+  expect(await problems(page)).toEqual([]);
+  await page.getByRole("button", { name: "Przerwij" }).click();
+  await expect(page.getByText("Kończę jeszcze ostatnie zdjęcie…")).toBeVisible();
+  run({ added: 6, failed: 1, errorCode: "REFUSED" });
+  await expect(page.getByText("Dodane do przepisów: 6 zdjęć.")).toBeVisible();
+  await expect(page.getByText(/Nie udało się: 1 zdjęcie\./)).toBeVisible();
+  await expect(page.getByText("Bez zdjęcia potrawy: 46 przepisów.")).toBeVisible();
+  await expect(begin).toBeVisible();
+
+  state = { missing: 0, run: null };
+  await page.reload();
+  await expect(page.getByText("Każdy przepis ma już zdjęcie potrawy.")).toBeVisible();
+  await expect(begin).toBeHidden();
+});
+
+test("the page for missing photographs fits, also with large text and dark colours", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "The sizes are set here.");
+  const id = randomUUID();
+  let state: MissingDishImages = { missing: 52, run: null };
+  await page.route("**/api/dish-images/missing", (route) =>
+    route.fulfill({ json: state }),
+  );
+  await page.goto("/wiecej/wyglad");
+  await page.getByRole("radio", { name: "Ciemny" }).check({ force: true });
+  await page.getByRole("radio", { name: "Bardzo duża" }).check({ force: true });
+  for (const waiting of [0, 40]) {
+    if (waiting) {
+      state = {
+        missing: 45,
+        run: { id, added: 7, failed: 5, waiting, errorCode: "REFUSED" },
+      };
+    }
+    for (const width of [320, 768]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/wiecej/zdjecia");
+      if (!waiting) {
+        await page.getByRole("button", { name: "Wygeneruj brakujące zdjęcia" }).click();
+        const dialog = page.getByRole("alertdialog");
+        await expect(dialog).toBeVisible();
+        expect(await dialog.evaluate((it) => it.scrollWidth - it.clientWidth)).toBe(0);
+      } else await expect(page.getByRole("progressbar")).toBeVisible();
+      const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(pageWidth, `${waiting} ${width}`).toBeLessThanOrEqual(width);
+      expect(await problems(page), `${waiting} ${width}`).toEqual([]);
+    }
   }
 });

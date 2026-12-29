@@ -368,6 +368,27 @@ export function setDishPhoto(
   });
 }
 
+/**
+ * Gives a recipe its first photograph of the dish. Returns false, and changes nothing, if it has
+ * one already or is gone. It is no edit of the user, so the modification date stays.
+ */
+export function addMissingDishPhoto(
+  db: DatabaseClient,
+  recipeId: string,
+  assetId: string,
+): Promise<boolean> {
+  return inTransaction(db, async (tx) => {
+    // Locks the recipe, so that the user cannot choose another photograph in the meantime.
+    const { count } = await tx.recipe.updateMany({
+      where: { id: recipeId, deletedAt: null, media: { none: { role: "DISH" } } },
+      data: { version: { increment: 1 } },
+    });
+    if (count === 0) return false;
+    await writePhotos(tx, recipeId, "DISH", [assetId]);
+    return true;
+  });
+}
+
 /** Adds photographs of the original recipe after those it already has. */
 export function addOriginalPhotos(
   db: DatabaseClient,

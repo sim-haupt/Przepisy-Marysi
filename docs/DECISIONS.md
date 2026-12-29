@@ -693,3 +693,13 @@ until another theme is chosen: a saved green that was wanted cannot be told from
 2026-12-29. Wanted by the owner. "Ulubione przepisy", "Dodaj przepis" and "Więcej" begin with "Wstecz", the title and "Aa" in one row, and
 the title is not repeated below. The greeting is only on the first page. The search stays in the favourites. The title is smaller
 than the headings of other pages, so that it fits into one line on a phone. With larger text it may take two.
+
+## 116: All missing photographs are ordered at once, and saved without a look at each
+
+2026-12-29. Simon asked for it and agreed that these images are saved without a decision about each one.
+Asking for 50 decisions would be more work than changing the few that are not good. It stays an order of the
+user: a button, a question that names the number and says that it costs money, and nothing that starts by itself.
+
+A run is jobs with a common id in the queue that already exists, not a new table or a loop in the page.
+So a closed page, a restart and a repeated request need no code of their own. It works on one image at a time,
+because two at once can reach the limits of OpenAI, and because a single wish in a form should not wait.

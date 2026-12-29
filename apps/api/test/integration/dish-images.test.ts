@@ -1,10 +1,17 @@
 import { randomUUID } from "node:crypto";
-import { createSetupToken, publishNewRecipe } from "@przepisy/database";
+import {
+  createSetupToken,
+  moveRecipeToTrash,
+  publishNewRecipe,
+  setDishPhoto,
+} from "@przepisy/database";
 import { content, saveImage, useTestDatabase } from "@przepisy/database/testing";
 import {
   type DishImage,
   dishImagesEndpoint,
   type DishImageRecipe,
+  type MissingDishImages,
+  missingDishImagesSchema,
   type Photo,
   photoSchema,
 } from "@przepisy/shared";
@@ -541,5 +548,239 @@ describe("the decision", () => {
     expect(await row(id)).toMatchObject({ decision: "DISCARDED", assetId: null });
     await cleanUp(new Date(Date.now() + 32 * DAY_MS));
     expect(await db.client.imageGenerationJob.count({ where: { id } })).toBe(0);
+  });
+});
+
+describe("photographs for all recipes without one", () => {
+  const RUN = "/dish-images/missing";
+  const state = async (answer: ReturnType<typeof post>): Promise<MissingDishImages> =>
+    missingDishImagesSchema.parse(await ok(answer));
+  const current = () => state(app.inject({ url: RUN, cookies }));
+  const startRun = (id: string = randomUUID()) => state(post(RUN, { id }));
+  const stopRun = () => state(post(`${RUN}/stop`));
+  const finished = () =>
+    vi.waitFor(
+      async () => {
+        const { missing, run } = await current();
+        expect(run?.waiting).toBe(0);
+        return { missing, ...run! };
+      },
+      { timeout: 8_000, interval: 20 },
+    );
+  const addRecipes = async (count: number, dishPhotoId: string | null = null) => {
+    const ids = Array.from({ length: count }, () => randomUUID());
+    for (const id of ids) {
+      await publishNewRecipe(db.client, id, {
+        ...content(),
+        name: `Placek ${id}`,
+        photos: { dishPhotoId, originalPhotoIds: [] },
+      });
+    }
+    return ids;
+  };
+  const dishOf = async (recipeId: string) =>
+    (await db.client.recipeMedia.findFirst({ where: { recipeId, role: "DISH" } }))
+      ?.assetId ?? null;
+  /** Lets each image wait until the test wants it. */
+  function holdImages() {
+    const waiting: (() => void)[] = [];
+    api.onRequest = async (request) => {
+      await new Promise<void>((resolve) => waiting.push(resolve));
+      return paintedImage(request);
+    };
+    return async (count: number) => {
+      await vi.waitFor(() => expect(waiting.length).toBeGreaterThanOrEqual(count));
+      waiting[count - 1]!();
+    };
+  }
+
+  beforeEach(async () => {
+    await db.client.recipe.deleteMany();
+  });
+
+  it("are saved in the recipes, and leave every other recipe as it is", async () => {
+    const { asset: old } = await saveImage(db.client, { role: "DISH" }, ["CARD"]);
+    const [withPhoto] = await addRecipes(1, old.id);
+    const [inTrash] = await addRecipes(1);
+    await moveRecipeToTrash(db.client, inTrash!);
+    const ids = await addRecipes(3);
+    const before = await db.client.recipe.findMany({ orderBy: { id: "asc" } });
+    expect(await current()).toEqual({ missing: 3, run: null });
+
+    // Nothing begins by itself, however long the API runs.
+    service.run(log);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(api.requests).toHaveLength(0);
+
+    expect((await startRun()).run).toMatchObject({ waiting: 3, added: 0 });
+    expect(await finished()).toMatchObject({ missing: 0, added: 3, failed: 0 });
+    expect(api.requests).toHaveLength(3);
+    for (const id of ids) {
+      const photo = (await asset((await dishOf(id))!))!;
+      expect(photo).toMatchObject({ origin: "GENERATED", expiresAt: null });
+      expect(api.requests.some(({ prompt }) => prompt.includes(id))).toBe(true);
+      // The form of the recipe does not offer the image a second time.
+      expect(await list(id)).toEqual([]);
+    }
+    expect(await dishOf(withPhoto!)).toBe(old.id);
+    expect(await dishOf(inTrash!)).toBeNull();
+    // It does not count as an edit, but offline copies notice it.
+    const after = await db.client.recipe.findMany({ orderBy: { id: "asc" } });
+    expect(after).toEqual(
+      before.map((recipe) => ({
+        ...recipe,
+        version: recipe.version + ((ids as string[]).includes(recipe.id) ? 1 : 0),
+      })),
+    );
+    await cleanUp(new Date(Date.now() + 40 * DAY_MS));
+    expect(await dishOf(ids[0]!)).not.toBeNull();
+  });
+
+  it("are made only once, however often the button is pressed", async () => {
+    await addRecipes(3);
+    const id = randomUUID();
+    await Promise.all([startRun(id), startRun(id), startRun(), startRun()]);
+    service.run(log);
+    newService().run(log);
+    await finished();
+    // A late repetition of the first request.
+    await startRun(id);
+    await finished();
+    expect(api.requests).toHaveLength(3);
+  });
+
+  it("are made one after the other, and a single wish goes first", async () => {
+    await addRecipes(3);
+    const release = holdImages();
+    service.run(log);
+    await startRun();
+    await vi.waitFor(() => expect(api.requests).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(api.requests).toHaveLength(1);
+
+    const own = randomUUID();
+    await start(own);
+    await release(2);
+    await until(own, "SUCCEEDED");
+    expect((await current()).run).toMatchObject({ waiting: 3 });
+    await release(1);
+    await release(3);
+    await release(4);
+    expect(await finished()).toMatchObject({ added: 3 });
+  });
+
+  it("go on after a restart without paying again for finished ones", async () => {
+    await addRecipes(3);
+    const release = holdImages();
+    service.run(log);
+    await startRun();
+    await release(1);
+    await vi.waitFor(() => expect(api.requests).toHaveLength(2));
+    await service.stop();
+    api.onRequest = paintedImage;
+    newService().run(log);
+    expect(await finished()).toMatchObject({ added: 3, failed: 0 });
+    // Three images, and the one that the restart has interrupted.
+    expect(api.requests).toHaveLength(4);
+  });
+
+  it("stop when the user wants, after the one that is being made", async () => {
+    const ids = await addRecipes(3);
+    const release = holdImages();
+    service.run(log);
+    await startRun();
+    await vi.waitFor(() => expect(api.requests).toHaveLength(1));
+    expect((await stopRun()).run).toMatchObject({ waiting: 1 });
+    await release(1);
+    expect(await finished()).toMatchObject({ missing: 2, added: 1, failed: 0 });
+    expect(api.requests).toHaveLength(1);
+
+    // The next run makes only the others.
+    api.onRequest = paintedImage;
+    await startRun();
+    expect(await finished()).toMatchObject({ missing: 0, added: 2 });
+    expect(api.requests).toHaveLength(3);
+    expect(await Promise.all(ids.map(dishOf))).not.toContain(null);
+  });
+
+  it("never replace a photograph that the user has chosen in the meantime", async () => {
+    const [first, second] = await addRecipes(2);
+    const { asset: own } = await saveImage(db.client, { role: "DISH" }, ["CARD"]);
+    const release = holdImages();
+    service.run(log);
+    await startRun();
+    await vi.waitFor(() => expect(api.requests).toHaveLength(1));
+    // One while its image is being made, the other before.
+    await setDishPhoto(db.client, first!, own.id);
+    await setDishPhoto(db.client, second!, own.id);
+    await release(1);
+    expect(await finished()).toMatchObject({ added: 0, failed: 0 });
+    expect(api.requests).toHaveLength(1);
+    expect([await dishOf(first!), await dishOf(second!)]).toEqual([own.id, own.id]);
+    const [unused] = await db.client.imageGenerationJob.findMany({
+      where: { assetId: { not: null } },
+    });
+    await cleanUp();
+    expect(await asset(unused!.assetId!)).toBeNull();
+  });
+
+  it("leave the choice to the user who asks in the form of the same recipe", async () => {
+    const [recipeId] = await addRecipes(1);
+    const release = holdImages();
+    service.run(log);
+    await startRun();
+    await vi.waitFor(() => expect(api.requests).toHaveLength(1));
+    // The image on its way is used for both, and paid for once.
+    expect(await start(recipeId!)).toHaveLength(1);
+    expect((await current()).missing).toBe(0);
+    await release(1);
+    await until(recipeId!, "SUCCEEDED");
+    expect(await dishOf(recipeId!)).toBeNull();
+    // Nor does a new run make another one while the user can choose.
+    await startRun();
+    expect(api.requests).toHaveLength(1);
+    await discard(recipeId!);
+    expect((await current()).missing).toBe(1);
+  });
+
+  it("say what failed, and end at once when no further one can succeed", async () => {
+    await addRecipes(3);
+    let count = 0;
+    api.onRequest = (request) =>
+      ++count === 2 ? refusedImage(400, "moderation_blocked") : paintedImage(request);
+    service.run(log);
+    await startRun();
+    expect(await finished()).toMatchObject({
+      missing: 1,
+      added: 2,
+      failed: 1,
+      errorCode: "REFUSED",
+    });
+
+    await addRecipes(3);
+    api.onRequest = () => refusedImage(429, "insufficient_quota");
+    await startRun();
+    expect(await finished()).toMatchObject({
+      missing: 4,
+      added: 0,
+      failed: 1,
+      errorCode: "QUOTA_EXHAUSTED",
+    });
+    expect(api.requests).toHaveLength(4);
+  });
+
+  it("need an authorized device and a key for OpenAI", async () => {
+    await addRecipes(1);
+    const headers = { origin: ORIGIN };
+    const answers = await Promise.all([
+      app.inject(RUN),
+      app.inject({ method: "POST", url: RUN, headers, payload: { id: randomUUID() } }),
+      app.inject({ method: "POST", url: `${RUN}/stop`, headers, payload: {} }),
+    ]);
+    expect(answers.map(({ statusCode }) => statusCode)).toEqual([401, 401, 401]);
+    await app.close();
+    app = await newApp();
+    expect((await post(RUN, { id: randomUUID() })).statusCode).toBe(503);
+    expect(await current()).toEqual({ missing: 1, run: null });
   });
 });

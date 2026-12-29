@@ -51,6 +51,7 @@ const PAGES = [
   "/wiecej/kosz",
   "/wiecej/tagi",
   "/wiecej/wyglad",
+  "/wiecej/zdjecia",
 ];
 
 /** How long a page may take before the kept one is shown instead. */

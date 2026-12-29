@@ -49,7 +49,8 @@ When two goals conflict, the higher one wins.
 - Translation of foreign-language recipes into Polish
 - Review before saving
 - Preservation of original photographs
-- Optional AI-generated dish photographs, only when the user asks for one
+- Optional AI-generated dish photographs, only when the user asks for one, or for all
+  recipes without one
 
 ### Organizing and finding
 

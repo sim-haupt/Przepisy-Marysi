@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import {
   fileSizeText,
+  minutesText,
   photoCountText,
   recipeCountText,
   timeLeftText,
@@ -46,4 +47,8 @@ it("rounds the size of a file", () => {
     "około 340 MB",
     "około 1,3 GB",
   ]);
+});
+
+it("counts minutes after a preposition", () => {
+  expect([1, 2, 18].map(minutesText)).toEqual(["1 minuty", "2 minut", "18 minut"]);
 });

@@ -4,9 +4,9 @@ import { photoSchema } from "./photos";
 import { publishedRecipeSchema, recipeDraftSchema } from "./recipe";
 
 /*
- * Photographs of dishes made by AI. Only the user starts one, and nothing changes in a recipe
- * until the user has looked at the image and accepted it. It runs as a job, because it can take
- * minutes.
+ * Photographs of dishes made by AI. Only the user starts one. It runs as a job, because it can take
+ * minutes. Nothing changes in a recipe until the user has looked at the image and accepted it, except
+ * when the user has asked for the photographs of all recipes that have none.
  */
 
 export const dishImageErrorSchema = z.enum([
@@ -105,4 +105,49 @@ export const discardDishImagesEndpoint = defineEndpoint({
   path: "/dish-images/discard",
   body: z.object({ recipeId: z.uuid() }),
   response: dishImagesSchema,
+});
+
+/** Photographs for all recipes that have none, made one after the other and saved at once. */
+export const missingDishImagesSchema = z.object({
+  /** Recipes without a photograph, also those that a run is working on. */
+  missing: z.int().nonnegative(),
+  /** The newest order of the user, for a day. */
+  run: z
+    .object({
+      id: z.uuid(),
+      added: z.int().nonnegative(),
+      failed: z.int().nonnegative(),
+      /** Images that are still to come. The run is over at 0. */
+      waiting: z.int().nonnegative(),
+      /** Why the last failed one failed. */
+      errorCode: dishImageErrorSchema.nullable(),
+    })
+    .nullable(),
+});
+
+export type MissingDishImages = z.infer<typeof missingDishImagesSchema>;
+
+export const missingDishImagesEndpoint = defineEndpoint({
+  method: "GET",
+  path: "/dish-images/missing",
+  response: missingDishImagesSchema,
+});
+
+/** While a run is working, no second one starts. */
+export const startMissingDishImagesEndpoint = defineEndpoint({
+  method: "POST",
+  path: "/dish-images/missing",
+  body: z.object({
+    /** Chosen by the caller, so that a repeated request cannot start a second run. */
+    id: z.uuid(),
+  }),
+  response: missingDishImagesSchema,
+});
+
+/** The image that is being made is still finished. */
+export const stopMissingDishImagesEndpoint = defineEndpoint({
+  method: "POST",
+  path: "/dish-images/missing/stop",
+  body: z.object({}),
+  response: missingDishImagesSchema,
 });

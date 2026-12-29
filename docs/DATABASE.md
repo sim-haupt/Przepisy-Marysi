@@ -95,7 +95,8 @@ request cannot save twice. Drafts that were merged or split stay as `REPLACED`. 
 
 `dish-images.ts` holds the queue of generated photographs and the decision of the user about each. A job
 names its recipe without a foreign key, because a recipe that is still being typed has no row yet. The
-job stays as long as its image, also without the recipe. [DISH_IMAGES.md](DISH_IMAGES.md) explains the
+job stays as long as its image, also without the recipe. `dish-image-runs.ts` orders images for all recipes
+without one: jobs with the same `run_id`, whose images go into their recipes at once. [DISH_IMAGES.md](DISH_IMAGES.md) explains the
 rest.
 
 `restoration.ts` adds recipes from a backup, all in one transaction. It keeps ids that are free, so devices recognize
@@ -154,6 +155,7 @@ and is meant for offline copies.
 | `import_review`           | The review of a draft, closed jobs, `REPLACED`, ids for uncertainties               |
 | `dish_images`             | Claims, retries, prompt version and the decision about a generated photograph       |
 | `access_requests`         | Devices that ask for access and wait for an answer                                  |
+| `dish_image_runs`         | `run_id` for the jobs of one order for all missing photographs                      |
 
 - `pnpm db:deploy` applies missing migrations. It never resets anything.
 - `pnpm db:migrate --name <name>` creates a migration after a schema change. Read the

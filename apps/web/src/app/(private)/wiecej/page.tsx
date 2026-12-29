@@ -9,6 +9,7 @@ export const metadata: Metadata = { title: "Więcej" };
 const PAGES: { href: string; label: string; icon: IconName }[] = [
   { href: "/wiecej/kategorie", label: "Kategorie", icon: "category" },
   { href: "/wiecej/tagi", label: "Tagi", icon: "tag" },
+  { href: "/wiecej/zdjecia", label: "Brakujące zdjęcia", icon: "generate" },
   { href: "/wiecej/wyglad", label: "Wygląd i wielkość tekstu", icon: "text-size" },
   {
     href: "/wiecej/bez-internetu",

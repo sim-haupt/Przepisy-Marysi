@@ -46,3 +46,7 @@ export const photoCountText = (count: number): string =>
   count === 0
     ? "Brak zdjęć"
     : `${count} ${formFor(count, ["zdjęcie", "zdjęcia", "zdjęć"])}`;
+
+/** The genitive after "około": "1 minuty", "15 minut". */
+export const minutesText = (minutes: number): string =>
+  `${minutes} ${minutes === 1 ? "minuty" : "minut"}`;

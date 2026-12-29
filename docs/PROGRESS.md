@@ -953,3 +953,16 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
 - Verified: formatting, lint, types, both builds, the unit tests of the web app, and the end-to-end tests of the cookbook, categories, forms,
   import, search and offline use in Chromium. By eye: a phone, also 320 px wide with the largest text, and a wide screen
 - Not verified: Safari and real phones
+
+## All missing dish photographs at once (2026-12-29)
+
+- "Więcej" has "Brakujące zdjęcia": the number of recipes without a photograph of the dish, and "Wygeneruj brakujące zdjęcia",
+  which asks first and then makes and saves one image after the other. Progress, "Przerwij", and the result for a day
+- The run is in the database, so it goes on without the page and after a restart. A recipe with a photograph is never changed
+- The migration `dish_image_runs`
+- Verified: formatting, lint, types, both builds, unit and integration tests, and all end-to-end tests in Chromium. The
+  integration tests use a fake Image API: repeated and simultaneous orders, a restart, stopping, a photograph that is chosen meanwhile, a
+  refusal, missing credit. The end-to-end tests of the page use written answers, because a real run would change the
+  recipes of the other tests. Once by hand, a run through the page, the API and the storage filled 30 recipes with images of the stand-in
+- Not verified: a run with the real OpenAI, and on Railway
+- Known limitation: a crash of the API (not a planned restart) while OpenAI works can cost one image twice
