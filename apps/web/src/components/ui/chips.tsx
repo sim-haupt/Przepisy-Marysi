@@ -104,12 +104,25 @@ export function TagChip({
   );
 }
 
-/** The category of a recipe on its own page, with its emoji. */
-export function CategoryPill({ children }: { children: string }) {
+const PILLS = {
+  small: "gap-1 py-0.5 pr-2.5 pl-1.5 text-small",
+  medium: "gap-2 py-1 pr-4 pl-3 text-chip",
+};
+
+type CategoryPillProps = {
+  children: string;
+  /** "small" is for recipe cards, "medium" for the page of a recipe. */
+  size?: keyof typeof PILLS;
+};
+
+/** A category of a recipe, with its emoji. */
+export function CategoryPill({ children, size = "medium" }: CategoryPillProps) {
   return (
-    <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-accent-soft py-1 pr-4 pl-3 text-chip">
+    <span
+      className={`inline-flex max-w-full items-center rounded-full bg-accent-soft ${PILLS[size]}`}
+    >
       <CategoryEmoji name={children} size="small" />
-      <span className="min-w-0">{children}</span>
+      <span className="min-w-0 hyphens-auto">{children}</span>
     </span>
   );
 }

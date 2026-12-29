@@ -122,7 +122,8 @@ it("a recipe card is one link named after the recipe, with a separate heart", as
   const { rerender } = render(card(false));
   expect(screen.getAllByRole("link")).toHaveLength(1);
   const link = screen.getByRole("link", { name: "Sernik wiedeński" });
-  expect(screen.getByText("Ciasta, Desery")).toBeInTheDocument();
+  expect(screen.getByText("Ciasta")).toBeInTheDocument();
+  expect(screen.getByText("Desery")).toBeInTheDocument();
   const heart = screen.getByRole("button", { name: "Do ulubionych: Sernik wiedeński" });
   expect(link).not.toContainElement(heart);
   await userEvent.click(heart);

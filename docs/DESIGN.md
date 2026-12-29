@@ -178,7 +178,7 @@ transparent parts. No subtitle. The photograph the drawing was made from must ne
 ## Recipes
 
 **Cards.** `RecipeCard` is always the same: the photograph, below it the name, and below that the
-categories with an emoji. Nothing but the heart lies on the photograph. It has two sizes.
+categories as small tinted pills with their emoji. Nothing but the heart lies on the photograph. It has two sizes.
 
 - `adaptive`, for the collection: one wide column on a phone.
 - `compact`, for favourites: two columns also on a phone, with room for two lines of the name, so that

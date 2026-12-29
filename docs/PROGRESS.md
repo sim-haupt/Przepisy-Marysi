@@ -835,6 +835,7 @@ Setup links and `pnpm devices` work as before.
 - Categories have an emoji in place of an outline icon: in the row above the recipes, on the cards, on the recipe page, and where categories
   are chosen in the form and in "Filtry".
   Main courses, side dishes, pasta, dumplings and pancakes now have one of their own instead of the fork and knife
+- On the cards, each category is a small pill. In "Ulubione" at 320 px, the word "wegetariańskie" still takes two lines
 - Verified: `pnpm check`, the end-to-end tests in Chromium, and by eye on a phone and a wide screen, light and dark. The emoji of
   iPhones and Samsung phones look different from those seen here and were not checked
 

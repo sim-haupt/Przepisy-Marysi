@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CategoryEmoji } from "./category-emoji";
+import { CategoryPill } from "./chips";
 import { Skeleton } from "./feedback";
 import { RecipeImage } from "./recipe-image";
 
@@ -41,6 +41,12 @@ const TITLE: Record<CardLayout, string> = {
   adaptive: "text-card font-medium",
   compact:
     "text-chip leading-tight font-medium @min-[22rem]:text-control @min-[22rem]:leading-tight @min-[30rem]:text-card",
+};
+
+const PILLS: Record<CardLayout, string> = {
+  adaptive: "",
+  // The longest word of the predefined categories, "wegetariańskie", needs this room.
+  compact: "-mx-1.5 @min-[30rem]:mx-0",
 };
 
 type RecipeCardProps = {
@@ -94,10 +100,13 @@ export function RecipeCard({
           </Link>
         </Heading>
         {categories.length > 0 && (
-          <p className="flex items-center gap-2 text-small text-ink-secondary">
-            <CategoryEmoji name={categories[0]!} size="small" />
-            <span className="min-w-0 hyphens-auto">{categories.join(", ")}</span>
-          </p>
+          <ul className={`mt-1 flex flex-wrap gap-1.5 ${PILLS[layout]}`}>
+            {categories.map((category) => (
+              <li key={category} className="flex max-w-full">
+                <CategoryPill size="small">{category}</CategoryPill>
+              </li>
+            ))}
+          </ul>
         )}
         {note && <p className="text-small text-accent-text">{note}</p>}
         {error}
