@@ -21,7 +21,11 @@ import { numbersIn, without } from "../src/recognition/numbers";
 
 export type Score = { errors: string[]; notes: string[] };
 
-type Options = { isTranslated?: boolean; unclearLines?: string[] };
+type Options = {
+  isTranslated?: boolean;
+  unclearLines?: string[];
+  optionalIngredients?: string[];
+};
 
 const UNITS: [name: string, pattern: RegExp][] = [
   ["łyżeczka", /(?<!\p{L})łyżecz\p{L}*/iu],
@@ -69,7 +73,9 @@ export function score(
   if (recipes.length !== actual.length) {
     result.errors.push(`recipes: expected ${recipes.length}, found ${actual.length}`);
   }
-  const rest = [...actual];
+  const rest = actual.map((recipe) =>
+    withoutOptional(recipe, options.optionalIngredients ?? [], result),
+  );
   for (const recipe of recipes) {
     // A translated name can be a different one, and then the order decides.
     const fit = rest.map((other) =>
@@ -81,6 +87,25 @@ export function score(
   }
   for (const line of options.unclearLines ?? []) checkUnclear(line, actual, result);
   return result;
+}
+
+/** Takes out ingredients that may be listed or not, and a group that held nothing else. */
+function withoutOptional(
+  recipe: FoundRecipe,
+  optional: string[],
+  { notes }: Score,
+): FoundRecipe {
+  const isOptional = (text: string) =>
+    optional.some(
+      (other) => amount(other) === amount(text) && similarity(other, text) === 1,
+    );
+  const ingredientGroups = recipe.content.ingredientGroups.flatMap((group) => {
+    const ingredients = group.ingredients.filter(({ text }) => !isOptional(text));
+    if (ingredients.length === group.ingredients.length) return [group];
+    notes.push(`${recipe.content.name}: also lists ${optional.map(quote).join(", ")}`);
+    return ingredients.length > 0 ? [{ ...group, ingredients }] : [];
+  });
+  return { ...recipe, content: { ...recipe.content, ingredientGroups } };
 }
 
 function compare(

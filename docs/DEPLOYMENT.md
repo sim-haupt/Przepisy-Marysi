@@ -93,7 +93,7 @@ the database with real recipes.
 1. Create a project of its own, with a **monthly spending limit**. The API itself limits only requests for each
    minute.
 2. Create a key in it and set `OPENAI_API_KEY` in Railway. Never in Vercel or in the repository.
-3. Try the recognition once on a computer. It costs a little, and no real call has been made so far:
+3. Try the recognition once on a computer. The recognition costs less than a dollar and passed on 2026-12-29:
 
 ```sh
 pnpm evaluate:recognition    # reads invented pages and compares, see RECOGNITION.md

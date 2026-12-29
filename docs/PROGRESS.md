@@ -817,3 +817,13 @@ Setup links and `pnpm devices` work as before.
 
 - A real email through Resend, which needs the key of the owner. The tests use a stand-in for it
 - Railway, Vercel and real phones
+
+## Evaluation of the recognition with the real OpenAI (2026-12-29)
+
+- The 14 invented cases, twice with `gpt-6.3-astra` and once with `gpt-6.2-sol`: no wrong or missing
+  quantity, unit, temperature or ingredient, and nothing invented. Unreadable places were marked and not
+  guessed, and an instruction hidden in a text was ignored
+- The case with the German text was changed: it now accepts an ingredient that the original names only
+  in the description. [RECOGNITION.md](RECOGNITION.md) has the results
+- This closes the open points of phases 10 and 11 about real calls. **Real handwriting is still not
+  tested**, because the test pages are drawn with fonts

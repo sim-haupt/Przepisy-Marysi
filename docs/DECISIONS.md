@@ -334,6 +334,9 @@ December 2026 that is an estimated 0.10 to 0.20 dollars for a page, and a family
 pages, once. A wrong quantity in a recipe costs more. This is a choice from documentation, not from
 measurements: compare both with `pnpm evaluate:recognition` on real pages.
 
+Added on 2026-12-29: a page costs about 0.05 dollars with Astra and 0.015 with Sol. Both read the
+drawn test pages without an error, so the choice still waits for real pages.
+
 ## 054: Uncertainties refer to ids, not to positions
 
 2026-12-28. The model names a place as a path. The API replaces it with the id of the line, because

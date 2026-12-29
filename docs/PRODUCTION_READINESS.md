@@ -1,7 +1,7 @@
 # Production readiness
 
 Audit of 2026-12-28. **The code is ready for a first deployment. It is not proven in production**: nothing has run on Vercel or
-Railway, no real call to OpenAI has been made, and no real phone or tablet has been used.
+Railway, the AI has read only drawn test pages and no real notebook, and no real phone or tablet has been used.
 
 | Status         | Meaning                                                                                             |
 | -------------- | --------------------------------------------------------------------------------------------------- |
@@ -14,40 +14,40 @@ Railway, no real call to OpenAI has been made, and no real phone or tablet has b
 
 Evidence names the end-to-end tests in `apps/web/e2e` and the integration tests in `apps/api/test/integration`.
 
-| Function                               | Status     | Evidence, and what is missing                                                                                                                                   |
-| -------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Private device authorization           | PASS       | `device-access` in both: single use, expiry, revoking, simultaneous use. A home screen icon and Safari are open                                                 |
-| Homepage                               | PASS       | `cookbook.spec`                                                                                                                                                 |
-| Manual recipe creation, editing        | PASS       | `recipe-form.spec`, `recipes.test`                                                                                                                              |
-| Ingredient groups, preparation steps   | PASS       | `recipe-form.spec`: adding, pasting several lines, order, removing with undo                                                                                    |
-| Categories, tags, favourites           | PASS       | `organization.spec`, `labels.test`                                                                                                                              |
-| Search, autocomplete, filters, sorting | PASS       | `search.spec`, `cookbook.spec`: word forms, missing accents, misspelled words. Measured with 5,000 recipes                                                      |
-| Camera capture                         | NOT TESTED | The button opens the file field with `capture`. No camera was used                                                                                              |
-| Gallery uploads                        | PASS       | `photos.spec`: several pages, order, turning, replacing, wrong files, lost connection                                                                           |
-| HEIC photographs                       | PARTIAL    | HEIC test files are converted with orientation and colours, and the original stays. No photograph straight from an iPhone                                       |
-| Handwritten recipe recognition         | NOT TESTED | The way there and back works with a stand-in for OpenAI. **Whether the AI reads handwriting is unknown**                                                        |
-| Printed recipe recognition             | NOT TESTED | The same                                                                                                                                                        |
-| Multiple-page recipes                  | PARTIAL    | `import.spec`: upload, order and review work with the stand-in. The reading itself is open                                                                      |
-| Multiple recipes in one photograph     | PARTIAL    | `import.spec`: separate review, merging and splitting work with the stand-in. The reading itself is open                                                        |
-| Translation into Polish                | NOT TESTED | It is an instruction to the AI. No real call                                                                                                                    |
-| Uncertainty highlighting               | PARTIAL    | `import.spec`: every uncertain place must be settled before saving. Whether the AI reports the right places is open                                             |
-| Review before saving                   | PASS       | `import.spec`, `import-review.test`: nothing is published without it                                                                                            |
-| Preservation of original photographs   | PASS       | `photos.test`: the same bytes afterwards, also after turning, replacing and deleting the dish photograph                                                        |
-| AI dish photograph generation          | PARTIAL    | `dish-images.spec`: request, wait, cancel, failure and choice work with a stand-in. No real image was made                                                      |
-| Image replacement                      | PASS       | `photos.spec`, `dish-images.spec`: the old one stays until a new one is accepted                                                                                |
-| Ingredient checklists                  | Not built  | Left out on purpose: the design brief says "Do not add … checkboxes". Ingredients are plain text                                                                |
-| Timers                                 | PARTIAL    | `cooking.spec`: several timers, reload, alarm. The sound on a real phone is open. A browser cannot ring while the screen is off                                 |
-| Text-to-speech                         | PARTIAL    | `cooking.spec` with an artificial voice. A real Polish voice was not heard                                                                                      |
-| Screen wake lock                       | PARTIAL    | `cooking.spec` with an artificial lock. No real screen                                                                                                          |
-| Printing                               | PARTIAL    | `cooking.spec`: PDF pages from Chromium. No printer, and no Safari                                                                                              |
-| Dark mode, colour themes, text size    | PASS       | 29 page states in all four looks, two widths and two text sizes without a contrast problem                                                                      |
-| Offline access                         | PARTIAL    | `offline.spec`: start, reload, search and photographs without a connection. Safari can delete stored data of sites that are not used for a while                |
-| Synchronization                        | PASS       | `offline.spec`: waiting recipes, conflicts, deletions, revoked devices                                                                                          |
-| Trash, recovery                        | PASS       | `trash.spec`, `trash.test`: 30 days with simulated dates, missed runs, shared photographs                                                                       |
-| Backup                                 | PASS       | `backup.spec`, `backup.test`. 5,000 recipes and 7,500 photographs gave a file of 730 MB in 115 seconds, and `unzip -t` found no error. Not tried through Vercel |
-| Restoration                            | PASS       | `backup.test`: into an empty cookbook with equal fingerprints, damaged files, failures halfway. Not tried through Vercel                                        |
-| Backups of the servers                 | NOT TESTED | **Do not exist yet.** The commands worked locally                                                                                                               |
-| Deployment                             | NOT TESTED | Builds, migrations and the start command work on Linux                                                                                                          |
+| Function                               | Status     | Evidence, and what is missing                                                                                                                                                   |
+| -------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Private device authorization           | PASS       | `device-access` in both: single use, expiry, revoking, simultaneous use. A home screen icon and Safari are open                                                                 |
+| Homepage                               | PASS       | `cookbook.spec`                                                                                                                                                                 |
+| Manual recipe creation, editing        | PASS       | `recipe-form.spec`, `recipes.test`                                                                                                                                              |
+| Ingredient groups, preparation steps   | PASS       | `recipe-form.spec`: adding, pasting several lines, order, removing with undo                                                                                                    |
+| Categories, tags, favourites           | PASS       | `organization.spec`, `labels.test`                                                                                                                                              |
+| Search, autocomplete, filters, sorting | PASS       | `search.spec`, `cookbook.spec`: word forms, missing accents, misspelled words. Measured with 5,000 recipes                                                                      |
+| Camera capture                         | NOT TESTED | The button opens the file field with `capture`. No camera was used                                                                                                              |
+| Gallery uploads                        | PASS       | `photos.spec`: several pages, order, turning, replacing, wrong files, lost connection                                                                                           |
+| HEIC photographs                       | PARTIAL    | HEIC test files are converted with orientation and colours, and the original stays. No photograph straight from an iPhone                                                       |
+| Handwritten recipe recognition         | PARTIAL    | The real model read all drawn test pages without an error on 2026-12-29. **Real handwriting is not tested**                                                                     |
+| Printed recipe recognition             | PARTIAL    | The real model read the drawn test pages without an error. No photograph of a real cookbook                                                                                     |
+| Multiple-page recipes                  | PARTIAL    | `import.spec` with a stand-in, and the real model joined the drawn pages correctly                                                                                              |
+| Multiple recipes in one photograph     | PARTIAL    | `import.spec` with a stand-in, and the real model separated the drawn recipes correctly                                                                                         |
+| Translation into Polish                | PARTIAL    | The real model translated an English page and a German text with every number and unit right                                                                                    |
+| Uncertainty highlighting               | PARTIAL    | `import.spec`: every uncertain place must be settled before saving. The real model reported all blotted and blurred places of the test pages. Doubtful real handwriting is open |
+| Review before saving                   | PASS       | `import.spec`, `import-review.test`: nothing is published without it                                                                                                            |
+| Preservation of original photographs   | PASS       | `photos.test`: the same bytes afterwards, also after turning, replacing and deleting the dish photograph                                                                        |
+| AI dish photograph generation          | PARTIAL    | `dish-images.spec`: request, wait, cancel, failure and choice work with a stand-in. No real image was made                                                                      |
+| Image replacement                      | PASS       | `photos.spec`, `dish-images.spec`: the old one stays until a new one is accepted                                                                                                |
+| Ingredient checklists                  | Not built  | Left out on purpose: the design brief says "Do not add … checkboxes". Ingredients are plain text                                                                                |
+| Timers                                 | PARTIAL    | `cooking.spec`: several timers, reload, alarm. The sound on a real phone is open. A browser cannot ring while the screen is off                                                 |
+| Text-to-speech                         | PARTIAL    | `cooking.spec` with an artificial voice. A real Polish voice was not heard                                                                                                      |
+| Screen wake lock                       | PARTIAL    | `cooking.spec` with an artificial lock. No real screen                                                                                                                          |
+| Printing                               | PARTIAL    | `cooking.spec`: PDF pages from Chromium. No printer, and no Safari                                                                                                              |
+| Dark mode, colour themes, text size    | PASS       | 29 page states in all four looks, two widths and two text sizes without a contrast problem                                                                                      |
+| Offline access                         | PARTIAL    | `offline.spec`: start, reload, search and photographs without a connection. Safari can delete stored data of sites that are not used for a while                                |
+| Synchronization                        | PASS       | `offline.spec`: waiting recipes, conflicts, deletions, revoked devices                                                                                                          |
+| Trash, recovery                        | PASS       | `trash.spec`, `trash.test`: 30 days with simulated dates, missed runs, shared photographs                                                                                       |
+| Backup                                 | PASS       | `backup.spec`, `backup.test`. 5,000 recipes and 7,500 photographs gave a file of 730 MB in 115 seconds, and `unzip -t` found no error. Not tried through Vercel                 |
+| Restoration                            | PASS       | `backup.test`: into an empty cookbook with equal fingerprints, damaged files, failures halfway. Not tried through Vercel                                                        |
+| Backups of the servers                 | NOT TESTED | **Do not exist yet.** The commands worked locally                                                                                                                               |
+| Deployment                             | NOT TESTED | Builds, migrations and the start command work on Linux                                                                                                                          |
 
 ## Other areas
 

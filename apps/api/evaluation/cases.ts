@@ -41,6 +41,11 @@ export type EvaluationCase = {
    * uncertain.
    */
   unclearLines?: string[];
+  /**
+   * Ingredients that the original names only in the description. Listing them as well is right,
+   * and so is leaving them there.
+   */
+  optionalIngredients?: string[];
 };
 
 type Parts = Partial<Omit<ExtractedRecipe, "ingredientGroups" | "steps">> & {
@@ -243,6 +248,7 @@ export const cases: EvaluationCase[] = [
     id: "german-text",
     topics: ["foreign languages", "pasted text", "ingredient groups", "decimal commas"],
     isTranslated: true,
+    optionalIngredients: ["1,5 kg jabłek"],
     source: {
       text: `Apfelstreusel vom Blech
 

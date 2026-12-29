@@ -110,6 +110,20 @@ a person to judge.
 | `… --case <id>`, `--model`, `--effort` | Single cases, or another model or effort                                   |
 | `… --private`                          | Your own photographs                                                       |
 
+Results on 2026-12-29, prompt 2, medium effort:
+
+| Model           | Runs | Reading errors | Tokens in and out | Cost of a run | Time for a case |
+| --------------- | ---- | -------------- | ----------------- | ------------- | --------------- |
+| `gpt-6.3-astra` | 2    | 0              | 77,710 and 3,070  | 0.75 dollars  | 6 to 12 seconds |
+| `gpt-6.2-sol`   | 1    | 0              | 79,530 and 4,230  | 0.20 dollars  | not compared    |
+
+- The costs are calculated from OpenAI's prices of December 2026. A page costs about 5 cents with Astra.
+- Both runs of Astra reported one difference in the German text: it also listed "1,5 kg jabłek", which
+  the original names only in the description. That is a matter of opinion and no reading error, so the
+  case now accepts both.
+- These pages are too easy to tell the two models apart. Only real handwriting can do that.
+- OpenAI accepts the request as it is, and a deleted request can no longer be fetched there.
+
 The automated tests show that the code around the model works, not that the model reads well. The
 pictures were drawn by a program with handwriting fonts and are far easier than an old notebook. For
 a meaningful result, use a few real pages:

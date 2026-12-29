@@ -158,6 +158,18 @@ describe("scoring", () => {
     expect(scoreOf(id, change).errors.join("\n")).toMatch(expected);
   });
 
+  it("accepts an ingredient from the description, but only with its own quantity", () => {
+    const list = (text: string) =>
+      scoreOf("german-text", ({ recipes }) => {
+        recipes[0]!.ingredientGroups.push({ name: null, ingredients: [{ text }] });
+      });
+    expect(list("1,5 kg jabłek")).toEqual({
+      errors: [],
+      notes: [expect.stringContaining("also lists")],
+    });
+    expect(list("2 kg jabłek").errors).not.toEqual([]);
+  });
+
   it("only notes other words in a translation", () => {
     const { errors, notes } = scoreOf("english", (answer) => {
       answer.recipes[0]!.name = "Skonsy żurawinowe";
