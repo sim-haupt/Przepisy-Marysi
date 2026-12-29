@@ -174,7 +174,11 @@ function RecipeText({
           <div className="flex flex-col gap-4 rounded-card surface-card px-5 py-2.5">
             {recipe.ingredientGroups.map(({ id, name, ingredients }) => (
               <div key={id}>
-                {name && <h3 className="pt-2 pb-1 text-body font-semibold">{name}</h3>}
+                {name && (
+                  <h3 className="mt-2 mb-1 w-fit max-w-full rounded-card bg-accent-soft px-4 py-1 text-body font-medium">
+                    {name}
+                  </h3>
+                )}
                 <ul className="divide-y divide-divider">
                   {ingredients.map((ingredient) => (
                     <li key={ingredient.id} className="py-2.5 whitespace-pre-line">
