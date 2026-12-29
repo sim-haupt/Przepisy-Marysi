@@ -638,7 +638,13 @@ in the form, the API, the database and backups. The review of a read recipe does
 recipe page, the paper and "Czytaj na głos" leave the part out. `STEPS_MISSING` stays in the schema only so that
 older drafts can still be opened.
 
-## 107: The name of a recipe begins with a capital letter
+## 107: The first page greets Maria, in a serif font
+
+2026-12-29. Wanted by the owner. "Witaj Mario!" with "Co dzisiaj pieczemy?" replaces the name at the top of the first page. Lora is the
+only serif font and is used only there. The name of the cookbook stays on "Dodaj przepis", "Więcej", the pages for new devices and in the
+title of the browser tab.
+
+## 108: The name of a recipe begins with a capital letter
 
 2026-12-29. Wanted by the owner. `capitalizeName` changes only the first letter, because Polish writes the other words of a
 title small, and names such as "babci Zosi" must stay. A name that begins with a number or with "[?]" stays as it is. The access layer applies it to

@@ -7,6 +7,7 @@ import { useCategories, useTags } from "@/lib/labels";
 import type { RecipeSelection } from "@/lib/recipes";
 import { recipeCountText } from "@/lib/count-texts";
 import { Button } from "../ui/button";
+import { CategoryEmoji } from "../ui/category-emoji";
 import { ChipList, FilterChip } from "../ui/chips";
 import { Switch } from "../ui/choice";
 import { ErrorMessage, LoadingIndicator } from "../ui/feedback";
@@ -106,6 +107,7 @@ function CategoryFilter(props: LabelFilterProps) {
       title="Kategorie"
       labels={useful}
       error={error}
+      picture={(name) => <CategoryEmoji name={name} />}
       none="Żaden przepis nie ma jeszcze kategorii."
     />
   );
@@ -129,6 +131,7 @@ function LabelFilter({
   labels,
   error,
   none,
+  picture,
   selected,
   onChange,
 }: LabelFilterProps & {
@@ -136,6 +139,8 @@ function LabelFilter({
   labels: Label[] | undefined;
   error: Error | null;
   none: string;
+  /** A small decoration before each name. */
+  picture?: (name: string) => ReactNode;
 }) {
   let content: ReactNode;
   if (!labels) {
@@ -154,6 +159,7 @@ function LabelFilter({
           return (
             <FilterChip
               key={id}
+              picture={picture?.(name)}
               selected={isSelected}
               onToggle={() =>
                 onChange(

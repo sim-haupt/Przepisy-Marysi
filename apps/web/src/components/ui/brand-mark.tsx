@@ -18,6 +18,19 @@ function BrandMark() {
   );
 }
 
+/** The mark beside a greeting, for the first page. */
+export function Greeting() {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <BrandMark />
+      <div className="min-w-0">
+        <h1 className="font-greeting text-greeting">Witaj Mario!</h1>
+        <p className="text-small text-ink-muted">Co dzisiaj pieczemy?</p>
+      </div>
+    </div>
+  );
+}
+
 /** The mark beside the name of the cookbook. */
 export function BrandName() {
   return (

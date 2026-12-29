@@ -41,7 +41,7 @@ test("a setup link authorizes one device until it is revoked", async ({ page, br
   await expect(page).toHaveURL("/aktywacja");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await openBook(page).click();
-  await expect(page.getByRole("heading", { name: "Przepisy Marysi" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Witaj Mario!" })).toBeVisible();
   await expect(page).toHaveURL("/");
   expect(sent.join("\n")).not.toContain(token);
 

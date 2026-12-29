@@ -263,3 +263,39 @@ test("the preview fits on every screen, also with large text and dark colours", 
   await context.close();
   revoke(device);
 });
+
+test("the three ways to a photograph share one row, also with large text", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "Only a touch screen offers the camera.");
+  const section = page.getByRole("region", { name: "Zdjęcie potrawy" });
+  for (const size of ["Standardowa", "Bardzo duża"]) {
+    await page.goto("/wiecej/wyglad");
+    await page.getByRole("radio", { name: size }).check({ force: true });
+    for (const width of [320, 390, 768]) {
+      const where = `${size} ${width}`;
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/dodaj/recznie");
+      const buttons = section.getByRole("button");
+      await expect(buttons, where).toHaveText(["Zrób", "Wybierz", "Wygeneruj"]);
+      const boxes = await buttons.evaluateAll((all) =>
+        all.map((button) => {
+          const { top, right } = button.getBoundingClientRect();
+          const word = button.querySelector("span")!.getBoundingClientRect();
+          return {
+            top,
+            right,
+            isCut: word.right > right || button.scrollWidth > button.clientWidth,
+          };
+        }),
+      );
+      expect(new Set(boxes.map(({ top }) => top)).size, where).toBe(1);
+      expect(
+        boxes.some(({ isCut }) => isCut),
+        where,
+      ).toBe(false);
+      expect(boxes[2]!.right, where).toBeLessThanOrEqual(width - 16);
+    }
+  }
+});

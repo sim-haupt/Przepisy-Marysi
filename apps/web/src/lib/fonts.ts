@@ -1,4 +1,4 @@
-import { Outfit } from "next/font/google";
+import { Lora, Outfit } from "next/font/google";
 
 // "latin-ext" contains the Polish letters. The font is downloaded during the build and served
 // from our own address, so the browser never contacts Google. It is variable: one file holds
@@ -8,5 +8,11 @@ const outfit = Outfit({
   variable: "--font-outfit",
 });
 
+// Only for the greeting on the first page.
+const lora = Lora({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-lora",
+});
+
 /** Belongs on <html>. */
-export const fontVariables = outfit.variable;
+export const fontVariables = `${outfit.variable} ${lora.variable}`;

@@ -23,32 +23,30 @@ export function ChipList({ label, children }: { label: string; children: ReactNo
 
 type FilterChipProps = {
   children: ReactNode;
+  /** A small decoration before the text. */
+  picture?: ReactNode;
   selected: boolean;
   onToggle: () => void;
 };
 
 /** Switches one of several choices on or off. A check mark shows that more can be chosen. */
-export function FilterChip({ children, selected, onToggle }: FilterChipProps) {
+export function FilterChip({ children, picture, selected, onToggle }: FilterChipProps) {
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onToggle}
-      className={`${CHOICE} ${selected ? "pl-4" : ""}`}
+      className={`${CHOICE} ${selected || picture ? "pl-4" : ""}`}
     >
       {selected && <Icon name="check" size="small" />}
+      {picture}
       <span className="min-w-0">{children}</span>
     </button>
   );
 }
 
 /** One of a row of chips above a list, of which one is chosen. */
-export function TabChip({
-  children,
-  picture,
-  selected,
-  onToggle,
-}: FilterChipProps & { picture?: ReactNode }) {
+export function TabChip({ children, picture, selected, onToggle }: FilterChipProps) {
   return (
     <button
       type="button"

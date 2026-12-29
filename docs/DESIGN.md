@@ -11,7 +11,7 @@ place: run `pnpm dev` and open http://localhost:3000/design-system.
 **This is the only design system.** Every screen uses the tokens and components below. No component
 has its own colours, sizes or shadows. If something is missing, add it here first.
 
-What does not belong to it: serif type, weights above 600, thick or grey outlines, strong shadows,
+What does not belong to it: serif type (only the greeting on the first page has it), weights above 600, thick or grey outlines, strong shadows,
 translucent cards, decorative patterns or illustrations, emoji as icons (only categories have one), cards inside
 cards, stacked or layered photographs, and promotional or decorative texts.
 
@@ -94,11 +94,13 @@ In dark, a surface is lighter the nearer it is.
 
 ## Type
 
-Outfit for everything, through `next/font` (`src/lib/fonts.ts`), with all Polish letters.
+Outfit for everything, through `next/font` (`src/lib/fonts.ts`), with all Polish letters. The one exception is the
+greeting "Witaj Mario!", which is in Lora, a serif font (`font-greeting`).
 
 | Class              | Phone | From 48rem | Weight  | Use                                                                              |
 | ------------------ | ----- | ---------- | ------- | -------------------------------------------------------------------------------- |
 | `text-name`        | 19 px | 21 px      | 500     | "Przepisy Marysi" and the top bar                                                |
+| `text-greeting`    | 26 px | 30 px      | 500     | "Witaj Mario!" on the first page, in Lora                                        |
 | `text-page`        | 30 px | 34 px      | 500     | The main heading of a page                                                       |
 | `text-recipe`      | 32 px | 38 px      | 500     | The title of a recipe on its page                                                |
 | `text-section`     | 21 px | 24 px      | 500     | Headings of sections and dialogs                                                 |
@@ -150,13 +152,14 @@ Lucide, through `<Icon name="…">`, with a stroke of 1.5. The names describe me
   thing it clears or removes. In a list, `about` adds the name of the row for screen readers.
 
 - Categories have an emoji beside their name instead (`category-emoji.tsx`), each device in its own
-  drawing. "Wszystkie" keeps the outline icon with four squares. Emoji are used nowhere else. The user names categories freely, so it is found by the beginning of a word, and a fork and a knife stand for all others.
+  drawing. "Wszystkie" keeps the outline icon with four squares. A chosen one in a form or in "Filtry" has a check mark before the emoji. Emoji are used nowhere else. The user names categories freely, so it is found by the beginning of a word, and a fork and a knife stand for all others.
 - The headings and the ingredients of a recipe never have any.
 
 ## Logo
 
 `BrandMark` is a drawing of Marysia in a chef's hat (`avatar.webp`), the same in every theme.
-`BrandName` puts "Przepisy Marysi" beside it. `src/app/icon.png` is her head for the browser tab, and
+`BrandName` puts "Przepisy Marysi" beside it. On the first page, `Greeting` puts "Witaj Mario!" there, with
+"Co dzisiaj pieczemy?" in grey below. `src/app/icon.png` is her head for the browser tab, and
 `src/app/apple-icon.png` the same on light green for an iPhone, which needs a picture without
 transparent parts. No subtitle. The photograph the drawing was made from must never be committed.
 
@@ -167,7 +170,8 @@ transparent parts. No subtitle. The photograph the drawing was made from must ne
   dark text, the others are pictures directly on the dark capsule. It is 60 px high, 64 px from 48rem. From the text size "Duża", all four show their names below the icons.
 - `AppShell` measures its height (`--navigation-height`), so that no content, save button or notification
   is hidden behind it. While the keyboard of a phone is open it is not there (`watch-keyboard.ts`).
-- **`AppHeader`** is on the three pages without a page behind them: logo, name and "Aa".
+- **`AppHeader`** is on the three pages without a page behind them: logo, name and "Aa". The first page has the
+  greeting instead of the name.
 - **`TopBar`** is on all others: the round button "Wstecz", where the page belongs, and round controls.
 - **`AppearanceButton`** ("Aa") opens appearance and text size on every page.
 

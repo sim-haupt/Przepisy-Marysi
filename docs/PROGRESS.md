@@ -832,7 +832,8 @@ Setup links and `pnpm devices` work as before.
 
 ## Emoji for categories (2026-12-29)
 
-- Categories have an emoji in place of an outline icon: in the row above the recipes, on the cards and on the recipe page.
+- Categories have an emoji in place of an outline icon: in the row above the recipes, on the cards, on the recipe page, and where categories
+  are chosen in the form and in "Filtry".
   Main courses, side dishes, pasta, dumplings and pancakes now have one of their own instead of the fork and knife
 - Verified: `pnpm check`, the end-to-end tests in Chromium, and by eye on a phone and a wide screen, light and dark. The emoji of
   iPhones and Samsung phones look different from those seen here and were not checked
@@ -875,6 +876,14 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
 - Verified: formatting, lint, types, both builds, the unit and integration tests, and the end-to-end tests in Chromium. One
   end-to-end test ran out of time in the full run, waiting to press "Moje notatki", and passed when it was repeated alone
 - Not verified: a real photograph of a recipe without steps read by the real OpenAI
+
+## A greeting on the first page (2026-12-29)
+
+- "Witaj Mario!" in the serif font Lora, with "Co dzisiaj pieczemy?" in grey below, replaces "Przepisy Marysi" at the top of the first page
+- Verified: formatting, lint, types, both builds, the unit and integration tests and the end-to-end tests in Chromium. In the complete
+  run, one test of the recipe form met the limit of requests of the API, because all tests share one address. It then passed 6 times in
+  a row, and the 2 backup tests that wait for the others passed on their own. By eye: phone and tablet, light and dark, and the largest text
+- Not verified: Safari and real phones
 
 ## Names of recipes with a capital letter (2026-12-29)
 
