@@ -348,8 +348,10 @@ for (const [colours, appearance] of [
   ["sage", "dark"],
   ["nordic", "light"],
   ["nordic", "dark"],
+  ["mono", "light"],
+  ["mono", "dark"],
 ] as const) {
-  // The colours do not change any size, so the second theme is checked with one text size.
+  // The colours do not change any size, so the other themes are checked with one text size.
   for (const textSize of colours === "sage"
     ? ["standard", "large", "extra-large"]
     : ["standard"]) {

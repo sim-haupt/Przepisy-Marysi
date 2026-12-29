@@ -657,3 +657,10 @@ dodawaj tego przepisu", and "Usuń ten odczyt" on "Dodaj przepis".
 title small, and names such as "babci Zosi" must stay. A name that begins with a number or with "[?]" stays as it is. The access layer applies it to
 every write and restored backup, the form shows it when the user leaves the field, and a migration changed the recipes that were
 saved before. In the review of a read recipe, the capital letter alone does not settle a doubt about the name.
+
+## 110: A black and white colour theme
+
+2026-12-29. Wanted by the owner. "Czerń i biel" is a third colour theme beside the green and the blue, light and dark, in neutral
+greys. Only the interface is black and white: photographs, emoji, the avatar, hearts, warnings and errors keep their colours, because
+they carry meaning. The colour of controls on photographs moved from the shared tokens into the colour themes, because it was
+slightly green in dark mode.
