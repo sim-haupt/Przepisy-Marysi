@@ -1008,3 +1008,9 @@ Simon asked that the title and the close button of a box never scroll away.
 - Changed in the shared `Modal`, so it applies to every dialog, sheet and question. Only the content scrolls.
 - Tested in Chromium on phone sizes, on a phone on its side, on a tablet size and with the largest text. Not
   tried on a real iPhone.
+
+## Lower navigation on an iPhone (2026-12-30)
+
+- From the home screen of an iPhone, the navigation was 34 px above the edge. It is now 18 px above it, still
+  clear of the home indicator. Without a safe area nothing changed.
+- Verified in Chromium with an imitated safe area. The icon on a real iPhone still needs a look.

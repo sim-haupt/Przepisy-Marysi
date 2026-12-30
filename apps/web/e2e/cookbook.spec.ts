@@ -44,6 +44,22 @@ test("the first page shows the recipes at once", async ({ page }) => {
   expect(await problems(page)).toEqual([]);
 });
 
+test("on an iPhone, the navigation is low but clear of the home indicator", async ({
+  page,
+}) => {
+  await openBook(page);
+  const below = () =>
+    page
+      .getByRole("navigation", { name: "Główna nawigacja" })
+      .evaluate((navigation) => innerHeight - navigation.getBoundingClientRect().bottom);
+  expect(await below()).toBeCloseTo(12, 0);
+  const devtools = await page.context().newCDPSession(page);
+  await devtools.send("Emulation.setSafeAreaInsetsOverride", {
+    insets: { top: 59, bottom: 34 },
+  });
+  await expect.poll(below).toBeCloseTo(18, 0);
+});
+
 test("the way back leads to the same search, filter and place", async ({ page }) => {
   await openBook(page);
   await page.getByRole("button", { name: "Sortowanie: Ostatnio dodane" }).click();
