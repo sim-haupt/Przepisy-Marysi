@@ -22,7 +22,10 @@ ImportJob ─┬─ ImportJobMedia ── MediaAsset
 LooseFile (names of files in the storage without an image)
 
 AuthorizedDevice ─┬─ DeviceSession
+                  ├─ PushSubscription ── TimerNotification (deleted when it is sent)
                   └─ SetupToken
+
+PushKey (one row, made by the API)
 
 AccessRequest (becomes a device when it is granted)
 ```

@@ -42,6 +42,10 @@ describe("loadEnv", () => {
     ["a wildcard web origin", { WEB_ORIGIN: "*" }],
     ["an owner without an email address", { ADMIN_EMAIL: "sim" }],
     ["a stand-in for Resend in production", { RESEND_BASE_URL: "http://localhost:4010" }],
+    [
+      "a stand-in for push services in production",
+      { PUSH_TEST_ORIGIN: "http://localhost:4010" },
+    ],
     ["a stand-in for OpenAI in production", { OPENAI_BASE_URL: "http://localhost:4010" }],
   ])("rejects %s", (_name, change) => {
     expect(() => loadEnv({ ...valid, ...change })).toThrow(Object.keys(change)[0]);

@@ -8,6 +8,7 @@ import { type Env, loadEnv } from "./env";
 import { type AccessEmail, createAccessEmail } from "./lib/access-email";
 import { loggerOptions } from "./lib/logger";
 import { maintain } from "./maintenance";
+import { createNotificationService } from "./notifications/notification-service";
 import { createPhotoService } from "./photos/photo-service";
 import { createRecipeReader } from "./recognition/recipe-reader";
 import { createRecognitionService } from "./recognition/recognition-service";
@@ -62,6 +63,10 @@ const restoration = createRestorationService({
   maxPhotoBytes: env.MAX_PHOTO_MEGABYTES * 1024 ** 2,
   onError: (err) => app.log.error({ err }, "restoring a backup failed"),
 });
+const notifications = createNotificationService({
+  client: database.client,
+  testOrigin: env.PUSH_TEST_ORIGIN,
+});
 const sendAccessEmail =
   createAccessEmail(env) ??
   // On the computer of a developer, the link in the log replaces the email.
@@ -79,10 +84,16 @@ const app = await buildApp({
   recognition,
   dishImages,
   sendAccessEmail,
+  notifications,
   logger: loggerOptions(env),
 });
 app.addHook("onClose", async () => {
-  await Promise.all([recognition?.stop(), dishImages?.stop(), restoration.stop()]);
+  await Promise.all([
+    recognition?.stop(),
+    dishImages?.stop(),
+    restoration.stop(),
+    notifications.stop(),
+  ]);
   await database.disconnect();
 });
 
@@ -114,6 +125,7 @@ try {
   void cleanUp();
   recognition?.run(app.log);
   dishImages?.run(app.log);
+  notifications.run(app.log);
   if (!sendAccessEmail) {
     app.log.warn(
       "ADMIN_EMAIL or RESEND_API_KEY is not set, so nobody can ask for access",

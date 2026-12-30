@@ -9,7 +9,7 @@ import {
   stopAlarm,
   useSoundState,
 } from "@/lib/cooking/alarm-sound";
-import { formatClock, formatDuration } from "@/lib/cooking/durations";
+import { formatClock } from "@/lib/cooking/durations";
 import {
   goToStep,
   neighbourStep,
@@ -22,10 +22,12 @@ import {
 import {
   type CookingTimer,
   isFinished,
+  placeOf,
   remainingOf,
   removeTimer,
   useTimers,
 } from "@/lib/cooking/timers";
+import { watchTimerNotifications } from "@/lib/cooking/timer-notifications";
 import { BarButton, Button, ButtonLink } from "../../ui/button";
 import { Icon } from "../../ui/icon";
 import { BottomSheet } from "../../ui/modal";
@@ -38,6 +40,7 @@ const BAR =
 /** What goes on while the user cooks, above the navigation of every page. */
 export function CookingDock() {
   const reading = useReading();
+  useEffect(watchTimerNotifications, []);
   return (
     <>
       {reading && <ReadingBar reading={reading} />}
@@ -45,9 +48,6 @@ export function CookingDock() {
     </>
   );
 }
-
-const placeOf = ({ recipeName, stepNumber, seconds }: CookingTimer) =>
-  `${stepNumber === null ? `Minutnik ${formatDuration(seconds)}` : `Krok ${stepNumber}`}, ${recipeName}`;
 
 /** Rings when a timer ends, and gets the sound ready before. */
 function useAlarm(timers: CookingTimer[], now: number) {

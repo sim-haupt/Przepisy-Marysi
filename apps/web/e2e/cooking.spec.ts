@@ -676,3 +676,101 @@ test("a long recipe takes no more paper than it needs", async ({ page }) => {
   const file = await page.pdf({ preferCSSPageSize: true });
   expect(file.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(2);
 });
+
+test("a timer that is up sends a notification to a device that allows it", async ({
+  page,
+  context,
+}) => {
+  const id = randomUUID();
+  const endpoint = `http://localhost:4010/push/${id}`;
+  await context.grantPermissions(["notifications"]);
+  // The browser of the tests has no push service, so the API sends to a stand-in.
+  await page.addInitScript((endpoint) => {
+    const bytes = (text: string) =>
+      btoa(text).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+    let current: object | null = null;
+    PushManager.prototype.getSubscription = () =>
+      Promise.resolve(current as PushSubscription | null);
+    PushManager.prototype.subscribe = async () => {
+      const pair = await crypto.subtle.generateKey(
+        { name: "ECDH", namedCurve: "P-256" },
+        true,
+        ["deriveBits"],
+      );
+      const point = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
+      const keys = {
+        p256dh: bytes(String.fromCharCode(...point)),
+        auth: bytes("0123456789abcdef"),
+      };
+      current = { toJSON: () => ({ endpoint, keys }) };
+      return current as PushSubscription;
+    };
+  }, endpoint);
+  const received = async () => Number(await (await page.request.get(endpoint)).text());
+
+  const { name } = await openRecipe(page);
+  await button(page, "Minutnik").click();
+  const box = page.getByRole("dialog", { name: "Minutnik" });
+  await expect(box.getByText(/dostaniesz powiadomienie/)).toBeVisible();
+  await box.getByRole("slider", { name: "Minuty" }).press("Home");
+  for (let second = 0; second < 5; second += 1)
+    await box.getByRole("slider", { name: "Sekundy" }).press("ArrowUp");
+  const planned = page.waitForResponse(
+    (response) => response.url().endsWith("/timer-notifications") && response.ok(),
+  );
+  await box.getByRole("button", { name: "Uruchom — 5 s" }).click();
+  await planned;
+  // One that is cancelled sends nothing.
+  await button(page, "Uruchom minutnik — 30 s").click();
+  await step(page, 2).getByRole("button", { name: "Anuluj" }).click();
+  // Closed, as on a phone that lies on the table.
+  await page.goto("about:blank");
+  await expect.poll(received, { timeout: 15_000 }).toBe(1);
+
+  // What the service worker makes of such a message.
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  const devtools = await context.newCDPSession(page);
+  const registration = new Promise<string>((resolve) => {
+    devtools.on("ServiceWorker.workerRegistrationUpdated", ({ registrations }) => {
+      if (registrations[0]) resolve(registrations[0].registrationId);
+    });
+  });
+  await devtools.send("ServiceWorker.enable");
+  await devtools.send("ServiceWorker.deliverPushMessage", {
+    origin: new URL(page.url()).origin,
+    registrationId: await registration,
+    data: JSON.stringify({
+      web_push: 8030,
+      notification: { title: "Czas minął", body: `Krok 3, ${name}`, tag: id },
+    }),
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(async () => {
+        const registration = await navigator.serviceWorker.ready;
+        const shown = await registration.getNotifications();
+        return shown.map(({ title, body }) => `${title}: ${body}`);
+      }),
+    )
+    .toEqual([`Czas minął: Krok 3, ${name}`]);
+});
+
+test("an iPhone hears how to get notifications", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(() => {
+    localStorage.setItem("text-size", "extra-large");
+    // As Safari does outside the home screen.
+    Reflect.deleteProperty(window, "PushManager");
+    Object.defineProperty(navigator, "userAgent", { value: "Mozilla/5.0 (iPhone)" });
+  });
+  await openRecipe(page);
+  await button(page, "Minutnik").click();
+  await button(page, "Włącz powiadomienia").click();
+  const help = page.getByRole("dialog", { name: "Jak włączyć powiadomienia" });
+  await expect(help.getByText(/Do ekranu początkowego/)).toBeVisible();
+  expect(await noSidewaysScrolling(page)).toBe(true);
+  expect(await problems(page)).toEqual([]);
+  await help.getByRole("button", { name: "Zamknij" }).click();
+  await expect(button(page, /^Uruchom — 10/)).toBeVisible();
+});

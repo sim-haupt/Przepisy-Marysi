@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
+import { formatDuration } from "./durations";
 
 /*
  * The kitchen timers of this device. A running timer is only the moment when it ends, so it stays
@@ -41,6 +42,10 @@ export const remainingOf = ({ endsAt, remainingMs }: CookingTimer, now: number) 
 export const isFinished = (timer: CookingTimer, now: number) =>
   timer.endsAt !== null && timer.endsAt <= now;
 
+/** What a timer is for: "Krok 3, Sernik". */
+export const placeOf = ({ recipeName, stepNumber, seconds }: CookingTimer) =>
+  `${stepNumber === null ? `Minutnik ${formatDuration(seconds)}` : `Krok ${stepNumber}`}, ${recipeName}`;
+
 /** One press adds or takes away an amount that fits the timer. */
 export const adjustmentOf = ({ seconds }: CookingTimer) =>
   seconds < 120 ? 10 : seconds >= 3600 ? 300 : 60;
@@ -81,6 +86,8 @@ function show(timers: CookingTimer[]) {
 }
 
 const current = () => (snapshot ??= { timers: readStored() ?? [], now: Date.now() });
+
+export const getTimers = () => current().timers;
 
 function change(update: (timers: CookingTimer[]) => CookingTimer[]) {
   // Another tab can have changed them.
@@ -142,7 +149,8 @@ function reload(event: StorageEvent) {
 /** A page that was asleep shows the right time at once. */
 const wake = () => show(current().timers);
 
-function subscribe(listener: () => void) {
+/** Also called every second while a timer runs. */
+export function subscribeToTimers(listener: () => void) {
   if (listeners.size === 0) {
     window.addEventListener("storage", reload);
     window.addEventListener("pageshow", wake);
@@ -163,4 +171,4 @@ function subscribe(listener: () => void) {
 
 /** All timers and the time that belongs to them, in the order in which they were started. */
 export const useTimers = (): Snapshot =>
-  useSyncExternalStore(subscribe, current, () => EMPTY);
+  useSyncExternalStore(subscribeToTimers, current, () => EMPTY);

@@ -13,8 +13,10 @@ import {
   removeTimer,
   resumeTimer,
 } from "@/lib/cooking/timers";
+import { useTimerNotifications } from "@/lib/cooking/timer-notifications";
 import { IconButton } from "../../ui/button";
 import { useToast } from "../../ui/toast";
+import { NotificationSetup } from "./notification-setup";
 
 const TIME = new Intl.DateTimeFormat("pl", { hour: "numeric", minute: "2-digit" });
 
@@ -105,14 +107,26 @@ export function TimerControls({ timer, now }: { timer: CookingTimer; now: number
   );
 }
 
-/** No website can ring while the phone sleeps, and nobody should find out from a burnt cake. */
+/**
+ * No website can ring while the phone sleeps, and nobody should find out from a burnt cake. Only a
+ * notification comes through, and only once the API knows the timer.
+ */
 export function AlarmNote() {
   const sound = useSoundState();
-  return (
-    <p className="text-small text-ink-secondary">
-      {sound === "unsupported"
+  const { state, isMissing } = useTimerNotifications();
+  const text =
+    state === "on" && !isMissing
+      ? "Gdy czas minie, dostaniesz powiadomienie, także przy zgaszonym ekranie. Urządzenie musi mieć wtedy internet."
+      : sound === "unsupported"
         ? "Ta przeglądarka nie odtworzy dźwięku. Zaglądaj na ekran."
-        : "Alarm zadzwoni, gdy książka jest otwarta na ekranie. Gdy ekran zgaśnie albo otworzysz inną aplikację, telefon może nie zadzwonić."}
-    </p>
+        : "Alarm zadzwoni, gdy książka jest otwarta na ekranie. Gdy ekran zgaśnie albo otworzysz inną aplikację, telefon może nie zadzwonić.";
+  return (
+    <>
+      <p className="text-small text-ink-secondary">
+        {state === "on" && isMissing && "Bez internetu powiadomienie nie przyjdzie. "}
+        {text}
+      </p>
+      <NotificationSetup />
+    </>
   );
 }

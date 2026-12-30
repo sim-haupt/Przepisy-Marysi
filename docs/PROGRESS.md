@@ -976,3 +976,27 @@ Simon asked for one more round button on the recipe page, with a box like the ti
 - The timer runs in the same bar as the timers of the steps, with the same controls. Several can run.
 - Tested in Chromium with 320 px, 390 px and a phone on its side, the largest text and dark mode. How the
   wheels feel under a finger in Safari, and VoiceOver, still need a real iPhone.
+
+## Notifications when a timer is up (2026-12-30)
+
+Simon asked for web push notifications that also work on iPhones and iPads.
+
+- Every timer, from a step or set freely, sends "Czas minął" with its step and recipe, also when the screen is
+  dark or the cookbook is closed. A press opens the cookbook. Pausing, changing and cancelling a timer
+  changes the message, too.
+- The browser asks for permission when the first timer starts. "Włącz powiadomienia" is below each timer until
+  it is allowed. On an iPhone or iPad, it explains how to put the cookbook on the home screen first.
+- No settings are needed. The migration `timer_notifications` runs with the deployment.
+
+Verified with tests: planning, replacing, sending, trying again and ended access on a real database, the
+encryption, the questions of the page, a message from a running timer to a stand-in, and Chromium showing one.
+
+Limits, and what needs a real device:
+
+- Not tried with the real services of Apple and Google. An iPhone and an iPad (iOS 16.4 or newer), and Android.
+- The icon on the home screen can have cookies and storage of its own. It may ask for access once more, and
+  recipes that were written offline in Safari and not sent yet stay in Safari.
+- Printing from the icon on the home screen of an iPhone.
+- The sound follows the device: silent mode, "Focus" and the volume decide. It rings once, not like an alarm clock.
+- Without internet at the start or at the end of the timer, no notification comes. The page says so.
+- The API must run all the time. "Serverless" in Railway would put it to sleep.

@@ -10,6 +10,8 @@
  * With a connection, everything comes from the network as if this file did not exist, except for
  * files whose address names their content.
  *
+ * It also shows the notification when a kitchen timer is up, which the API sends.
+ *
  * It is plain JavaScript, because browsers load it as it is. docs/OFFLINE.md explains the rest.
  */
 
@@ -141,6 +143,48 @@ async function removeOldBuilds() {
   const before = builds.filter((name) => name !== APP_CACHE).at(-1);
   const old = builds.filter((name) => name !== APP_CACHE && name !== before);
   await Promise.all(old.map((name) => caches.delete(name)));
+}
+
+// --- Timers -----------------------------------------------------------------
+
+/* iPhones and iPads since version 18.4 read the same message themselves and do not ask here. */
+self.addEventListener("push", (event) => {
+  let message;
+  try {
+    message = event.data.json().notification;
+  } catch {
+    // Every message must show something, or the browser stops them all.
+  }
+  const {
+    title = "Czas minął",
+    body = "",
+    tag = "timer",
+    navigate = "/",
+  } = message ?? {};
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      tag,
+      lang: "pl",
+      icon: "/icon.png",
+      // The same timer can end twice, when time was added.
+      renotify: true,
+      requireInteraction: true,
+      data: { url: navigate },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(openCookbook(event.notification.data?.url ?? "/"));
+});
+
+/** An open cookbook stays on its page, which shows the timer, too. A form there is not lost. */
+async function openCookbook(url) {
+  const windows = await self.clients.matchAll({ type: "window" });
+  if (windows.length > 0) return windows[0].focus();
+  return self.clients.openWindow(url);
 }
 
 // --- Answering --------------------------------------------------------------

@@ -1,7 +1,7 @@
 # Offline access
 
-The cookbook stays an ordinary website. There is no app manifest, no installation and no question
-about it. A device that has opened the cookbook once with a connection can open it without one.
+The cookbook stays an ordinary website, and nobody is asked to install it. The small manifest exists only
+because iPhones and iPads allow notifications just for an icon on the home screen (decision 118). A device that has opened the cookbook once with a connection can open it without one.
 
 ## What works without a connection
 
@@ -50,6 +50,7 @@ The search without a connection uses the same rules as PostgreSQL. `collection-s
 - Pages contain nothing private. Those of recipes differ only in the id, so one sample is kept and the id
   replaced. An end-to-end test compares it with the answer of the server.
 - `PAGES` lists all pages. A unit test fails when a new page is missing there.
+- It shows the notification when a timer is up. The API sends it, so this needs the internet.
 - It ignores all requests to `/api`, except images of photographs, and never writes any answer of the API.
 
 ## Synchronization

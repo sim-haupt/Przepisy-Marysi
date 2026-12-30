@@ -1,5 +1,7 @@
 /** Lets public/service-worker.js open the cookbook without a connection. */
 export async function registerServiceWorker() {
+  // The manifest is there for notifications. Nobody is asked to install anything.
+  window.addEventListener("beforeinstallprompt", (event) => event.preventDefault());
   // In development, it would show old pages after every change.
   if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
   try {

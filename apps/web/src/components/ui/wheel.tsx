@@ -62,13 +62,15 @@ export function Wheel({ label, max, value, onChange, valueText }: WheelProps) {
   }
 
   function handleKeyDown(event: KeyboardEvent) {
+    // Where the wheel is. `value` follows a moment later, too late for a key that is held down.
+    const now = Math.round(wheel.current!.scrollTop / rowHeight());
     const next = {
-      ArrowUp: value + 1,
-      ArrowRight: value + 1,
-      ArrowDown: value - 1,
-      ArrowLeft: value - 1,
-      PageUp: value + 10,
-      PageDown: value - 10,
+      ArrowUp: now + 1,
+      ArrowRight: now + 1,
+      ArrowDown: now - 1,
+      ArrowLeft: now - 1,
+      PageUp: now + 10,
+      PageDown: now - 10,
       Home: 0,
       End: max,
     }[event.key];

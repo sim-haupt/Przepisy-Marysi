@@ -11,6 +11,7 @@ import type { SendAccessEmail } from "./lib/access-email";
 import { protectRoutes } from "./plugins/device-access";
 import { handleErrors } from "./plugins/error-handler";
 import { useZodSchemas } from "./plugins/validation";
+import type { NotificationService } from "./notifications/notification-service";
 import type { PhotoService } from "./photos/photo-service";
 import type { RecognitionService } from "./recognition/recognition-service";
 import { accessRequestRoutes } from "./routes/access-requests";
@@ -24,6 +25,7 @@ import { photoRoutes } from "./routes/photos";
 import { recipeRoutes } from "./routes/recipes";
 import { recognitionRoutes } from "./routes/recognitions";
 import { restorationRoutes } from "./routes/restoration";
+import { timerNotificationRoutes } from "./routes/timer-notifications";
 import { trashRoutes } from "./routes/trash";
 
 export interface AppOptions {
@@ -38,6 +40,8 @@ export interface AppOptions {
   sendAccessEmail?: SendAccessEmail | undefined;
   /** Missing only in tests of other parts. */
   restoration?: RestorationService | undefined;
+  /** Missing only in tests of other parts, too. */
+  notifications?: NotificationService | undefined;
   logger: FastifyServerOptions["logger"];
 }
 
@@ -91,6 +95,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     dishImages: options.dishImages,
   });
   backupRoutes(app, { client: options.database.client, photos: options.photos });
+  if (options.notifications) timerNotificationRoutes(app, options.notifications);
   if (options.restoration) await restorationRoutes(app, options.restoration);
   await photoRoutes(app, {
     photos: options.photos,

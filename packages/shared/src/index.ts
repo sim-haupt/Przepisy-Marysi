@@ -16,4 +16,5 @@ export * from "./recipe";
 export * from "./recognition";
 export * from "./recipe-collection";
 export * from "./search";
+export * from "./timer-notifications";
 export * from "./trash";

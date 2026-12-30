@@ -703,3 +703,29 @@ user: a button, a question that names the number and says that it costs money, a
 A run is jobs with a common id in the queue that already exists, not a new table or a loop in the page.
 So a closed page, a restart and a repeated request need no code of their own. It works on one image at a time,
 because two at once can reach the limits of OpenAI, and because a single wish in a form should not wait.
+
+## 117: The API sends a notification when a timer is up
+
+2026-12-30. Simon asked for it. No page runs while a phone sleeps, so only a message from outside can come
+through. The timers stay on the device (decision 072). After every change, the device sends all its running
+timers, and they replace the ones before. So a lost or repeated request leaves nothing wrong behind.
+
+The device sends the time that is left, not the time of day, because its clock can be wrong. The API takes a
+message out of the table before sending it. A crash in between loses it, but nothing arrives twice. After 30
+minutes nobody needs it any more. The messages are encrypted for the browser, so Apple and Google cannot read the
+names of recipes. The API sends only to the known push services, because the address comes from the device.
+
+The page promises a notification only after the browser has allowed it and the API knows the timer.
+
+## 118: A manifest, only for notifications
+
+2026-12-30. iPhones and iPads allow notifications only for an icon on the home screen that opens as an app,
+and this needs a manifest. It replaces the earlier choice to have none. Installation prompts stay excluded: the
+app stops the one of the browser, and explains the icon only after a press on "Włącz powiadomienia".
+
+## 119: The API makes its own key for notifications
+
+2026-12-30. Push services want messages signed with a key. The usual way is two more settings in Railway. Losing or
+changing them would silently end all notifications. The API makes the key once and keeps it in the database, beside the
+addresses that it is good for. Whoever can read this table could send notifications to these devices, but
+could already read every recipe. The key is not part of the backup that the user downloads.

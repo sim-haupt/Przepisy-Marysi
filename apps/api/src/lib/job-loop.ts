@@ -17,7 +17,7 @@ export function createJobLoop<Job>({
   onClaimError: (error: unknown) => void;
   parallel: number;
   /** How often to look for jobs that nobody has announced, such as those due for a retry. */
-  idleMs: number;
+  idleMs: number | (() => number);
 }) {
   const stopping = new AbortController();
   const { signal } = stopping;
@@ -35,7 +35,11 @@ export function createJobLoop<Job>({
         onClaimError(error);
       }
       if (job) await work(job);
-      else await pause(idleMs, AbortSignal.any([signal, wake]));
+      else
+        await pause(
+          typeof idleMs === "number" ? idleMs : idleMs(),
+          AbortSignal.any([signal, wake]),
+        );
     }
   }
 

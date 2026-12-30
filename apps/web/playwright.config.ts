@@ -68,6 +68,7 @@ export default defineConfig({
         ADMIN_EMAIL: "owner@example.com",
         RESEND_API_KEY: "e2e",
         RESEND_BASE_URL: FAKE_OPENAI,
+        PUSH_TEST_ORIGIN: FAKE_OPENAI,
         OPENAI_API_KEY: "e2e",
         OPENAI_BASE_URL: FAKE_OPENAI,
         OPENAI_MODEL: "e2e",

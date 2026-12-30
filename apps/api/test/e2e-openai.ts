@@ -6,8 +6,9 @@ import { type ImageRequest, paintedImage } from "./fake-image-api";
 import { answer, refused, running, type SentRequest } from "./fake-openai";
 
 /*
- * Stands in for OpenAI and for Resend in the end-to-end tests, as a server of its own. `GET /emails`
- * returns the emails that would have been sent.
+ * Stands in for OpenAI, for Resend and for the push services of browsers in the end-to-end tests, as a
+ * server of its own. `GET /emails` returns the emails that would have been sent, and `GET /push/<id>` the
+ * number of messages for one browser.
  *
  * For OpenAI, a test says beforehand
  * what the AI "reads" in its material:
@@ -30,6 +31,8 @@ type Instruction =
   | { status: "done"; text: string };
 
 const emails: unknown[] = [];
+/** How many messages arrived at each address of the stand-in for push services. */
+const pushes = new Map<string, number>();
 const instructions = new Map<string, Instruction>();
 /** The code of the material that each response belongs to. */
 const responses = new Map<string, string>();
@@ -81,6 +84,14 @@ async function handle(
 ): Promise<{ status: number; body: unknown }> {
   const [, resource, id = ""] = (request.url ?? "").split("/");
   if (resource === "health") return { status: 200, body: {} };
+  if (resource === "push") {
+    if (request.method === "POST") {
+      pushes.set(id, (pushes.get(id) ?? 0) + 1);
+      request.resume();
+      return { status: 201, body: {} };
+    }
+    return { status: 200, body: pushes.get(id) ?? 0 };
+  }
   const body = await readBody(request);
   if (resource === "emails") {
     if (request.method === "GET") return { status: 200, body: emails };

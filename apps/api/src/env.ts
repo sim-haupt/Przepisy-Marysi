@@ -47,6 +47,8 @@ const envSchema = z
     EMAIL_FROM: z.string().default("Przepisy Marysi <onboarding@resend.dev>"),
     /** Only for tests, which run a stand-in on this computer. */
     RESEND_BASE_URL: z.url({ protocol: /^https?$/ }).default("https://api.resend.com"),
+    /** Only for tests, which run a stand-in for the push services of browsers. */
+    PUSH_TEST_ORIGIN: originSchema.optional(),
     S3_ENDPOINT: z.url({ protocol: /^https?$/ }),
     S3_REGION: z.string().default("auto"),
     S3_BUCKET: z.string(),
@@ -79,6 +81,13 @@ const envSchema = z
   .refine(
     ({ NODE_ENV, OPENAI_BASE_URL }) => NODE_ENV !== "production" || !OPENAI_BASE_URL,
     { path: ["OPENAI_BASE_URL"], message: "Must not be set when NODE_ENV is production" },
+  )
+  .refine(
+    ({ NODE_ENV, PUSH_TEST_ORIGIN }) => NODE_ENV !== "production" || !PUSH_TEST_ORIGIN,
+    {
+      path: ["PUSH_TEST_ORIGIN"],
+      message: "Must not be set when NODE_ENV is production",
+    },
   );
 
 export type Env = z.output<typeof envSchema>;

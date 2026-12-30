@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { allowSound } from "@/lib/cooking/alarm-sound";
 import { formatDuration } from "@/lib/cooking/durations";
+import { offerNotifications } from "@/lib/cooking/timer-notifications";
 import { startTimer } from "@/lib/cooking/timers";
 import { Button, RoundButton } from "../../ui/button";
 import { Icon } from "../../ui/icon";
@@ -39,6 +40,7 @@ function ChooseTime({ recipe, onStart }: CustomTimerProps & { onStart: () => voi
 
   function start() {
     allowSound();
+    offerNotifications();
     startTimer({
       // Each one is new, so that several can run at the same time.
       id: `custom:${Date.now()}`,

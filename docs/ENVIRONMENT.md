@@ -38,7 +38,7 @@ and does not start.
 
 Railway itself reads `RAILWAY_DEPLOYMENT_DRAINING_SECONDS`. Set it to `30`, see [DEPLOYMENT.md](DEPLOYMENT.md#2-the-api).
 
-`OPENAI_BASE_URL` and `RESEND_BASE_URL` lead to stand-ins in tests. The API refuses to start with them in production.
+`OPENAI_BASE_URL`, `RESEND_BASE_URL` and `PUSH_TEST_ORIGIN` lead to stand-ins in tests. The API refuses to start with them in production.
 
 ## Web app (Vercel)
 

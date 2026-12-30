@@ -25,6 +25,7 @@ export * from "./recipes";
 export { suggest } from "./search";
 export * from "./restoration";
 export * from "./similar-recipes";
+export * from "./timer-notifications";
 export { type DatabaseClient, inTransaction, type Transaction } from "./transaction";
 
 export interface Database {

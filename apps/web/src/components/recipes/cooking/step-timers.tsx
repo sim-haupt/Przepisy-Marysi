@@ -9,6 +9,7 @@ import {
   formatDuration,
   formatRange,
 } from "@/lib/cooking/durations";
+import { offerNotifications } from "@/lib/cooking/timer-notifications";
 import { startTimer, useTimers } from "@/lib/cooking/timers";
 import { Button } from "../../ui/button";
 import { BottomSheet } from "../../ui/modal";
@@ -58,6 +59,7 @@ function StepTimer({
 
   function start(seconds: number) {
     allowSound();
+    offerNotifications();
     startTimer({ id, recipeId: recipe.id, recipeName: recipe.name, stepNumber, seconds });
     setIsChoosing(false);
   }

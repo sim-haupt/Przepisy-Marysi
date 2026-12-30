@@ -464,8 +464,9 @@ model AuthorizedDevice {
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
 
-  sessions   DeviceSession[]
-  setupToken SetupToken?
+  sessions          DeviceSession[]
+  setupToken        SetupToken?
+  pushSubscriptions PushSubscription[]
 
   @@map("authorized_device")
 }
@@ -519,4 +520,55 @@ model AccessRequest {
   grantedAt         DateTime? @map("granted_at") @db.Timestamptz(3)
 
   @@map("access_request")
+}
+
+// ---------------------------------------------------------------------------
+// Notifications when a kitchen timer is up. The timers themselves live on the device.
+// ---------------------------------------------------------------------------
+
+/// The key that proves to Apple, Google and Mozilla that messages come from this API. It is made
+/// once, by the API itself. Browsers accept messages only from the key that they know.
+model PushKey {
+  /// Always 1.
+  id         Int    @id @default(1)
+  publicKey  String @map("public_key")
+  privateKey String @map("private_key")
+
+  @@map("push_key")
+}
+
+/// One browser that shows notifications. A device can have several, such as Safari and the icon on
+/// the home screen.
+model PushSubscription {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  deviceId  String   @map("device_id") @db.Uuid
+  /// The address at the push service of the browser.
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  device AuthorizedDevice    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  timers TimerNotification[]
+
+  @@index([deviceId])
+  @@map("push_subscription")
+}
+
+/// A message that has to be sent when a timer ends. The row is deleted when it is.
+model TimerNotification {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  subscriptionId String   @map("subscription_id") @db.Uuid
+  /// The id of the timer on the device.
+  timerId        String   @map("timer_id")
+  dueAt          DateTime @map("due_at") @db.Timestamptz(3)
+  text           String
+  /// The page that the notification opens.
+  url            String
+
+  subscription PushSubscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@unique([subscriptionId, timerId])
+  @@index([dueAt])
+  @@map("timer_notification")
 }

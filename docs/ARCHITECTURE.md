@@ -171,7 +171,7 @@ recipes and photographs. [OFFLINE.md](OFFLINE.md) explains storage, synchronizat
 
 ### Cooking tools
 
-Everything happens in the browser, without a request to the API and without a paid service.
+Everything happens in the browser, without a paid service. Only the notifications for timers need the API.
 `src/lib/cooking` holds the rules, `src/components/recipes/cooking` the interface.
 
 | File               | Task                                                                                     |
@@ -190,6 +190,10 @@ Everything happens in the browser, without a request to the API and without a pa
 - The id of any other timer is the step and its time. A corrected time gets a new timer, and the old one stays in
   the bar until it ends or is cancelled.
 - A device that has lost its access also forgets its timers.
+- `timer-notifications.ts` tells the API after every change which timers are running, as the time that is left.
+  `apps/api/src/notifications` keeps them in the database, waits for the next end and sends an encrypted
+  message to the push service of the browser. `service-worker.js` shows it. iPhones and iPads since version 18.4
+  show the same message without it.
 
 ### Importing a recipe
 
