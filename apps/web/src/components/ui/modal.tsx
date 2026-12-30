@@ -83,13 +83,14 @@ function Modal({
       role={role}
       aria-labelledby={`${id}-title`}
       aria-describedby={describedByContent ? `${id}-content` : undefined}
-      className={`overflow-y-auto overscroll-contain surface-panel text-ink backdrop:bg-overlay forced-colors:border-2 ${className}`}
+      className={`flex-col overflow-hidden surface-panel text-ink backdrop:bg-overlay open:flex forced-colors:border-2 ${className}`}
     >
       {open && (
-        <div
-          className={`flex flex-col ${fillsScreen ? "h-full gap-2 p-3" : "gap-5 p-5 md:p-6"}`}
-        >
-          <div className="flex items-center justify-between gap-4">
+        <>
+          {/* Only the content below scrolls. The title and the way out stay in sight. */}
+          <div
+            className={`flex shrink-0 items-center justify-between gap-4 ${fillsScreen ? "px-3 pt-3 pb-1" : "px-5 pt-5 pb-3 md:px-6 md:pt-6"}`}
+          >
             <h2
               id={`${id}-title`}
               data-dialog-title
@@ -101,12 +102,17 @@ function Modal({
             {header}
           </div>
           <div
-            id={`${id}-content`}
-            className={`flex flex-col ${fillsScreen ? "min-h-0 grow gap-2" : "gap-5"}`}
+            data-dialog-content
+            className={`min-h-0 grow overflow-y-auto overscroll-contain ${fillsScreen ? "px-3 pt-1 pb-3" : "px-5 pt-2 pb-5 md:px-6 md:pb-6"}`}
           >
-            {children}
+            <div
+              id={`${id}-content`}
+              className={`flex flex-col ${fillsScreen ? "h-full gap-2" : "gap-5"}`}
+            >
+              {children}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </dialog>
   );

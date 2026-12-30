@@ -254,9 +254,10 @@ test("the preview fits on every screen, also with large text and dark colours", 
       // The image without a decision is offered again each time.
       await page.goto(form);
       await expect(ready(page), where).toBeVisible();
-      const overflow = await ready(page).evaluate(
-        (dialog) => dialog.scrollWidth - dialog.clientWidth,
-      );
+      const overflow = await ready(page).evaluate((dialog) => {
+        const content = dialog.querySelector("[data-dialog-content]")!;
+        return content.scrollWidth - content.clientWidth;
+      });
       expect(overflow, where).toBeLessThanOrEqual(0);
       expect(await problems(page), where).toEqual([]);
     }
@@ -455,7 +456,8 @@ test("the page for missing photographs fits, also with large text and dark colou
         await page.getByRole("button", { name: "Wygeneruj brakujące zdjęcia" }).click();
         const dialog = page.getByRole("alertdialog");
         await expect(dialog).toBeVisible();
-        expect(await dialog.evaluate((it) => it.scrollWidth - it.clientWidth)).toBe(0);
+        const content = dialog.locator("[data-dialog-content]");
+        expect(await content.evaluate((it) => it.scrollWidth - it.clientWidth)).toBe(0);
       } else await expect(page.getByRole("progressbar")).toBeVisible();
       const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(pageWidth, `${waiting} ${width}`).toBeLessThanOrEqual(width);

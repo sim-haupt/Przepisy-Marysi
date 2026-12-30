@@ -1000,3 +1000,11 @@ Limits, and what needs a real device:
 - The sound follows the device: silent mode, "Focus" and the volume decide. It rings once, not like an alarm clock.
 - Without internet at the start or at the end of the timer, no notification comes. The page says so.
 - The API must run all the time. "Serverless" in Railway would put it to sleep.
+
+## Titles of boxes stay in sight (2026-12-30)
+
+Simon asked that the title and the close button of a box never scroll away.
+
+- Changed in the shared `Modal`, so it applies to every dialog, sheet and question. Only the content scrolls.
+- Tested in Chromium on phone sizes, on a phone on its side, on a tablet size and with the largest text. Not
+  tried on a real iPhone.

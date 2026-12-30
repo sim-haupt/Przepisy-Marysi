@@ -152,6 +152,37 @@ test("a bottom sheet closes with a press beside it", async ({ page }) => {
   await expect(sheet).toBeHidden();
 });
 
+for (const [width, height, textSize] of [
+  [390, 740, "standard"],
+  [320, 640, "extra-large"],
+  [740, 360, "standard"],
+  [820, 600, "large"],
+] as const) {
+  test(`the title and the close button of a sheet stay in sight, ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await openPreview(page, "dark", textSize);
+    await page.getByRole("button", { name: "Ustaw wygląd" }).click();
+    const sheet = page.getByRole("dialog", { name: "Wygląd i wielkość tekstu" });
+    const title = sheet.getByRole("heading", { name: "Wygląd i wielkość tekstu" });
+    const closeButton = sheet.getByRole("button", { name: "Zamknij" });
+    expect(await problems(page)).toEqual([]);
+    const before = [await title.boundingBox(), await closeButton.boundingBox()];
+
+    const last = sheet.getByText("Bardzo duża");
+    await expect(last).not.toBeInViewport({ ratio: 1 });
+    await sheet.getByRole("radio").first().hover({ force: true });
+    await page.mouse.wheel(0, 5000);
+    await expect(last).toBeInViewport({ ratio: 1 });
+    expect([await title.boundingBox(), await closeButton.boundingBox()]).toEqual(before);
+    await expect(title).toBeInViewport({ ratio: 1 });
+
+    await closeButton.click();
+    await expect(sheet).toBeHidden();
+  });
+}
+
 test("a confirmation starts on the safe button and its result can be undone", async ({
   page,
 }) => {

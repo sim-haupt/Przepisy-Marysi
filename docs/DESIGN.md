@@ -305,6 +305,7 @@ Behaviour that is easy to break:
 
 - **Dialogs** close with their button, Escape and the back gesture. A press beside a `Dialog` or
   `ConfirmDialog` does nothing, because typed text could be lost. A `BottomSheet` closes.
+- **The title and the close button of a dialog** never scroll. Only the content below them does.
 - **Confirmations** start on the button that changes nothing. Both buttons name their result:
   "Przenieś do kosza" and "Zostaw przepis", never "Tak" and "Nie".
 - **A dialog with one field** starts in that field. Put it into an element with `data-initial-focus`.
