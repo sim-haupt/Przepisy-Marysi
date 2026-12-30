@@ -131,3 +131,11 @@ it("works without storage", () => {
   get.mockRestore();
   set.mockRestore();
 });
+
+it("a timer without a step is remembered like the others", () => {
+  const { result } = show();
+  act(() => startTimer({ ...timer("custom:1", 90), stepNumber: null }));
+  expect(JSON.parse(localStorage.getItem("cooking-timers")!)).toHaveLength(1);
+  act(() => void window.dispatchEvent(new StorageEvent("storage", { key: null })));
+  expect(result.current.timers[0]).toMatchObject({ stepNumber: null, seconds: 90 });
+});

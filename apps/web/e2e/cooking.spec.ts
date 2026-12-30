@@ -433,6 +433,76 @@ test("everything works at the same time, and an alarm stops the voice", async ({
   await expect(button(page, /^Wyłącz:/)).toBeVisible();
 });
 
+test("a timer for any time is set with the wheels and runs beside the others", async ({
+  page,
+}) => {
+  const { name } = await openRecipe(page);
+  await button(page, "Minutnik").click();
+  const box = page.getByRole("dialog", { name: "Minutnik" });
+  const wheel = (label: string) => box.getByRole("slider", { name: label });
+  await expect(wheel("Minuty")).toHaveAttribute("aria-valuetext", "10 min");
+  await expect(box.getByRole("button", { name: /^Uruchom/ })).toHaveText(
+    "Uruchom — 10 min",
+  );
+  // The chosen number is in the middle from the start.
+  await expect
+    .poll(() => wheel("Minuty").evaluate((element) => element.scrollTop))
+    .toBeGreaterThan(400);
+  expect(await problems(page)).toEqual([]);
+
+  // Turning, pressing a number that is in sight, and the keyboard.
+  await wheel("Minuty").hover();
+  await page.mouse.wheel(0, -2000);
+  await expect(wheel("Minuty")).toHaveAttribute("aria-valuenow", "0");
+  await expect(box.getByRole("button", { name: "Najpierw ustaw czas" })).toBeDisabled();
+  await wheel("Minuty").getByText("2", { exact: true }).click();
+  await expect(wheel("Minuty")).toHaveAttribute("aria-valuenow", "2");
+  await wheel("Godziny").press("ArrowUp");
+  await wheel("Sekundy").press("End");
+  await wheel("Sekundy").press("ArrowUp");
+  await wheel("Sekundy").press("ArrowDown");
+  await box.getByRole("button", { name: "Uruchom — 1 godz. 2 min 58 s" }).click();
+  await expect(box).toBeHidden();
+  await expect(button(page, /^Minutnik: 1:02:5/)).toContainText(
+    `Minutnik 1 godz. 2 min 58 s, ${name}`,
+  );
+
+  await button(page, "Minutnik").click();
+  await button(page, "Uruchom — 10 min").click();
+  await button(page, "Uruchom minutnik — 1 godz. 20 min").click();
+  await expect(button(page, /^Minutnik: 9:5/)).toContainText("i jeszcze 2");
+  await page.reload();
+  await expect(button(page, /^Minutnik: 9:5/)).toContainText("i jeszcze 2");
+});
+
+test("the wheels fit narrow phones, large text and a phone on its side", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("appearance", "dark"));
+  await openRecipe(page);
+  for (const textSize of ["standard", "extra-large"]) {
+    await page.evaluate((size) => {
+      document.documentElement.dataset.textSize = size;
+    }, textSize);
+    for (const [width, height] of [
+      [320, 568],
+      [390, 844],
+      [667, 375],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      for (const name of ["Czytaj na głos", "Minutnik", "Nie wygaszaj ekranu"])
+        await expect(button(page, name)).toBeInViewport({ ratio: 1 });
+      expect(await noSidewaysScrolling(page)).toBe(true);
+      await button(page, "Minutnik").click();
+      const start = button(page, "Uruchom — 10 min");
+      await start.scrollIntoViewIfNeeded();
+      await expect(start).toBeInViewport({ ratio: 1 });
+      expect(await problems(page)).toEqual([]);
+      await button(page, "Zamknij").click();
+    }
+  }
+});
+
 test("a timer beside the navigation leaves room for it on a phone on its side", async ({
   page,
 }) => {

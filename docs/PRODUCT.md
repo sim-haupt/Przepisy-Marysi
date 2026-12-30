@@ -63,7 +63,7 @@ When two goals conflict, the higher one wins.
 ### Cooking
 
 - Ingredients as plain text, one on each line, exactly as they were written
-- Cooking timers for the times that a step names
+- Cooking timers for the times that a step names, and for any time that the user sets
 - Polish text-to-speech with the voice of the device, never a paid service
 - Screen wake lock
 - Printing on A4, with or without the photograph

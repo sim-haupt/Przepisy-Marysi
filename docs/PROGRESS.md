@@ -966,3 +966,13 @@ have no visible captions. The buttons at the end are "Edytuj", "Drukuj" and "Do 
   recipes of the other tests. Once by hand, a run through the page, the API and the storage filled 30 recipes with images of the stand-in
 - Not verified: a run with the real OpenAI, and on Railway
 - Known limitation: a crash of the API (not a planned restart) while OpenAI works can cost one image twice
+
+## A timer for any time (2026-12-30)
+
+Simon asked for one more round button on the recipe page, with a box like the timer of an iPhone.
+
+- "Minutnik" opens a sheet with wheels for hours, minutes and seconds. They start at 10 minutes. A wheel
+  turns under the finger, a number in sight can be pressed, and the arrow keys work, too.
+- The timer runs in the same bar as the timers of the steps, with the same controls. Several can run.
+- Tested in Chromium with 320 px, 390 px and a phone on its side, the largest text and dark mode. How the
+  wheels feel under a finger in Safari, and VoiceOver, still need a real iPhone.

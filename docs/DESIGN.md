@@ -215,6 +215,9 @@ first letter of the name.
 - "Czytaj na głos": a `RoundButton` with a loudspeaker, left of the light bulb. It asks what to read.
 - "Nie wygaszaj ekranu": a `RoundButton` with a light bulb beside "Aa". It is white while off and filled
   with the accent colour while on. If the device refuses, the reason appears above the title.
+- "Minutnik": a `RoundButton` with a clock between the loudspeaker and the light bulb. It opens a sheet
+  with three `Wheel`s for hours, minutes and seconds, like the clock of a phone, and one button that
+  names the chosen time. The timer then runs in the bar above the navigation.
 - "Uruchom minutnik — 30 min": a secondary button below the text of its step. A running timer takes its
   place, with the time that is left and its controls.
 - The step that is being read has an edge in the accent colour and a loudspeaker in place of its number.

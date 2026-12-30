@@ -186,7 +186,8 @@ Everything happens in the browser, without a request to the API and without a pa
 
 - Timers and the voice are module stores, so that `CookingDock` in the shell and the recipe page show the
   same. Leaving the recipe ends the reading and lets the screen go dark. Timers go on.
-- The id of a timer is the step and its time. A corrected time gets a new timer, and the old one stays in
+- A timer that the user sets freely has no step and an id of its own, so several can run at once.
+- The id of any other timer is the step and its time. A corrected time gets a new timer, and the old one stays in
   the bar until it ends or is cancelled.
 - A device that has lost its access also forgets its timers.
 

@@ -9,7 +9,7 @@ import {
   stopAlarm,
   useSoundState,
 } from "@/lib/cooking/alarm-sound";
-import { formatClock } from "@/lib/cooking/durations";
+import { formatClock, formatDuration } from "@/lib/cooking/durations";
 import {
   goToStep,
   neighbourStep,
@@ -46,8 +46,8 @@ export function CookingDock() {
   );
 }
 
-const placeOf = ({ recipeName, stepNumber }: CookingTimer) =>
-  `Krok ${stepNumber}, ${recipeName}`;
+const placeOf = ({ recipeName, stepNumber, seconds }: CookingTimer) =>
+  `${stepNumber === null ? `Minutnik ${formatDuration(seconds)}` : `Krok ${stepNumber}`}, ${recipeName}`;
 
 /** Rings when a timer ends, and gets the sound ready before. */
 function useAlarm(timers: CookingTimer[], now: number) {

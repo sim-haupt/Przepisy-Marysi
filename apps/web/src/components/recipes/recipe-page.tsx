@@ -19,6 +19,7 @@ import { FieldError } from "../ui/field";
 import { RecipeTitle, SectionHeading } from "../ui/headings";
 import { Icon } from "../ui/icon";
 import { RecipeImage } from "../ui/recipe-image";
+import { CustomTimerButton } from "./cooking/custom-timer";
 import {
   KeepScreenOnButton,
   KeepScreenOnProblem,
@@ -59,6 +60,7 @@ function OneRecipe({ id }: { id: string }) {
             </RoundButton>
           </div>
         )}
+        {summary && <CustomTimerButton recipe={summary} />}
         {summary && <KeepScreenOnButton {...screen} />}
         <AppearanceButton />
       </TopBar>

@@ -7,11 +7,12 @@ import { z } from "zod";
  */
 
 const timerSchema = z.object({
-  /** The step and the time that it was started for. There is one timer for each. */
+  /** The step and the time that it was started for, with one timer for each. Or a custom one. */
   id: z.string(),
   recipeId: z.string(),
   recipeName: z.string(),
-  stepNumber: z.number(),
+  /** Null for a time that the user has chosen freely. */
+  stepNumber: z.number().nullable(),
   /** What was chosen at the start, in seconds. */
   seconds: z.number().positive(),
   /** Null while it is paused. */

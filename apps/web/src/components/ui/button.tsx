@@ -211,7 +211,7 @@ export function IconDownloadLink({
 
 /*
  * The round controls at the top of a page and on photographs. They grow with the text, but
- * four of them and a title still fit on a phone 320 px wide.
+ * five of them, or four and a title, still fit on a phone 320 px wide.
  */
 const ROUND =
   "inline-flex size-[min(3rem,max(48px,13vw))] shrink-0 cursor-pointer items-center justify-center rounded-full text-ink transition-colors";
