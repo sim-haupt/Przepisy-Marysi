@@ -170,6 +170,8 @@ transparent parts. No subtitle. The photograph the drawing was made from must ne
 - **The capsule** (`AppNavigation`) floats at the bottom on every device: Przepisy, Ulubione, Dodaj,
   Więcej, always all four and always in this order. The current one is a light pill with its name in
   dark text, the others are pictures directly on the dark capsule. It is 60 px high, 64 px from 48rem. From the text size "Duża", all four show their names below the icons.
+- On an iPhone it goes 1rem into the safe area below, so it is 18 px above the edge instead of 34 px. The
+  home indicator takes about 13 px. Without a safe area it is 12 px above the edge.
 - `AppShell` measures its height (`--navigation-height`), so that no content, save button or notification
   is hidden behind it. While the keyboard of a phone is open it is not there (`watch-keyboard.ts`).
 - `ActionBar replacesNavigation` hides the capsule while a read or a saved recipe is in the form. The bar then has only

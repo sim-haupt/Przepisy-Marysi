@@ -25,7 +25,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Only what lies in it can be pressed. The page stays usable beside it. */}
       <div
         ref={bottom}
-        className="pointer-events-none sticky bottom-0 z-10 flex flex-col items-center gap-2 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] *:pointer-events-auto in-data-[keyboard]:hidden [@media(max-height:30rem)]:flex-row [@media(max-height:30rem)]:flex-wrap [@media(max-height:30rem)]:items-end [@media(max-height:30rem)]:justify-center"
+        className="pointer-events-none sticky bottom-0 z-10 flex flex-col items-center gap-2 px-4 pt-2 pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-1rem))] *:pointer-events-auto in-data-[keyboard]:hidden [@media(max-height:30rem)]:flex-row [@media(max-height:30rem)]:flex-wrap [@media(max-height:30rem)]:items-end [@media(max-height:30rem)]:justify-center"
       >
         <CookingDock />
         {/* Timers stay, because they have to be stopped from every page. */}

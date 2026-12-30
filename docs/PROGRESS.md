@@ -1000,3 +1000,9 @@ Limits, and what needs a real device:
 - The sound follows the device: silent mode, "Focus" and the volume decide. It rings once, not like an alarm clock.
 - Without internet at the start or at the end of the timer, no notification comes. The page says so.
 - The API must run all the time. "Serverless" in Railway would put it to sleep.
+
+## Lower navigation on an iPhone (2026-12-30)
+
+- From the home screen of an iPhone, the navigation was 34 px above the edge. It is now 18 px above it, still
+  clear of the home indicator. Without a safe area nothing changed.
+- Verified in Chromium with an imitated safe area. The icon on a real iPhone still needs a look.
